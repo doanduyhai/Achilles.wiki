@@ -1,0 +1,197 @@
+ Below is a list of operations supported by **Achilles** EntityManager
+
+---------------------------------------  
+##### find(Class<T> clazz,Object primaryKey)
+
+ Find an entity by its primary key. Quite straightforward. The returned entity is in *managed* state and has all the proxies 
+ of **WideMap** fields initialized.
+
+ ---------------------------------------  
+##### T getReference(Class<T> entityClass, Object primaryKey) 
+
+ Same behavior as find(Class<T> clazz,Object primaryKey) above
+
+---------------------------------------  
+##### T merge(T entity)
+
+ Merge the state of a *managed* entity, flush the changes to **Cassandra** and return a new *managed* entity. The 
+ returned entity is in *managed* state and has all the proxies its **WideMap** fields initialized.
+ 
+> **Achilles** implementation of *merge()* deviates a little bit from the JPA specs. The specs says that the entity 
+> passed as argument of *merge()* becomes detached. With **Achilles**, the entity passed as argument remains in
+> *managed* state and is returned by the *merge()* operation.
+ 
+ Example:
+ 
+	User user = em.find(User.class,1L);
+	user.setFirstname("DuyHai");
+
+	User mergedUser = em.merge(user);
+
+	// mergedUser and user are the same object
+	assertTrue(mergedUser.equals(user));
+
+---------------------------------------  
+##### remove(T entity)
+
+ Remove a *managed* entity. 
+
+ If the entity is *transient*, the methods will raise an **IllegalStateException**.
+
+ If the entity has external **WideMap** fields, all the related rows from external column family will be removed.
+ Check [External WideMap][externalWideMap] for more details
+
+---------------------------------------  
+##### refresh(Object entity)  
+ 
+ Refresh a *managed* etity. 
+ 
+ If the entity is *transient*, the methods will raise an **IllegalStateException**.
+ 
+ Behind the scene, **Achilles** will load the entity from **Cassandra**. All *lazy* fields that have been previously loaded
+ are cleared and will be re-loaded again upon getter invocation.
+
+---------------------------------------  
+##### Object getDelegate()
+
+ Simply return the current EntityManager instance.
+
+---------------------------------------  
+##### void initialize(Object entity)
+
+ Initialize all lazy associations for the provided entity (except **WideMap** fields of course). The 
+ entity should be in *managed* mode otherwise an **IllegalStateException** will be thrown.
+
+> **Achilles** does not recursively fetch lazy associations on join entities to avoid fetching
+ all the database. If your need to initialize join entities, you should do it manually
+<br/>
+
+---------------------------------------  
+##### void initialize(Collection<Object> entities)
+
+Same as `initialize(Object entity)` but for a collection of *managed* entities
+
+---------------------------------------  
+##### Object unproxy(Object proxy)
+
+ Return the **real** object behing the proxified entity. When invoked on a **non-managed** entity,
+ Achilles simply returns the object itself.
+
+> Please note that all lazy fields that were not loaded in the proxy won't be available on the real
+object. A common pattern is to call `initialize(proxy)` first before unproxying
+
+ Refer to [Working with proxies] for more details
+
+---------------------------------------  
+##### Collection<Object> unproxy(Collection<Object> proxies)
+ 
+ Same as `unproxy(Object proxy)` but for a collection of proxies. Retuns an **ArrayList** as Collection structure
+
+---------------------------------------  
+##### List<Object> unproxy(List<Object> proxies)
+ 
+ Same as `unproxy(Object proxy)` but for a collection of proxies. Retuns an **ArrayList**
+
+---------------------------------------  
+##### Set<Object> unproxy(Set<Object> proxies)
+ 
+ Same as `unproxy(Object proxy)` but for a collection of proxies. Retuns a **HashSet**
+
+---------------------------------------  
+##### void startBatch(Object entity)
+ 
+ Start a batch session for the **managed** entity. Refer to [Batch Mode] for more details
+
+---------------------------------------  
+##### void endBatch(Object entity)
+ 
+ End an existing batch session for the **managed** entity. Refer to [Batch Mode] for more details
+
+---------------------------------------  
+##### flush() 
+
+ Not supported, will throw an **UnsupportedOperationException**.
+
+---------------------------------------  
+##### setFlushMode(FlushModeType flushMode) 
+
+ Not supported, will throw an **UnsupportedOperationException**.
+
+---------------------------------------  
+##### FlushModeType getFlushMode() 
+
+ Not supported, will throw an **UnsupportedOperationException**.
+
+---------------------------------------  
+##### lock(Object entity, LockModeType lockMode) 
+
+ Not supported, will throw an **UnsupportedOperationException**.
+
+---------------------------------------  
+##### clear() 
+
+ Not supported, will throw an **UnsupportedOperationException**.
+
+---------------------------------------  
+##### contains() 
+
+ Not supported, will throw an **UnsupportedOperationException**. 
+
+---------------------------------------  
+##### Query createQuery(String qlString)
+
+ Not supported **yet**, will throw an **UnsupportedOperationException**. 
+
+---------------------------------------  
+##### Query createNamedQuery(String name)() 
+
+ Not supported **yet**, will throw an **UnsupportedOperationException**. 
+
+---------------------------------------  
+##### Query createNativeQuery(String sqlString) 
+
+ Not supported, will throw an **UnsupportedOperationException**. 
+
+---------------------------------------  
+##### Query createNativeQuery(String sqlString, Class resultClass) 
+
+ Not supported, will throw an **UnsupportedOperationException**.  
+
+---------------------------------------  
+##### Query createNativeQuery(String sqlString, String resultSetMapping) 
+
+ Not supported, will throw an **UnsupportedOperationException**.  
+
+---------------------------------------  
+##### joinTransaction()
+
+ Not supported, will throw an **UnsupportedOperationException**.  
+
+---------------------------------------  
+##### close()
+
+ Not supported, will throw an **UnsupportedOperationException**.   
+
+---------------------------------------  
+##### isOpen()
+
+ Not supported, will throw an **UnsupportedOperationException**.    
+
+---------------------------------------  
+##### EntityTransaction getTransaction()
+
+ Not supported, will throw an **UnsupportedOperationException**.
+ 
+
+[quickTuto]: /documentation/quickTuto.markdown
+[annotations]: /documentation/annotations.markdown
+[emOperations]: /documentation/emOperations.markdown
+[collectionsAndMaps]: /documentation/collectionsAndMaps.markdown
+[dirtyCheck]: /documentation/dirtyCheck.markdown
+[wideMapAPI]: /documentation/wideMapAPI.markdown
+[internalWideMap]: /documentation/internalWideMap.markdown
+[externalWideMap]: /documentation/externalWideMap.markdown
+[cfDirectMapping]: /documentation/cfDirectMapping.markdown
+[multiComponentKey]: /documentation/multiComponentKey.markdown
+[joinColumns]: /documentation/joinColumns.markdown
+[manualCFCreation]:  /documentation/manualCFCreation.markdown
