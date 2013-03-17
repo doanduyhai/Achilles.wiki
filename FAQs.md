@@ -19,22 +19,17 @@
 	
 3. Will **Achilles** support CQL3 ?
 
-	Yes, in a very near future, as soon as the Java driver from Datastax will be available
-	on a public Maven repo.
+	Yes, in a very near future
 	
 	There will be a CQL3EntityManager, with most of the features of ThriftEntityManager. 
 	There will still be some features mismatching because of the difference between the 
 	Thrift and CQL3 protocole but most of the core features will be there
 
-4. How can I set custom consistency level for each entity/property
-
-	The feature is the next to be implemented
-	
-5. Will there be any support for secondary index
+4. Will there be any support for secondary index
 
 	The feature is in the pipe, though having less priority than the CQL3EntityManager 		 	  	
 
-6.  Any support for property indexing & text search ?
+5.  Any support for property indexing & text search ?
 
 	Technically possible by putting Lucence in the loop but lots of work to do. You're 
 	welcomed to help. 
