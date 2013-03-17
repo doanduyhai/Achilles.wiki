@@ -8,15 +8,15 @@
  
  To save you this hassle, the **ThriftEntityManager** provides some useful methods to unproxy an *managed* 
  entity or a collection/list/set of *managed* entities:
- 
-	public <T> T unproxy(T proxy)
+```java
+public <T> T unproxy(T proxy)
 	
-	public <T> Collection<T> unproxy(Collection<T> proxies)
+public <T> Collection<T> unproxy(Collection<T> proxies)
 	
-	public <T> List<T> unproxy(List<T> proxies)
+public <T> List<T> unproxy(List<T> proxies)
 	
-	public <T> Set<T> unproxy(Set<T> proxies)
-	
+public <T> Set<T> unproxy(Set<T> proxies)
+```	
  This way you can pass the **real** object to your favorite serializer and avoid the DTO/VO.
  
   
@@ -38,15 +38,14 @@
   
 
 Example:
-
-
- 	@RequestMapping(value = "/timeline", method = RequestMethod.GET, produces = "application/json")
-	@ResponseBody
-	public List<Tweet> getTimeline(@RequestParam String userLogin, @RequestParam int length)
-	{
-		return em.unproxy(userService.getTimeline(userLogin, length));
-	}  
-	
+```java
+@RequestMapping(value = "/timeline", method = RequestMethod.GET, produces = "application/json")
+@ResponseBody
+public List<Tweet> getTimeline(@RequestParam String userLogin, @RequestParam int length)
+{
+	return em.unproxy(userService.getTimeline(userLogin, length));
+}  
+```	
 
  In the above code, since the returned list of **Tweet** entities shall be JSON serialized and returned to 
- the client, it's better to return the real object rather that the proxy one.	
+ the client, it's better to return the real object rather that the proxy one.
