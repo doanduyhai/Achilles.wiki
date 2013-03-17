@@ -47,7 +47,7 @@
 # Documentation #
 
 1. [5 minutes tutorial][quickTuto]
-2. [JPA and custom annotations for bean mapping][annotations]
+2. [JPA and custom annotations for bean mapping](Compatible JPA Annotations)
 3. [Supported operations for EntityManager] [emOperations]
 4. [Collections and Map][collectionsAndMaps]
 5. [Dirty check][dirtyCheck]
@@ -76,7 +76,7 @@ Unless required by applicable law or agreed to in writing, software distributed 
  
 
 [quickTuto]: /documentation/quickTuto.markdown
-[annotations]: /documentation/annotations.markdown
+[annotations](Compatible JPA Annotations)
 [emOperations]: /documentation/emOperations.markdown
 [collectionsAndMaps]: /documentation/collectionsAndMaps.markdown
 [dirtyCheck]: /documentation/dirtyCheck.markdown
