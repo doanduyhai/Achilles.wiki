@@ -1,22 +1,56 @@
-Welcome to the **Achilles** Wiki
+# Achilles #
 
-First you can quickly bootstrap with the [5 minutes tutorial](01 5 minutes Tutorial)
+# Presentation #
 
-1.    [5 minutes tutorial](5 minutes Tutorial)
-2.    [JPA and custom annotations for bean mapping](Compatible JPA Annotations)
-3.    [Supported operations for EntityManager](EntityManager Operations)
-4.    [Collections and Map](Collections and Map Support)
-5.    [Dirty check](Dirty Checking)
-6.    [WideMap API](WideMap API)
-7.    [Internal WideMap](Internal WideMap)
-8.    [External WideMap](External WideMap)
-9.    [Direct Column Family Mapping](Direct Column Family Mapping)
-10.   [Multi components Keys](Multi Components Keys)
-11.   [Join columns](Join Columns)
-12.   [Counters](Counters)
-13.   [Consistency Level](Consistency Level)
-14.   [DDL scripts generation](DDL Scripts Generation)
-15.   [JSON Serialization](JSON Serialization)
-16.   [Dealing with proxified entities](Dealing with proxied entities)
-17.   [Performance](Performance)
-18.   [FAQs](FAQs)
+ Achilles is an open source Entity Manager for Apache Cassandra. Among all the features:
+ 
+ - Dirty check for simple and collection/map type properties
+ - Lazy loading 
+ - Collections and map support
+ - Native wide row mapping with dedicated annotations
+ - Support for Cassandra wide rows mapping inside entities
+ - Support for multi components column name with wide row
+ - Join columns with cascading support
+ - Support for counters
+ - Support for custom consistency levels
+ - CQL3 support very soon..
+
+# Installation #
+
+ To use **Achilles**, just add the following dependency in your **pom.xml**:
+ 
+	<dependency>	
+		<groupId>info.archinnov</groupId>
+		<artifactId>achilles</artifactId>
+		<version>1.4</version>
+	</dependency>  
+ 
+ The framework has been released on **Sonatype OSS** repository so make sure you have the following
+ entry in your **pom.xml**:
+ 
+ 	<repository>
+		<id>Sonatype</id>
+		<name>oss.sonatype.org</name>
+		<url>http://oss.sonatype.org</url>
+	</repository>
+ 
+ For now, **Achilles** depends on the following libraries:
+ 
+ 1. Cassandra 1.2.0
+ 2. Hector-core 1.1-2 ( **Achilles** ThriftEntityManager is built upon Hector API)
+ 3. CGLIB nodep 2.2.2 for proxy building
+ 4. Persistence-api 1.0.2
+ 5. Jackson asl, mapper & xc 1.9.3 
+
+# Installation #
+
+ For a quick tutorial, please go to [5 minutes Tutorial](5 minutes Tutorial)
+     
+# License #
+Copyright 2012 DuyHai DOAN
+
+Licensed under the Apache License, Version 2.0 (the "License"); you may not use this application except in compliance with the License. You may obtain a copy of the License at
+
+http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.
