@@ -1,5 +1,3 @@
-## JSON Serialization
-
  Internally, the Thrift entity manager stores data in JSON format using the **Jackson Mapper** library.
  JSON serialization is way faster than the old plain Object serialization since only data are serialized,
  not class structure.
