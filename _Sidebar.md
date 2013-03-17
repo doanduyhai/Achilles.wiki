@@ -1,5 +1,5 @@
-1.[5 minutes tutorial](5 minutes Tutorial)
-2.[Compatible JPA Annotations](Compatible JPA Annotations)
+1. [5 minutes tutorial](5 minutes Tutorial)
+2. [Compatible JPA Annotations](Compatible JPA Annotations)
 3.[EntityManager Operations](EntityManager Operations)
 4.[Collections and Map support](Collections and Map Support)
 5.[Dirty check](Dirty Checking)
