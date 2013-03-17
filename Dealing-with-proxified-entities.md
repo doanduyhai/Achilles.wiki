@@ -8,6 +8,7 @@
  
  To save you this hassle, the **ThriftEntityManager** provides some useful methods to unproxy an *managed* 
  entity or a collection/list/set of *managed* entities:
+
 ```java
 public <T> T unproxy(T proxy)
 	
@@ -16,7 +17,8 @@ public <T> Collection<T> unproxy(Collection<T> proxies)
 public <T> List<T> unproxy(List<T> proxies)
 	
 public <T> Set<T> unproxy(Set<T> proxies)
-```	
+```
+
  This way you can pass the **real** object to your favorite serializer and avoid the DTO/VO.
  
   
@@ -25,14 +27,15 @@ public <T> Set<T> unproxy(Set<T> proxies)
  In the same manner as`Hibernate.initialize()`, **Achilles** provides a method to force initialization
  of all **lazy** fields on your entity:  `ThriftEntityManager.initialize()`.
 
-	public <T> void initialize(T entity)
+```java
+public <T> void initialize(T entity)
 	
-	public <T> void initialize(Collection<T> entities)
+public <T> void initialize(Collection<T> entities)
 	
-	public <T> void initialize(List<T> entities)
+public <T> void initialize(List<T> entities)
 	
-	public <T> void initialize(Set<T> entities)
-
+public <T> void initialize(Set<T> entities)
+```
  This proves to be useful when you want to pass the entity to a serializer. You'd better initialize 
  them before unproxying:
   
@@ -45,7 +48,7 @@ public List<Tweet> getTimeline(@RequestParam String userLogin, @RequestParam int
 {
 	return em.unproxy(userService.getTimeline(userLogin, length));
 }  
-```	
+```
 
  In the above code, since the returned list of **Tweet** entities shall be JSON serialized and returned to 
  the client, it's better to return the real object rather that the proxy one.
