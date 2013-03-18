@@ -49,7 +49,7 @@ The framework has been released on **Sonatype OSS** repository so make sure you 
 
 # Quick Starter#
 
- For a quick tutorial, please go to [5 minutes Tutorial](5 minutes Tutorial)
+ For a quick tutorial, please go to [5 minutes Tutorial](https://github.com/doanduyhai/Achilles/wiki/5-minutes-Tutorial)
      
 # License #
 Copyright 2012 DuyHai DOAN
