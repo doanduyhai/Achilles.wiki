@@ -1,16 +1,10 @@
- Dirty check is performed only on *managed* entities and on all fields that are not of **WideMap** type. It includes
- of course collections and map fields.
+ Dirty check is performed only on *managed* entities and on all fields that are not of **WideMap** type. It includes of course collections and map fields.
  
- Internally, **Achilles** intercepts all setter invocations upon mapped fields of *managed* entities and flag them as
- dirty. At flush time , when calling merge(), all dirty fields are persisted in **Cassandra**. This is done by using
- batch insert with **Hector** mutator. All the changes will be sent at once to **Cassandra**. 
+ Internally, **Achilles** intercepts all setter invocations upon mapped fields of *managed* entities and flag them as dirty. At flush time , when calling merge(), all dirty fields are persisted in **Cassandra**. This is done by using batch insert with **Hector** mutator. All the changes will be sent at once to **Cassandra**. 
  
- However, since there is a default limit of *15Mb* in a single message payload (*thrift\_transport\_size\_in\_mb* property
- in **cassandra.yaml**), we strongly recommend not to have too many elements in dirty collections/maps or too big POJO 
- as field.
+ However, since there is a default limit of *15Mb* in a single message payload (*thrift\_transport\_size\_in\_mb* property in **cassandra.yaml**), we strongly recommend not to have too many elements in dirty collections/maps or too big POJO as field.
  
- **Achilles** extends collections and maps dirty check support to the *iterator, entrySet, entryIterator, keySet, 
- listIterator* and *valueCollections* returned by them.
+ **Achilles** extends collections and maps dirty check support to the *iterator, entrySet, entryIterator, keySet, listIterator* and *valueCollections* returned by them.
  
  Below is a matrix of types and operations supported by dirty check:
  
@@ -239,27 +233,22 @@
 </table>
 
 <br/>
->	Please note that when a collection or map is marked as dirty, at flush time **Achilles** will remove all existing
-	value and save all the current value to **Cassandra**. **There is no *atomic* persist or removal operation for
-	dirty elements in a collection or map**.
+>	Please note that when a collection or map is marked as dirty, at flush time **Achilles** will remove all existing value and save all the current value to **Cassandra**. **There is no *atomic* persist or removal operation for dirty elements in a collection or map**.
 
 <br/>
 	
- Indeed it is technically possible to only flush elements of the collection/map marked as dirty but requires so many work 
- that it does not worth it and the gain in bandwith is not significant, especially when we consider that collections or maps 
- contains less than 1000 elements ad recommended above.
+ Indeed it is technically possible to only flush elements of the collection/map marked as dirty but requires so many work that it does not worth it and the gain in bandwith is not significant, especially when we consider that collections or maps contains less than 1000 elements ad recommended above.
  
- 
+  Example with **ListIterator**:
+```java
+// Favorite tags list initially contains {"computing","java","cassandra"}
+ListIterator<String> iter = user.getFavoriteTags().listIterator();
 
- Example with **ListIterator**:
- 
-	// Favorite tags list initially contains {"computing","java","cassandra"}
-	ListIterator<String> iter = user.getFavoriteTags().listIterator();
+iter.next();
 
-	iter.next();
+// entire favorite tags list is marked as dirty
+iter.set("achilles");
 	
-	// entire favorite tags list is marked as dirty
-	iter.set("achilles");
-	
-	// Remove all existing favorite tags and persist the new ones
-	em.merge(user);
+// Remove all existing favorite tags and persist the new ones
+em.merge(user);
+```
