@@ -11,41 +11,41 @@
 <br/>
 
 Example:
-
-	public class UserIndex implements MultiKey
-	{
-		@Key(order=1)
-		private String login;
+```java
+public class UserIndex implements MultiKey
+{
+	@Key(order=1)
+	private String login;
 		
-		@Key(order=2)
-		private Long id;
+	@Key(order=2)
+	private Long id;
 	
-		// Getters and setters
-	}
+	// Getters and setters
+}
 	
-	@Entity
-	@Table(name="users_column_family")
-	public class User implements Serializable
-	{
+@Entity
+@Table(name="users_column_family")
+public class User implements Serializable
+{
 
-		private static final long serialVersionUID = 1L;
+	private static final long serialVersionUID = 1L;
 
-		@Id
-		private Long id;
+	@Id
+	private Long id;
 
-		@Column
-		private String firstname;
+	@Column
+	private String firstname;
 		
-		...
+	...
 		
-		@Column(table="friends_column_family")
-		private WideMap<UserIndex, String> friends; 
+	@Column(table="friends_column_family")
+	private WideMap<UserIndex, String> friends; 
 
-		@Column(table="followers_column_family")
-		private WideMap<UserIndex, String> followers;
+	@Column(table="followers_column_family")
+	private WideMap<UserIndex, String> followers;
 	
-	}
-
+}
+```
  Above we create an UserIndex POJO with *login* as first component and *id* as last component. The couple (login,id) will identify uniquely an user. In fact the *id* itself is sufficient but we'll see that shortly why having the *login* as first component is  better.
 
 
@@ -59,36 +59,37 @@ Example:
 Indeed, the value of *friends* and *followers* external wide rows can be set to empty string since the **UserIndex** key contains all the necessary information to find an user.
  
  To insert values into these wide rows, you must build an **UserIndex** instance for each value:
- 
-	User user = em.find(User.class,10L);
+```java
+User user = em.find(User.class,10L);
 	
-	UserIndex foo = new UserIndex();
-	foo.setLogin("foo");
-	foo.setId(150L);
+UserIndex foo = new UserIndex();
+foo.setLogin("foo");
+foo.setId(150L);
 	
-	UserIndex bar = new UserIndex();
-	bar.setLogin("bar");
-	bar.setId(123L);
+UserIndex bar = new UserIndex();
+bar.setLogin("bar");
+bar.setId(123L);
 	
-	// Add "foo" as friend
-	user.getFriends().insert(foo,"");
+// Add "foo" as friend
+user.getFriends().insert(foo,"");
 	
-	// Add "bar" as follower
-	user.getFollowers().insert("bar","");
-	
+// Add "bar" as follower
+user.getFollowers().insert("bar","");
+```
 
  Now if we want to search for friends whose login start with **"john"** :
 
-	UserIndex friendStart = new UserIndex();
-	friendStart.setLogin("john");
+```java
+UserIndex friendStart = new UserIndex();
+friendStart.setLogin("john");
 	
-	UserIndex friendEnd = new UserIndex();
-	friendEnd.setLogin("johm");
+UserIndex friendEnd = new UserIndex();
+friendEnd.setLogin("johm");
 	
 	
-	List<KeyValue<UserIndex,String>> foundFriends = 
+List<KeyValue<UserIndex,String>> foundFriends = 
 		user.getFriends().findRange(friendStart,friendEnd,100,BoundingMode.INCLUSIVE_START_BOUND_ONLY,OrderingMode.ASCENDING);
-	
+```
  Above, we are doing a slice range query with composite value. The *friendStart* and *friendEnd* keys define the bounds for the search. Please note that the second component of **UserIndex**, the *id*, is let to **null**. It does not matter as long as the first component *login* is filled.
  
  The above query will return all friends:
@@ -117,19 +118,19 @@ We set *friendEnd* login to **"johm"**, **"m"** being the letter immediately aft
 <br/>
 
 Let's define a fake multi key class to illustrate this:
-
-	public class MyKey implements MultiKey
-	{	
-		@Key(order=2)
-		private String name;
+```java
+public class MyKey implements MultiKey
+{	
+	@Key(order=2)
+	private String name;
 	
-		@Key(order=3)
-		private UUID time;
+	@Key(order=3)
+	private UUID time;
 		
-		@Key(order=1)
-		private Long id;
-	}
-	
+	@Key(order=1)
+	private Long id;
+}
+```
  As you can see the component declaration lexical order does not matter, only the *order* attribute is taken into account.
  
  The following multikeys are valid:
@@ -170,8 +171,3 @@ For example:
 <br/>
 
 >	**Multi keys used for slice range queries need not have exactly the same number of not-null components, as long as they are valid with respect to the ordering rules**
-
-
- 
- 	
-	
