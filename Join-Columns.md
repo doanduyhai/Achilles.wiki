@@ -35,64 +35,64 @@ Out of the above 4 types, **Achilles** only support the first 3 {PERSIST, MERGE,
 ### Usage
 
  Let's consider the Twitter example. We define below **Tweet** and **User** entities:
+```java
+@Entity
+public class Tweet implements Serializable
+{
+	private static final long serialVersionUID = 1L;
 
-	@Table
-	public class Tweet implements Serializable
-	{
-		private static final long serialVersionUID = 1L;
+	@Id
+	private UUID id;
 
-		@Id
-		private UUID id;
+	@ManyToOne
+	@JoinColumn
+	private User creator;
 
-		@ManyToOne
-		@JoinColumn
-		private User creator;
-
-		@Column
-		private String content;
-	}
+	@Column
+	private String content;
+}
 
 
-	@Table
-	public class User implements Serializable
-	{
-		private static final long serialVersionUID = 1L;
+@Entity
+public class User implements Serializable
+{
+	private static final long serialVersionUID = 1L;
 
-		@Id
-		private Long id;
+	@Id
+	private Long id;
 
-		@Column
-		private String firstname;
+	@Column
+	private String firstname;
 
-		@Column
-		private String lastname;
+	@Column
+	private String lastname;
 
-		@Column
-		private Long tweetCount;
+	@Column
+	private Long tweetCount;
 
-		@Column
-		private Long friendsCount;
+	@Column
+	private Long friendsCount;
 
-		@Column
-		private Long followersCount;
+	@Column
+	private Long followersCount;
 
-		@OneToMany(cascade = CascadeType.ALL)
-		@JoinColumn
-		private WideMap<UUID, Tweet> tweetline;
+	@OneToMany(cascade = CascadeType.ALL)
+	@JoinColumn
+	private WideMap<UUID, Tweet> tweetline;
 
-		@ManyToMany
-		@JoinColumn(table = "timeline_column_family")
-		private WideMap<UUID, Tweet> timeline;
+	@ManyToMany
+	@JoinColumn(table = "timeline_column_family")
+	private WideMap<UUID, Tweet> timeline;
 
-		@ManyToMany(cascade = CascadeType.REFRESH)
-		@JoinColumn
-		private WideMap<Long, User> friends;
+	@ManyToMany(cascade = CascadeType.REFRESH)
+	@JoinColumn
+	private WideMap<Long, User> friends;
 
-		@ManyToMany(cascade = CascadeType.REFRESH)
-		@JoinColumn
-		private WideMap<Long, User> followers;
-	}
-
+	@ManyToMany(cascade = CascadeType.REFRESH)
+	@JoinColumn
+	private WideMap<Long, User> followers;
+}
+```
 
  The **Tweet** class becomes an entity managed by **Achilles** instead of POJO. It has a join column *author* pointing to the **User** entity. There is no cascading set on this relationship because persisting or merging a **Tweet** should not modify the author **User** instance.
 
