@@ -18,22 +18,27 @@
 # Installation #
 
  To use **Achilles**, just add the following dependency in your **pom.xml**:
- 
+
+```xml
+
 	<dependency>	
 		<groupId>info.archinnov</groupId>
 		<artifactId>achilles</artifactId>
 		<version>1.4</version>
 	</dependency>  
+```
  
- The framework has been released on **Sonatype OSS** repository so make sure you have the following
+The framework has been released on **Sonatype OSS** repository so make sure you have the following
  entry in your **pom.xml**:
- 
- 	<repository>
-		<id>Sonatype</id>
-		<name>oss.sonatype.org</name>
-		<url>http://oss.sonatype.org</url>
-	</repository>
- 
+
+```xml
+<repository>
+	<id>Sonatype</id>
+	<name>oss.sonatype.org</name>
+	<url>http://oss.sonatype.org</url>
+</repository>
+```
+
  For now, **Achilles** depends on the following libraries:
  
  1. Cassandra 1.2.0
@@ -42,7 +47,7 @@
  4. Persistence-api 1.0.2
  5. Jackson asl, mapper & xc 1.9.3 
 
-# Installation #
+# Quick Starter#
 
  For a quick tutorial, please go to [5 minutes Tutorial](5 minutes Tutorial)
      
