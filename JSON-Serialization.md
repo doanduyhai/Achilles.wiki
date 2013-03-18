@@ -16,11 +16,11 @@
  
  Last but not least, it is possible to further custom JSON serialization using the `ObjectMapperFactory`
  interface:
- 
+ ```java
 	public interface ObjectMapperFactory
 	{
 		public <T> ObjectMapper getMapper(Class<T> type);
 	} 
- 
+ ```
  All you need is to pass an implementation of this interface to the `ThriftEntityManagerFactoryImpl` as
  a inititialization parameter.
