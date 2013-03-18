@@ -17,30 +17,30 @@
 
  To insert lots of data at once, you can use **Achilles** batch mode. The ThriftEntityManager provides
  two custom methods:
- 
-
-	public void startBatch(Object entity)
+```java
+public void startBatch(Object entity)
 	
-	public void endBatch(Object entity)   
+public void endBatch(Object entity)   
+```
 
 On `startBatch()` call, **Achilles** will create a batch mutator in the entity proxy. Every insertion
  operation done with the **WideMap** API will be batched in this mutator. Upon invocation of `endBatch()`, all insertions will be flushed to **Cassandra** in one request.
  
  Example
- 
-	WideMap<UUID,Tweet> tweets = user.getTweets();
+```java
+WideMap<UUID,Tweet> tweets = user.getTweets();
 	
-	// Create new mutator for batch
-	em.startBatch(user);
+// Create new mutator for batch
+em.startBatch(user);
 	
-	for(Tweet newTweet: tweetList)
-	{
-		tweets.insert(newTweet.getUuid(),newTweet);
-	}
+for(Tweet newTweet: tweetList)
+{
+	tweets.insert(newTweet.getUuid(),newTweet);
+}
 	
-	// Execute mutator to flush
-	em.endBatch(user);
-
+// Execute mutator to flush
+em.endBatch(user);
+```
  
 > Please notice that the batch mode only works for **WideMap** fields. 
 
