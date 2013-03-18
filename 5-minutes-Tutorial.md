@@ -126,7 +126,7 @@ em.persist(user);
 ```
  Then we find it by id:
 
-```java	
+```java
 User foundUser = em.find(User.class,1L);
 	
 // Now add some new tags
@@ -136,13 +136,13 @@ foundUser.getFavoriteTags().add("achilles");
 foundUser = em.merge(foundUser);
 
 assertEquals("achilles",foundUser.getFavoriteTags().get(3));
-
+```
 
 ### Wide Map
 
  To use **Cassandra** wide rows inside entities, add the following property to the **User** entity:
 
-```java 
+```java
 @Column
 private WideMap<UUID, Tweet> tweets;
 ```
@@ -155,11 +155,11 @@ private WideMap<UUID, Tweet> tweets;
  
 ```java
 User foundUser = em.find(User.class,1L);
-```	
+```
 
  Then calling *getTweets()* on *foundUser* will return a proxy object on which you can invoke all methods:
 
-```java 
+```java
 UUID uuid1 = ...
 UUID uuid2 = ...
 UUID uuid3 = ...
