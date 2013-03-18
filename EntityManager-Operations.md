@@ -22,15 +22,15 @@
 > *managed* state and is returned by the *merge()* operation.
  
  Example:
- 
-	User user = em.find(User.class,1L);
-	user.setFirstname("DuyHai");
+```java
+User user = em.find(User.class,1L);
+user.setFirstname("DuyHai");
 
-	User mergedUser = em.merge(user);
+User mergedUser = em.merge(user);
 
-	// mergedUser and user are the same object
-	assertTrue(mergedUser.equals(user));
-
+// mergedUser and user are the same object
+assertTrue(mergedUser.equals(user));
+```
 ---------------------------------------  
 ##### remove(T entity)
 
