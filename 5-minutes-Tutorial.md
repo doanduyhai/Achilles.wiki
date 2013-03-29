@@ -81,6 +81,8 @@ public class Biography implements Serializable
 	private String birthPlace;
 	private List<String> diplomas;
 	private String description; 
+	
+	//Getters and Setters
 }
 ```
  All fields are eagerly fetched except the *favoriteTags* list annotated by **@Lazy**. 
