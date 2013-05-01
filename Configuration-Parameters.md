@@ -100,3 +100,22 @@ Example:
 
 	ThriftEntityManagerFactory entityManagerFactory = new ThriftEntityManagerFactoryImpl(configMap);
 ```
+ For **Spring** users:
+```xml
+<bean id="entityManagerFactory" class="fr.doan.achilles.entity.manager.ThriftEntityManagerFactoryImpl">
+ 	<constructor-arg>
+ 		<map>
+ 			<entry key="achilles.entity.packages" value="my.package1,my.package2"/>
+ 			<entry key="achilles.cassandra.host" value="localhost:9160"/>
+ 			<entry key="achilles.cassandra.cluster.name" value="Test Cluster"/>
+ 			<entry key="achilles.cassandra.keyspace.name" value="Test Keyspace"/>
+ 			<entry key="achilles.ddl.force.column.family.creation">
+ 				<value type="java.lang.Boolean">true</value>
+ 			</entry>
+ 			<entry key="achilles.consistency.join.check">
+ 				<value type="java.lang.Boolean">false</value>
+ 			</entry>
+		</map>
+	</constructor-arg>		
+</bean>
+```
