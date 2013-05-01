@@ -1,0 +1,85 @@
+# Parameters
+**Achilles** comes with some configuration parameters:
+
+### Entity Packages
+
+* **achilles.entity.packages** (MANDATORY): list of java packages for entity scanning, separated by comma.
+  
+  Example: _my.project.entity,another.project.entity_ 
+
+***
+
+### Cluster and Keyspace
+
+* **achilles.cassandra.host**: hostname/port of the Cassandra cluster 
+
+  Example: _localhost:9160_ 
+
+* **achilles.cassandra.cluster.name**: Cassandra cluster name 
+* **achilles.cassandra.keyspace.name**: Cassandra keyspace name 
+* **achilles.cassandra.cluster**: instance of pre-configured me.prettyprint.hector.api.Cluster object from Hector API 
+* **achilles.cassandra.keyspace**: instance of pre-configured me.prettyprint.hector.api.Keyspace object from Hector API 
+
+Either **achilles.cassandra.cluster** or **achilles.cassandra.host/achilles.cassandra.cluster.name** parameters should be provided 
+
+Either **achilles.cassandra.keyspace** or **achilles.cassandra.keyspace.name** parameters should be provided 
+
+***
+
+### DDL
+
+* **achilles.ddl.force.column.family.creation** (OPTIONAL): create missing column families for entities if they are not found. **Default = 'false'**.
+
+  If set to **false** and no column family is found for any entity, **Achilles** will raise an **AchillesInvalidColumnFamilyException**
+
+
+***
+
+### JSON Serialization
+
+* **achilles.json.object.mapper.factory** (OPTIONAL): an implementation of the _info.archinnov.achilles.json.ObjectMapperFactory_ interface to build custom Jackson **ObjectMapper** based on entity class
+* **achilles.json.object.mapper** (OPTIONAL): default Jackson **ObjectMapper** to use for serializing entities
+
+  If both **achilles.json.object.mapper.factory** and **achilles.json.object.mapper** parameters are provided, **Achilles** will ignore the **achilles.json.object.mapper** parameter and use **achilles.json.object.mapper.factory**
+
+If none is provided, **Achilles** will use a default Jackson **ObjectMapper** with the following configuration:
+
+1. SerializationInclusion = Inclusion.NON_NULL 
+1. DeserializationConfig.Feature.FAIL_ON_UNKNOWN_PROPERTIES = false 
+1. AnnotationIntrospector pair : primary = JacksonAnnotationIntrospector, secondary = JaxbAnnotationIntrospector 
+
+***
+
+### Consistency Level
+
+
+* **achilles.default.consistency.read** (OPTIONAL): default read consistency level for all entities
+* **achilles.default.consistency.write** (OPTIONAL): default write consistency level for all entities
+* **achilles.consistency.read.map** (OPTIONAL): map(String,String) of read consistency levels for column families
+
+  Example:
+
+    "columnFamily1" -> "ONE" <br/>
+    "columnFamily2" -> "QUORUM"
+    ...
+* **achilles.consistency.write.map** (OPTIONAL): map(String,String) of write consistency levels for column families
+
+  Example:
+
+    "columnFamily1" -> "ALL" <br/>
+    "columnFamily2" -> "EACH_QUORUM"
+    ...
+
+***
+
+### Join consistency
+
+
+* **achilles.consistency.join.check** (OPTIONAL): whether check for join entity in Cassandra before inserting a join primary key. 
+
+ Namely, before inserting a join primary key for a join entity, **Achilles** will read from Cassandra to ensure that this join entity does exist.
+
+
+>**Warning**: enable this option guarantees stronger data consistency but with the expense of **read-before-write** for each join entity insertion
+
+
