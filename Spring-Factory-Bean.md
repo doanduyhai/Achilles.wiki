@@ -1,1 +1,0 @@
-To save you from boilerplace XML configuration,
