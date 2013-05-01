@@ -75,11 +75,28 @@ If none is provided, **Achilles** will use a default Jackson **ObjectMapper** wi
 ### Join consistency
 
 
-* **achilles.consistency.join.check** (OPTIONAL): whether check for join entity in Cassandra before inserting a join primary key. 
+* **achilles.consistency.join.check** (OPTIONAL): whether check for join entity in Cassandra before inserting a join primary key. Default = `false`
 
  Namely, before inserting a join primary key for a join entity, **Achilles** will read from Cassandra to ensure that this join entity does exist.
 
 
 >**Warning**: enable this option guarantees stronger data consistency but with the expense of **read-before-write** for each join entity insertion
 
+# Configuration
 
+ To configure **Achilles** with the above parameters, you need to provide a Map(String,Object) of key/value as constructor argument to the `ThriftEntityManagerFactory` class.
+
+Example:
+
+```java
+	Map<String,Object> configMap = new HashMap<String,Object>();
+	
+	configMap.put("achilles.entity.packages","my.package1,my.package2");
+	configMap.put("achilles.cassandra.host","localhost:9160");
+	configMap.put("achilles.cassandra.cluster.name","Test Cluster");
+	configMap.put("achilles.cassandra.keyspace.name","Test Keyspace");
+	configMap.put("achilles.ddl.force.column.family.creation",true);
+	configMap.put("achilles.consistency.join.check",false);
+
+	ThriftEntityManagerFactory entityManagerFactory = new ThriftEntityManagerFactoryImpl(configMap);
+```
