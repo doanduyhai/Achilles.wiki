@@ -1,6 +1,6 @@
 ### Bootstrap #
 
- First of all you need to initialize the **EntityManagerFactory**.
+ First of all you need to initialize the **ThriftEntityManagerFactory**.
 ```java
 	Map<String,Object> configMap = new HashMap<String,Object>();
 	
@@ -10,7 +10,7 @@
 	configMap.put("achilles.cassandra.keyspace.name","Test Keyspace");
 	configMap.put("achilles.ddl.force.column.family.creation",true);
 
-	EntityManagerFactory entityManagerFactory = new ThriftEntityManagerFactoryImpl(configMap);
+	ThriftEntityManagerFactory entityManagerFactory = new ThriftEntityManagerFactoryImpl(configMap);
 ```
  
 
