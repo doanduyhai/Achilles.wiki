@@ -24,7 +24,7 @@
 	<dependency>	
 		<groupId>info.archinnov</groupId>
 		<artifactId>achilles</artifactId>
-		<version>1.4</version>
+		<version>1.6</version>
 	</dependency>  
 ```
  
