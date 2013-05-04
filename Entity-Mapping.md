@@ -215,13 +215,13 @@ Example:
 
 * All fields of **WideMap** type are lazy by nature. In fact a **WideMap** field should be used only as proxy object to interact with **Cassandra** wide rows. 
 * It is not mandatory to define a setter on fields of **WideMap** type
-* The attribute _name_ is mandatory on the **@Column/@JoinColumn** annotation. Under the hood **Achilles** will create a dedicated column family with this name to support the **WideMap** structure
+* The attribute _table_ is mandatory on the **@Column/@JoinColumn** annotation. Under the hood **Achilles** will create a dedicated column family with this name to support the **WideMap** structure
 * **Achilles** raises an `UnsupportedOperationException` upon invocation of setter on **WideMap** type. Since this type is a proxy type, it is not sensible to invoke getter on it. For more details, see [WideMap API]
  
 Example:
 ```java
 	...
-	@Column(name="topics_ranking")
+	@Column(table="topics_ranking")
 	private WideMap<Integer,String> topicsRanking;
 	...
 ```
@@ -232,7 +232,7 @@ Example:
 ```java
 	...
 	@OneToMany
-	@JoinColumn(name="friends")
+	@JoinColumn(table="friends")
 	private WideMap<Integer,UserEntity> friends;
 	...
 ```
@@ -297,7 +297,7 @@ public class UseEntity implements Serializable {
     1. Primary key mapped with **@Id**
     2. One unique **WideMap** field that maps directly to the wide row structure
 * If a Wide row entity contains more than the above mentionned fields, **Achilles** will throw an `AchillesBeanMappingException` during entities discovery.
-* The **@Column** annotation on the **WideMap** should not declare any _name_ attribute. Indeed **Achilles** maps this **WideMap** structure to the column family created for the wide row entity. 
+* The **@Column** annotation on the **WideMap** should not declare any _table_ attribute. Indeed **Achilles** maps this **WideMap** structure to the column family created for the wide row entity. 
 
 Example:
 ```java
