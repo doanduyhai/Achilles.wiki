@@ -250,7 +250,43 @@ Example:
 	private Counter tweetsCount;
 	... 
 ```
+## Consistency level mapping
 
+* Consistency levels can be defined on the entity or a field using the **@Consistency** annotation
+* Consistency levels defined on the entity apply to all fields except join columns and fields of **WideMap/Counter** types
+* Only **WideMap** and **Counter** fields accept custom consistency levels
+
+Example:
+
+```java
+@Entity
+@Table(name="user_tweets")
+@Consistency(read = QUORUM, write = ALL)
+public class UseEntity implements Serializable {
+
+	public static final long serialVersionUID = 1L;
+
+	@Id
+	private Long id;
+
+	@Column
+	private String name;
+
+	@Column(name="user_tweets")
+	@Consistency(read = ONE, write = QUORUM)
+	private WideMap<UUID,String> userTweets;
+
+	@Column
+	@Consistency(read = ONE, write = ONE)
+	private Counter tweetsCount;
+	...
+}
+```
+ In the above example:
+
+ * the entity is read using **QUORUM** and persisted with **ALL** consistency levels
+ * the _userTweets_ wide map is read using **ONE** and persisted with **QUORUM** consistency levels
+ * the _tweetCount_ counter is read and persisted using **ONE** consistencyconsistency levels
 
 ## Wide Row mapping
 
@@ -261,24 +297,22 @@ Example:
     1. Primary key mapped with **@Id**
     2. One unique **WideMap** field that maps directly to the wide row structure
 * If a Wide row entity contains more than the above mentionned fields, **Achilles** will throw an `AchillesBeanMappingException` during entities discovery.
+* The **@Column** annotation on the **WideMap** should not declare any _name_ attribute. Indeed **Achilles** maps this **WideMap** structure to the column family created for the wide row entity. 
 
 Example:
 ```java
 @Entity
 @Table(name="user_tweets")
 @WideRow
-public class UsetTweetsEntity implements Serializable {
+public class UserTweetsEntity implements Serializable {
 
 	public static final long serialVersionUID = 1L;
 
 	@Id
 	private Long id;
 
-	@Column(name="user_tweets")
+	@Column
 	private WideMap<UUID,String> userTweets;
 }
 ```
-## Consistency level mapping
-
- Consistency levels can be define by mapping on entity or at runtime.
- 
+In the above exaple, the column family supporting the _userTweets_  structure is **"user_tweets"**.
