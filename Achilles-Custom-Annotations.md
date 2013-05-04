@@ -1,11 +1,11 @@
-##### @ColumnFamily
+##### @WideRow
 
- The *@ColumnFamily* custom annotation should be put on an entity, along with the JPA *@Entity* or *@Table* annotation. 
+ The **@WideRow** custom annotation should be put on an entity, along with the JPA **@Entity** or **@Table** annotation. 
  
  Example is better than words:
 ```java
 @Entity
-@ColumnFamily
+@WideRow
 @Table("good_old_column_family")
 public class ColumnFamilyEntity implements Serializable
 {
@@ -18,18 +18,18 @@ public class ColumnFamilyEntity implements Serializable
 	private WideMap<Integer, String> wideMap;
 } 
 ```
- For more details, please report to the [Direct Column Family Mapping][cfDirectMapping] page.
+ For more details, please report to the [WideRow] page.
 
 ***	 
 ##### @Lazy
 
- When put on a *@Column* field, this annotation makes it lazy. When an entity is loaded by **Achilles**, only eager fields are loaded. Lazy fields will be loaded at runtime when the getter is invoked.
+ When put on a **@Column** field, this annotation makes it lazy. When an entity is loaded by **Achilles**, only eager fields are loaded. Lazy fields will be loaded at runtime when the getter is invoked.
 
  By design, all **WideMap** fields are lazy.
  
  A *lazy* Collection or Map field will be loaded entirely when the getter is invoked.
  
- It does not make sense to put a *@Lazy* annotation on a *@JoinColumn* since the latter is lazy by definition. However doing so will not raise error, it will be silently ignored by **Achilles**
+ It does not make sense to put a **@Lazy** annotation on a **@JoinColumn** since the latter is lazy by definition. However doing so will not raise error, it will be silently ignored by **Achilles**
 
 ***	 
 ##### @Key
