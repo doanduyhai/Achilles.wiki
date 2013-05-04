@@ -7,7 +7,9 @@
 ### Entity matching
 * **Achilles** entities must conform to _JavaBean convention_ with respect to accessors.
 * A java bean is candidate to be an **Achilles** entity if it is annotated with **@Entity/@Table** or both
-* All entities must implements the `java.io.Serializable` interface
+* All entities must implements the `java.io.Serializable` interface and declare an public static _serialVersionUID_ field of type `long` or `java.lang.Long`
+* All entities must have at least one field annotated with **@Id**. This represents the entity primary key and maps to **Cassandra** partition key
+
 
 ### Column family name
 
@@ -24,6 +26,10 @@ Examples:
 @Entity
 public class MyBean implements Serializable
 {
+	public static final long serialVersionUID = 1L;
+	
+	@Id
+	private Long id;
 	...
 } 
 ```
@@ -34,6 +40,10 @@ Inferred column family name = **MyBean**
 @Table(name = "another_bean")
 public class AnotherBean implements Serializable
 {
+	public static final long serialVersionUID = 1L;
+
+	@Id
+	private Long id;
 	...
 } 
 ```
@@ -205,12 +215,13 @@ Example:
 
 * All fields of **WideMap** type are lazy by nature. In fact a **WideMap** field should be used only as proxy object to interact with **Cassandra** wide rows. 
 * It is not mandatory to define a setter on fields of **WideMap** type
+* The attribute _name_ is mandatory on the **@Column/@JoinColumn** annotation. Under the hood **Achilles** will create a dedicated column family with this name to support the **WideMap** structure
 * **Achilles** raises an `UnsupportedOperationException` upon invocation of setter on **WideMap** type. Since this type is a proxy type, it is not sensible to invoke getter on it. For more details, see [WideMap API]
  
 Example:
 ```java
 	...
-	@Column
+	@Column(name="topics_ranking")
 	private WideMap<Integer,String> topicsRanking;
 	...
 ```
@@ -221,7 +232,7 @@ Example:
 ```java
 	...
 	@OneToMany
-	@JoinColumn
+	@JoinColumn(name="friends")
 	private WideMap<Integer,UserEntity> friends;
 	...
 ```
@@ -245,5 +256,29 @@ Example:
 
  Apart from entity mapping, **Achilless** does also support **Cassandra** wide row structures. A wide row is mapped in **Achilles** as:
 
-* An entity with the **@ColumnFamily
+* An entity with the **@WideRow** annotation
+* The entity has only 2 mapped fields
+    1. Primary key mapped with **@Id**
+    2. One unique **WideMap** field that maps directly to the wide row structure
+* If a Wide row entity contains more than the above mentionned fields, **Achilles** will throw an `AchillesBeanMappingException` during entities discovery.
+
+Example:
+```java
+@Entity
+@Table(name="user_tweets")
+@WideRow
+public class UsetTweetsEntity implements Serializable {
+
+	public static final long serialVersionUID = 1L;
+
+	@Id
+	private Long id;
+
+	@Column(name="user_tweets")
+	private WideMap<UUID,String> userTweets;
+}
+```
+## Consistency level mapping
+
+ Consistency levels can be define by mapping on entity or at runtime.
  
