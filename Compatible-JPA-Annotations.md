@@ -1,5 +1,3 @@
- For bean mapping, only **field-based access type** is supported by **Achilles**. Furthermore, there is no default mapping for fields. If you want a field to be mapped, you must annotate it with *@Column* or *@JoinColumn*. All fields that are not annotated by either annotationsis considered transient by **Achilles**
- 
  Below is a list of all JPA annotations supported by **Achilles**.    
 
 ---------------------------------------  
