@@ -1,6 +1,6 @@
 **Achilles** provides some end points to integrate easily with Spring.
 
-### XML Config
+## XML Config
 For XML config lovers, **Achilles** exposes a `ThriftEntityManagerFactoryBean`. To use it, just declare the factory in your XML config file:
 
 ```xml
@@ -64,7 +64,7 @@ For XML config lovers, **Achilles** exposes a `ThriftEntityManagerFactoryBean`. 
 </bean>
 ```
 
-### Java Config
+## Java Config
 
  For those who configure their beans through Java code, you need to configure the `ThriftEntityManager` manually. A sample configuration file is provided: `info.archinnov.achilles.integration.spring.ThriftEntityManagerJavaConfigSample`
 
@@ -177,7 +177,7 @@ public class ThriftEntityManagerJavaConfigSample
 	}
 }
 ```
-### Usage
+## Usage
 
  Once the factory is configured, either with XML or java config, you just need to inject it in the target service:
 
