@@ -1,15 +1,18 @@
- We have seen so far that the **WideMap** interface allows us to access easily to Slice Range API without headache. However an important feature is missing: composite column key.
+## Design
  
- Indeed it is possible to index your columns in **Cassandra** with **Composite** keys. Composite key are column key with several  components of different type (Integer,String,Long ...)
+We have seen so far that the **WideMap** interface allows us to access easily to Slice API without headache. However an important feature is missing: composite column key.
  
- **Achilles** implements this feature by providing a marker interface **MultiKey** as well as a custom annotation *@Key*.
+ Indeed it is possible to index your columns in **Cassandra** with **Composite** keys. Composite keys are column keys with several components of different type (Integer,String,Long ...)
+ 
+ **Achilles** implements this feature by providing a marker interface **MultiKey** as well as a custom annotation **@Key**.
  
  To make a POJO becomes a multi component column key, all you need is:
  
  - make it implement the **MultiKey** interface
- - annotate some of its fields with *@key*, not forgetting to specify the *order* attribute
+ - annotate some of its fields with **@Key**, not forgetting to specify the _order_ attribute
 <br/>
 
+## Usage
 Example:
 ```java
 public class UserIndex implements MultiKey
@@ -38,59 +41,54 @@ public class User implements Serializable
 		
 	...
 		
-	@Column(table="friends_column_family")
+	@Column(table="friends")
 	private WideMap<UserIndex, String> friends; 
 
-	@Column(table="followers_column_family")
+	@Column(table="followers")
 	private WideMap<UserIndex, String> followers;
 	
 }
 ```
- Above we create an UserIndex POJO with *login* as first component and *id* as last component. The couple (login,id) will identify uniquely an user. In fact the *id* itself is sufficient but we'll see that shortly why having the *login* as first component is  better.
+ Above we create an **UserIndex** POJO with *login* as first component and *id* as last component. The couple (login,id) will identify uniquely an user. In fact the *id* itself is sufficient but we'll see that shortly why having the *login* as first component is  better.
 
 
- Internally,  **Achilles** will create 2 column families *friends\_column\_family* & *friends\_column\_family* with:
+ Internally,  **Achilles** will create 2 wide rows: _friends_ & _followers_ with:
  
  1. Key validation class of type **java.lang.Long**, the class of *@Id* field
- 2. Comparator of type *'Composite(UTF8Type,LongType)'* which represents the **UserIndex** key type for *friends* and *followers* fields
- 3. Validation class of type **java.lang.String**  which represents the value type for *friends* and *followers* fields
+ 2. Comparator of type *'Composite(UTF8Type,LongType)'* which represents the **UserIndex** key type for _friends_ and _followers_ fields
+ 3. Validation class of type **UTF8Type** which represents the value type of _friends_ and _followers_ fields
 <br/>
  
-Indeed, the value of *friends* and *followers* external wide rows can be set to empty string since the **UserIndex** key contains all the necessary information to find an user.
+Indeed, the value of *friends* and *followers* wide rows can be set to empty string since the **UserIndex** key contains all the necessary information to find an user.
  
  To insert values into these wide rows, you must build an **UserIndex** instance for each value:
 ```java
 User user = em.find(User.class,10L);
 	
-UserIndex foo = new UserIndex();
-foo.setLogin("foo");
-foo.setId(150L);
+UserIndex johnny = new UserIndex();
+johnny.setLogin("johnny");
+johnny.setId(150L);
 	
-UserIndex bar = new UserIndex();
-bar.setLogin("bar");
-bar.setId(123L);
+UserIndex johnathan = new UserIndex();
+johnathan.setLogin("johnathan");
+johnathan.setId(123L);
 	
-// Add "foo" as friend
-user.getFriends().insert(foo,"");
-	
-// Add "bar" as follower
-user.getFollowers().insert("bar","");
+// Add "johnny" and "johnathan" as friends
+user.getFriends().insert(johnny,"");
+user.getFriends().insert(johnathan,"");	
+
 ```
 
- Now if we want to search for friends whose login start with **"john"** :
+ Now if we want to search for first 100 friends whose login start with **"john"** :
 
 ```java
-UserIndex friendStart = new UserIndex();
+UserIndex friendKey = new UserIndex();
 friendStart.setLogin("john");
 	
-UserIndex friendEnd = new UserIndex();
-friendEnd.setLogin("johm");
-	
-	
-List<KeyValue<UserIndex,String>> foundFriends = 
-		user.getFriends().findRange(friendStart,friendEnd,100,BoundingMode.INCLUSIVE_START_BOUND_ONLY,OrderingMode.ASCENDING);
+List<KeyValue<UserIndex,String>> foundFriends = user.getFriends().findValues(friendKey,friendKey,100);
+
 ```
- Above, we are doing a slice range query with composite value. The *friendStart* and *friendEnd* keys define the bounds for the search. Please note that the second component of **UserIndex**, the *id*, is let to **null**. It does not matter as long as the first component *login* is filled.
+ Above, we are doing a slice query with composite values. The _friendKey_ defines the bounds for the search. Please note that the second component of **UserIndex**, the *id*, is let to **null**. It does not matter as long as the first component *login* is filled.
  
  The above query will return all friends:
  
@@ -98,15 +96,15 @@ List<KeyValue<UserIndex,String>> foundFriends =
  - whose id can be of any value
 <br/>
 
-We set *friendEnd* login to **"johm"**, **"m"** being the letter immediately after **"n"** and we exclude this from the search. So:
- 
- - **"john"** will match of course (because the *friendStart* bound is inclusive)
- - **"johnny"** will match
- - **"johnxxxx"** will match
- - **"johm"** will not match because *friendEnd* bound is exclusive
-<br/>
+Please note that if we set the ending bound to **null** (`user.getFriends().findValues(friendKey,null,100)` ) the result will not be the same. In this case **Cassandra** will return the first 100 friends having login from **"john"** to anything after **"john"**. An example of results can be: 
 
-#### Multi Key component validation rules
+* johnathan
+* johnny
+* josh
+* ... 
+
+<br/>
+## Component validation rules
  
  Generally, a multikey object can be used with **WideMap** field as any normal types supported by **Cassandra** for insert, search and deletion operations provided that:
  
@@ -147,8 +145,8 @@ The following are not valid:
  - {null,name="test",time='e39707f0-5a6c-11e2-ab85-685d43d1d7d3'}
  - {id=1L,null,time='e39707f0-5a6c-11e2-ab85-685d43d1d7d3'}
  
- 
-#### Multi Key ordering rules 
+<br/> 
+## Component ordering rules 
 
  When doing slice queries with starting and ending bounds in **Cassandra**, you must ensure that the starting bound is less than ending bound, with respect to the natural ordering of the type.
 
