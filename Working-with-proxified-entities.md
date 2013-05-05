@@ -39,6 +39,7 @@ public <T> void initialize(Set<T> entities)
  This proves to be useful when you want to pass the entity to a serializer. You'd better initialize 
  them before unproxying:
   
+> Achilles does not recursively fetch lazy associations on join entities to avoid fetching all the database. If your need to initialize join entities or the object graph, you should do it manually
 
 Example:
 ```java
