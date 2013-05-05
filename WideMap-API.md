@@ -72,7 +72,7 @@ public void removeLast(int count);
  
  The API also provides `findValuesXXX()` and `findKeysXXX()` methods to get only values or keys. The performance is identical to the `find()` methods since **Achilles** still fetch all the data in the background but only return keys or values.
 
- Internally, **Achilles** will create a wide row column family to support the persistence of the **WideMap** structure. For a **WideMap<K,V>** field from an entity with primary key type **ID**, the wide row definition is:
+ Internally, **Achilles** will create a wide row column family to support the persistence of the **WideMap** structure. For a **WideMap\<K,V\>** field from an entity with primary key type **ID**, the wide row definition is:
 
 * key validation class: ID
 * comparator type: Composite(K)
