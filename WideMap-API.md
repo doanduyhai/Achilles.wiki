@@ -189,11 +189,13 @@ WideMap<UUID,String> userTweets = user.getUserTweets();
 List<KeyValue<UUID,String>> recentTweets = userTweets.findLast(5);
 ```
 <br/> 
-## Dirty check, laziness and flush  
+## Dirty check, laziness and immediate flushing  
  
  Unlike normal fields, **WideMap** fields are not subjects to dirty check by **Achilless**. Similarly, those fields are lazy by nature since they act only as a proxy perform slice queries.
  
->	Any operation done with a **WideMap** translates to a direct access to **Cassandra**. A call on `insert()` will persist	effectively and immediatly the value into **Cassandra**, there is no need to call `em.merge(foundUser)`. In the same manner, all the `find()` methods fetch the data directly from **Cassandra**, there is nothing such as first level caching done by the **EntityManager**
+> Except during batch mode (see [BatchMode] for more details), any operation on a **WideMap** translates to a direct access to **Cassandra**. A call on `insert()` will persist effectively and immediatly the value into **Cassandra**. There is no need to call `em.merge()`. 
+
+In the same manner, all the `find()` methods fetch the data directly from **Cassandra**, there is nothing such as first level caching done by the **EntityManager**
 
 <br/>
 ## Performance considerations
