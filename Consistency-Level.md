@@ -21,6 +21,24 @@ public <T> T merge(T entity, ConsistencyLevel writeLevel);
 public void refresh(Object entity, ConsistencyLevel readLevel);
 
 public void remove(Object entity, ConsistencyLevel writeLevel);
+
+
 ```
 
+### On the WideMap API
 
+ All operations on the WideMap API have their counterparts to support runtime consistency level:
+
+```java
+
+public List<KeyValue<K, V>> find(K start, K end, int count, ConsistencyLevel readLevel);
+public List<KeyValue<K, V>> findBoundsExclusive(K start, K end, int count, ConsistencyLevel readLevel);
+...
+...
+
+public KeyValueIterator<K, V> iterator(K start, K end, int count, ConsistencyLevel readLevel);
+...
+
+public void remove(K key, ConsistencyLevel writeLevel);
+...
+```
