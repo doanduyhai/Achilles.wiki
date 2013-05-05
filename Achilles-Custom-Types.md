@@ -4,7 +4,6 @@ To support all **Cassandra** specific but powerfull features such as tunable con
 * **KeyValue**: this type is used with a **WideMap**. Basically a **KeyValue** represents a **Cassandra** column. It exposes the following signature:
 
 ```java
-
 // Constructors
 
 public KeyValue();
@@ -19,7 +18,6 @@ public K getKey();
 public V getValue();
 
 public int getTtl();
-
 ```
 
 * **KeyValueIterator**: this type is used with a **WideMap**. This implements the Java **Iterator<KeyValue<K,V>>** interface and exposes the following interface:
