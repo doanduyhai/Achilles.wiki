@@ -42,3 +42,76 @@ public KeyValueIterator<K, V> iterator(K start, K end, int count, ConsistencyLev
 public void remove(K key, ConsistencyLevel writeLevel);
 ...
 ```
+
+### On the Counter type
+
+The **Counter** API exposes methods to increment and decrement value using tunable consistency level:
+
+```java
+
+public Long get(ConsistencyLevel readLevel);
+
+
+public void incr(ConsistencyLevel writeLevel);
+
+public void incr(Long increment, ConsistencyLevel writeLevel);
+
+
+public void decr(ConsistencyLevel writeLevel);
+
+public void decr(Long decrement, ConsistencyLevel writeLevel);
+
+```
+
+<br/>
+### On Batch level
+
+It is possible to start a batch with a custom write consistency level using the **`startBatch(ConsistencyLevel readLevel,ConsistencyLevel writeLevel)`** method. Check [BatchMode] for more details.
+
+<br/>
+## Level priority
+
+ Consistency levels can be defined at different places. Below is a summary of all type of consistency levels and their respective priority
+
+<table border="1">
+	<thead>
+		<tr>
+			<th>Priority</th>
+			<th>Normal field</th>
+			<th>WideMap type</th>
+			<th>Counter type</th>
+			<th>Counter WideMap type</th>
+		</tr>
+	</thead>
+	<tbody>
+		<tr>
+			<td>Lowest</td>
+			<td>Default read/write consistency level defined by configuration</td>
+			<td>Default read/write consistency level defined by configuration</td>
+			<td>Default read/write consistency level defined by configuration</td>
+			<td>Default read/write consistency level defined by configuration</td>
+		</tr>
+		<tr>
+			<td>Lower</td>
+			<td><strong>@Consistency</strong> annotation on class</td>
+			<td><strong>@Consistency</strong> annotation on class</td>
+			<td><strong>@Consistency</strong> annotation on class</td>
+			<td><strong>@Consistency</strong> annotation on class</td>
+		</tr>
+		<tr>
+			<td>Higher</td>
+			<td>N/A</td>
+			<td><strong>@Consistency</strong> annotation on field</td>
+			<td><strong>@Consistency</strong> annotation on field</td>
+			<td><strong>@Consistency</strong> annotation on field</td>
+		</tr>
+		<tr>
+			<td>Highest</td>
+			<td>Defined by <strong>EntityManager</strong>/by <strong>BatchMode</strong></td>
+			<td>Defined by <strong>WideMap</strong> API/by <strong>BatchMode</strong></td>
+			<td>Defined by <strong>Counter</strong> API/by <strong>BatchMode</strong></td>
+			<td>Defined by <strong>Counter</strong> API/by <strong>BatchMode</strong></td>
+		</tr>
+	</body>
+</table>
+@Consistency annotation on class
