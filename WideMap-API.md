@@ -1,6 +1,6 @@
  In addition to the JPA mapping and operations, **Achilles** introduces a new **WideMap** API that reflects the way **Cassandra** handles wide rows.
 
-##### The API
+## Design
 
  A **WideMap** is a public interface that exposes the following methods:
 
@@ -66,19 +66,88 @@ public void removeLast();
 public void removeLast(int count);	
 ```
 
- The **WideMap** API allows you to insert, retrieve and remove value, by range or not. Unlike **Cassandra** Slice Range API, you can define **inclusive** or **exclusive bounds** for range queries and range deletions. The API also offers some convenient methods like `findFirst()` or `findLast()` to save you the hassle of defining a slice range query with count=1.
+ The **WideMap** API allows you to insert, retrieve and remove value, by range or not. Unlike **Cassandra** slice query, you can define **inclusive** or **exclusive bounds** for range queries and range deletions. This is achieved by the heavy usage of **Composite** type.
+
+ The API also offers some convenient methods like `findFirst()` or `findLast()` to save you the hassle of defining a slice query with count=1.
  
  The API also provides `findValuesXXX()` and `findKeysXXX()` methods to get only values or keys. The performance is identical to the `find()` methods since **Achilles** still fetch all the data in the background but only return keys or values.
 
- The **KeyValue** type returned by some methods is just a POJO to hold the key/value pair.
+ Internally, **Achilles** will create a wide row column family to support the persistence of the **WideMap** structure. For a **WideMap<K,V>** field from an entity with primary key type **ID**, the wide row definition is:
 
- The **KeyValueIterator** is a custom Iterator that returns a **KeyValue** instance upon call to *next()*. This iterator is a fork of the original **ColumnSliceIterator** from Hector source code. Basically, the iterator loads batches of *count* elements in memory and return then upon call to *next()*. When the last element in memory is returned, the iterator will fetch another batch of *count* elements from **Cassandra** and so on until the last element.
+* key validation class: ID
+* comparator type: Composite(K)
+* validation class: V
+
+Example:
+
+```java
+@Table(name="users")
+public class UserEntity implements Serializable {
+	
+	...
+	@Id
+	private Long id;
+	
+	...
+	
+	@Column(table="user_tweets")
+	private WideMap<UUID,String> userTweets;
+
+}
+```
+
+ For the above entity, in addition of the column family _users_ to support the persistence of the entity, **Achilles** will create the following wide row:
+
+```text
+    create column family user_tweets
+        with key_validation_class = LongType
+        and comparator = 'CompositeType(UUIDType)'
+        and default_validation_class = UTF8Type
+```
+<br/>
+## KeyValue
+
+ The **KeyValue** type returned by some methods is just a POJO to hold the key/value pair. Below is its signature:
+
+
+```java
+// Constructors
+
+public KeyValue();
+
+public KeyValue(K key, V value);
+
+public KeyValue(K key, V value, int ttl);
+
+// Getters
+public K getKey();
+
+public V getValue();
+
+public int getTtl();
+```
+
+<br/>
+## KeyValueIterator
+
+ The **KeyValueIterator** is a custom Iterator that returns a **KeyValue** instance upon call to *next()*. This iterator is a fork of the original **ColumnSliceIterator** from Hector source code. Basically, the iterator loads batches of _count_ elements in memory and return then upon call to `next()`. When the last element in memory is returned, the iterator will fetch another batch of _count_ elements from **Cassandra** and so on until the last element.
  
  The **KeyValueIterator** also offers the `nextValue()`, `nextKey()` or `nextTtl()` methods to retrieve respectively the value, key or ttl value of each element. This is only a shorthand because in the background **Achilles** does load the whole column in memory.
+
+Behind the scene, **Achilles** relies on Composite slice range queries to do the job.
+
+ **KeyValueIterator** signature:
  
- Behind the scene, **Achilles** relies on (Dynamic) Composite slice range queries to do the job.
- 
-##### Usage 
+```java
+public K nextKey();
+
+public V nextValue();
+
+public Integer nextTtl();
+```
+
+<br/>
+## Usage 
 
  Let's check the example with an **User** entity
 
@@ -97,41 +166,41 @@ public class User implements Serializable
 	@Column
 	private String lastname; 
 		
-	@Column
-	WideMap<UUID,Tweet> tweets;
+	@Column(table="user_tweets")
+	WideMap<UUID,String> userTweets;
 }		
 ```
 
- The **WideMap** interface is parameterized by a key(here UUID) and value(Tweet). **Tweet** here is a simple POJO. A **WideMap** is the exact image of a wide row in **Cassandra**, the key representing the column comparator of the row.
+ The **WideMap** interface is parameterized by a key(UUID) and value(String).
  
- In the above example, the *tweets* field is defined as a **WideMap**. It is merely a proxy that lets you interact with the exposed API. To use a **WideMap** you must first retrieve a *managed* entity (either with `em.find()` or `em.merge()`) then invoke the getter on the **WideMap** field:
+ In the above example, the _userTweets_ field is defined as a **WideMap**. It is merely a proxy that lets you interact with the exposed API. To use a **WideMap** you must first retrieve a *managed* entity (either with `em.find()` or `em.merge()`) then invoke the getter on the **WideMap** field:
  
 ```java
 User user = em.find(User.class,1L);
 	
 //Get handle on the WideMap proxy
-WideMap<UUID,Tweet> tweets = user.getTweets();
+WideMap<UUID,String> userTweets = user.getUserTweets();
 ```
 	
  Then you can use any of the methods exposed by the API to insert, search by range or remove tweets. Under the hood **Achilles** relies on slice queries to fetch or insert data into **Cassandra** 
  
 ```java
 // Find the last 5 tweets
-List<KeyValue<UUID,Tweet>> recentTweets = tweets.findLast(5);
+List<KeyValue<UUID,String>> recentTweets = userTweets.findLast(5);
 ```
+<br/> 
+## Dirty check, laziness and flush  
  
-##### Dirty check, laziness and flush  
+ Unlike normal fields, **WideMap** fields are not subjects to dirty check by **Achilless**. Similarly, those fields are lazy by nature since they act only as a proxy perform slice queries.
  
- Unlike normal fields, **WideMap** fields are not subjects to dirty check by **Achilless**. Similarly, those fields are lazy by nature since they act only as a proxy to the slice queries.
- 
->	Any operation done with a **WideMap** translates to a direct access to **Cassandra**. A call on `insert()` will persist	effectively and immediatly the value into **Cassandra**, there is no need to call `em.merge(foundUser)`.Similarly all the `find()` methods fetch the data directly from **Cassandra**, there is nothing such as first level caching done by the **EntityManager**
+>	Any operation done with a **WideMap** translates to a direct access to **Cassandra**. A call on `insert()` will persist	effectively and immediatly the value into **Cassandra**, there is no need to call `em.merge(foundUser)`. In the same manner, all the `find()` methods fetch the data directly from **Cassandra**, there is nothing such as first level caching done by the **EntityManager**
 
-
-##### Performance considerations
+<br/>
+## Performance considerations
 	
- For massive insertions, to reduce the number of calls to **Cassandra**, you can use the Batch Mode, check [Performance][perf] for more details.
+ For massive insertions, to reduce the number of calls to **Cassandra**, you can use the Batch Mode, check [BatchMode] for more details.
  
- On remove range operations, **Achilles** first fetch data in memory with a slice query before removing them in a batch. This is an inherent limitation of **Cassandra** which cannot perform remove_slice operations (https://issues.apache.org/jira/browse/CASSANDRA-494)
+ On remove range operations, **Achilles** first fetch data in memory with a slice query before removing them in a batch. This is an inherent limitation of **Cassandra** which cannot perform _remove_slice_ operations (https://issues.apache.org/jira/browse/CASSANDRA-494)
  
  Consequently, giving a too wide range for deletion will deplete quickly your memory. For wide range deletion, use iterator and batch mode to flush deletions by batch.
  
