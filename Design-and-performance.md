@@ -42,8 +42,12 @@ Again, similar to persist, merge operation benefits from batch mutation too. Ult
 
  Remove operation is as performant as the persist operation. Since **Cassandra** support _remove_ operation taking only a row key and column family name as argument, it is quite easy to remove an entire row.
 
- 
-**Performance : O(1)**
+ However, if the entity contains **WideMap** structure, an additional remove is required to delete the related wide row.
+
+
+**Performance : O(n)** 
+* n = number of **WideMap** fields in the entity
+
 
 
 
