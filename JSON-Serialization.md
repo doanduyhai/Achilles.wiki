@@ -1,4 +1,6 @@
- Internally, the Thrift entity manager stores data in JSON format using the **Jackson Mapper** library.
+## Default configuration
+ 
+Internally, **Achilles** stores data in JSON format using the **Jackson Mapper** library.
  JSON serialization is way faster than the old plain Object serialization since only data are serialized,
  not class structure.
  
@@ -10,17 +12,38 @@
   
 **Jackson** will serialize all your entities even if they do not have any JSON annotations. You can also 
  use **JAXB** annotations.
+
+<br/> 
+## Custom Object Mapper
+
+It is possible to inject a pre-configured **Jackson Object Mapper** as configuration parameter to bootstrap the `ThriftEntityManagerFactory` class using the _**"achilles.json.object.mapper"**_ parameter.
+
+```java
+Map<String,Object> configMap = new HashMap<String,Object>();
+configMap.put("achilles.json.object.mapper", preConfiguredObjectMapper);
+
+...
+
+ThriftEntityManagerFactory emf = new ThriftEntityManagerFactory(configMap);
+```
+
+<br/> 
+## Custom Object Mapper Factory
  
- Otherwise you can inject a custom **Object Mapper* into **Achilles** as constructor argument for the
- `ThriftEntityManagerFactoryImpl` class.
- 
- Last but not least, it is possible to further custom JSON serialization using the `ObjectMapperFactory`
- interface:
- ```java
-	public interface ObjectMapperFactory
-	{
-		public <T> ObjectMapper getMapper(Class<T> type);
-	} 
- ```
- All you need is to pass an implementation of this interface to the `ThriftEntityManagerFactoryImpl` as
- a inititialization parameter.
+Last but not least, it is possible to further custom JSON serialization using the `ObjectMapperFactory` interface using the _**"achilles.json.object.mapper.factory"**_ parameter:
+```java
+public interface ObjectMapperFactory
+{
+	public <T> ObjectMapper getMapper(Class<T> type);
+} 
+
+
+Map<String,Object> configMap = new HashMap<String,Object>();
+configMap.put("achilles.json.object.mapper.factory", customObjectMapperFactoryImpl);
+
+...
+
+ThriftEntityManagerFactory emf = new ThriftEntityManagerFactory(configMap);
+```
+
+> When both _**"achilles.json.object.mapper.factory"**_ and _**"achilles.json.object.mapper"**_ params are provided for configuration, **Achilles** will ignore the _**"achilles.json.object.mapper"**_ param and only use the _**"achilles.json.object.mapper.factory"**_ one
