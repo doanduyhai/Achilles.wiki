@@ -231,6 +231,25 @@ counters.get("USERLINE").incr(2L);
 </table>
 
 <br/>
+ To insert a new counter entry into the wide map, since you cannot create a counter object from scratch, **Achilles** provides the **`info.archinnov.achilles.wrapper.CounterBuilder`** class for the job. This class exposes the same methods as the **Counter** interface.
+
+```java
+WideMap<String,Counter> counters = entity.getCounters();
+
+// Insert a new counter column using the CounterBuilder
+counters.insert("TAG_LINE",CounterBuilder.incr(5L));
+
+// Insert a new counter column with runtime consistency level
+counters.insert("TAG_LINE",CounterBuilder.incr(5L,ConsistencyLevel.QUORUM));
+```
+<br/>
+
+> It is not possible to insert a counter column with a TTL on a **WideMap** proxy. The method `insert(K key, Counter counter, int ttl)` throws an **UnsupportedOperationException**
+
+> It is not possible to remove a counter column on a **WideMap** proxy. All `remove()` methods throw an **UnsupportedOperationException**
+
+
+<br/>
 ## Immediate flushing
 
  Since distributed counters have been created to have real time update on counters values across many nodes, there is no sense in delaying the flushing of counter values. With this in mind, all operations on counter type will be flushed immediatly to **Cassandra** by **Achilles**, event in Batch mode.
