@@ -54,8 +54,8 @@ public class User implements Serializable
 
  Internally,  **Achilles** will create 2 wide rows: _friends_ & _followers_ with:
  
- 1. Key validation class of type **java.lang.Long**, the class of *@Id* field
- 2. Comparator of type *'Composite(UTF8Type,LongType)'* which represents the **UserIndex** key type for _friends_ and _followers_ fields
+ 1. Key validation class of type **LongType**, the class of *@Id* field
+ 2. Comparator of type **Composite(UTF8Type,LongType)** which represents the **UserIndex** key type for _friends_ and _followers_ fields
  3. Validation class of type **UTF8Type** which represents the value type of _friends_ and _followers_ fields
 <br/>
  
