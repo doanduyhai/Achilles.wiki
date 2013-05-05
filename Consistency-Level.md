@@ -27,7 +27,7 @@ public void remove(Object entity, ConsistencyLevel writeLevel);
 
 ### On the WideMap API
 
- All operations on the WideMap API have their counterparts to support runtime consistency level:
+ All operations on the **WideMap** API have their counterparts to support runtime consistency level:
 
 ```java
 
