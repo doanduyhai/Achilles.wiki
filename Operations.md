@@ -1,0 +1,88 @@
+Below is a list of operations supported by **Achilles** EntityManager:
+
+<br/>
+##### `find(Class<T> clazz,Object primaryKey)`
+
+Find an entity by its primary key. Quite straightforward. The returned entity is in *managed* state
+
+<br/>
+#####  `T getReference(Class<T> entityClass, Object primaryKey)`
+
+ Same behavior as `find(Class<T> clazz,Object primaryKey)` above
+
+<br/>
+##### `T merge(T entity)` 
+
+Merge the state of a *managed* entity. Flush the changes to **Cassandra** and return a new *managed* entity. The returned entity is in *managed* state.
+
+> **Achilles** implementation of *merge()* deviates a little bit from the JPA specs. The specs say that the entity  passed as argument of *merge()* becomes detached. With **Achilles**, the entity passed as argument remains in *managed* state and is returned by the *merge()* operation.
+ 
+Example:
+```java
+    User user = em.find(User.class,1L);
+    user.setFirstname("DuyHai");
+
+    User mergedUser = em.merge(user);
+
+    // mergedUser and user are the same object
+    assertTrue(mergedUser.equals(user));
+```
+
+<br/>
+##### `remove(T entity)`
+
+Remove a *managed* entity. All **WideMap** structures related to this entity are also removed. If the entity is *transient*, the methods will raise an **IllegalStateException**.
+
+<br/>
+##### `refresh(Object entity)` 
+
+Refresh a *managed* etity. If the entity is *transient*, the methods will raise an **IllegalStateException**.
+ 
+> Behind the scene, **Achilles** will load the entity from **Cassandra**. All *lazy* fields that have been previously loaded are cleared and will be re-loaded again upon getter invocation.
+
+<br/>  
+##### `Object getDelegate()` 
+
+Simply return the current EntityManager instance.
+
+<br/>
+##### `void initialize(Object entity)`
+
+This operation is **Achilles** specific. It initializes all lazy associations for the provided entity (except **WideMap/Counter** fields of course). The entity should be in *managed* mode otherwise an **IllegalStateException** will be thrown.
+
+> **Achilles** does not recursively fetch lazy associations on join entities to avoid fetching
+ all the database. If your need to initialize join entities, you should do it manually
+
+<br/>
+##### `void initialize(Collection<Object> entities)`
+
+Same as `initialize(Object entity)` but for a collection of *managed* entities
+
+<br/>
+##### `Object unproxy(Object proxy)` 
+
+Return the **real** object behind the proxified entity. When invoked on a **non-managed** entity, Achilles simply returns the object itself.
+
+> Please note that all lazy fields that were not loaded in the proxy won't be available on the real
+object. A common pattern is to call `initialize(proxy)` first before unproxying. Refer to [Working with proxies] for more details
+
+<br/>
+##### `Collection<Object> unproxy(Collection<Object> proxies)`
+
+Same as `unproxy(Object proxy)` but for a collection of proxies. Retuns an **ArrayList** as collection structure
+
+<br/>
+##### `List<Object> unproxy(List<Object> proxies)` 
+
+Same as `unproxy(Object proxy)` but for a collection of proxies. Retuns an **ArrayList**
+
+<br/>
+##### `Set<Object> unproxy(Set<Object> proxies)` 
+
+Same as `unproxy(Object proxy)` but for a collection of proxies. Retuns a **HashSet**
+
+
+<br/>
+***
+
+Apart from the above mentioned methods, invocation of any other methods of the JPA EntityManager will throw an **UnsupportedOperationException**
