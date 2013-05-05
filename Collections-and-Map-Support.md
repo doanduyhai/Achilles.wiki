@@ -4,7 +4,6 @@
  Example:
 ```java
 @Entity
-@ColumnFamily
 public class PlayerStats implements Serializable
 {
 	private static final long serialVersionUID = 1L;
@@ -24,15 +23,13 @@ public class PlayerStats implements Serializable
 } 
 ```
 
- All collections and maps fields are eagerly fetched by default when the entity is loaded. However you can make them lazy with the  *@Lazy* annotation. A *lazy* collection or map is not loaded when the entity is fetched but only upon getter invocation.
+ All collections and maps fields are eagerly fetched by default when the entity is loaded. However you can make them lazy with the  **@Lazy** annotation. A _lazy_ collection or map is not loaded when the entity is fetched but only upon getter invocation.
  
->	Even if set as *lazy*, collection or map values are loaded entirely in memory. Therefore we strongly advise to limit the use of collections and maps for **small number of items (<1000)**.
+>	Even if set as _lazy_, collection or map values are loaded entirely in memory. Therefore we strongly advise to limit the use of collections and maps for **small number of items (<1000)**.
  
  
- If you need to store more than 1000 items, consider using **internal** or **external wide maps**. Check [Internal WideMap][internalWideMap] and [External WideMap][externalWideMap] for more details
+ If you need to store more than 1000 items, consider using **WideMap** API. Check [WideMap API] for more details
 
-[internalWideMap]: https://github.com/doanduyhai/Achilles/wiki/Internal-WideMap
-[externalWideMap]: https://github.com/doanduyhai/Achilles/wiki/External-WideMap
  
  
  
