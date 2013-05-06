@@ -64,6 +64,12 @@ public void decr(Long decrement, ConsistencyLevel writeLevel);
 ```
 
 <br/>
+### On the Counter WideMap 
+
+ This is not possible to specify runtime consistency level on counter wide maps. **Achilles** will throw an **UnsupportedOperationException**. Runtime consistency level should be set using the **Counter** API itself.
+ 
+
+<br/>
 ### On Batch level
 
 It is possible to start a batch with a custom write consistency level using the **`startBatch(ConsistencyLevel readLevel,ConsistencyLevel writeLevel)`** method. Check [BatchMode] for more details.
