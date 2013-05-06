@@ -47,7 +47,7 @@
     * [Design] (https://github.com/doanduyhai/Achilles/wiki/Composite-Search-Keys#design)
     * [Usage] (https://github.com/doanduyhai/Achilles/wiki/Composite-Search-Keys#usage)
     * [Component validation rules] (https://github.com/doanduyhai/Achilles/wiki/Composite-Search-Keys#component-validation-rules)
-    * [Component ordering rules] https://github.com/doanduyhai/Achilles/wiki/Composite-Search-Keys#component-ordering-rules)
+    * [Component ordering rules] (https://github.com/doanduyhai/Achilles/wiki/Composite-Search-Keys#component-ordering-rules)
 
 * [WideRow] (https://github.com/doanduyhai/Achilles/wiki/WideRow)
 
@@ -73,6 +73,14 @@
     * [Unproxying] (https://github.com/doanduyhai/Achilles/wiki/Working-with-proxified-entities#unproxying)
     * [Forced initialization] (https://github.com/doanduyhai/Achilles/wiki/Working-with-proxified-entities#forced-initialization)
 
+* [JSON Serialization] (https://github.com/doanduyhai/Achilles/wiki/JSON-Serialization)
 
+* [Operational performance] (https://github.com/doanduyhai/Achilles/wiki/Operational-Performance) 
+    * [Achilles design] (https://github.com/doanduyhai/Achilles/wiki/Operational-Performance#achilles-design)
+    * [JPA operations performance] (https://github.com/doanduyhai/Achilles/wiki/Operational-Performance#jpa-operations-performance)
+    * [WideMap API performance] (https://github.com/doanduyhai/Achilles/wiki/Operational-Performance#widemap-api-performance)
+    * [Counter performance] (https://github.com/doanduyhai/Achilles/wiki/Operational-Performance#counter-performance)
+    * [Counter WideMap performance] (https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#batch-consistency-level)
+    * [Join columns performance] (https://github.com/doanduyhai/Achilles/wiki/Operational-Performance#join-columns-performance)
 
 * [FAQs](https://github.com/doanduyhai/Achilles/wiki/FAQs)
