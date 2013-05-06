@@ -14,27 +14,33 @@
 ```
  
 
- The *"achilles.ddl.force.column.family.creation"* parameter instructs **Achilles** to force the column families creation if they do not exist or not. This flag should be set to **true** most of the time because **Achilles** creates its own column family structure for persistence and it is very unlikely that your existing column families  are compatible with **Achilles** structure (but it can be in some cases, check [DDL scripts generation][DDL scripts generation])
+ The *"achilles.ddl.force.column.family.creation"* parameter instructs **Achilles** to force the column families creation if they do not exist or not. 
+
+ This flag should be set to **true** most of the time because **Achilles** creates its own column family structure for persistence and it is very unlikely that your existing column families are compatible with **Achilles** structure (but it can be in some cases, check [DDL scripts generation])
+
 
  For **Spring** users:
 ```xml
-<bean id="entityManagerFactory" class="fr.doan.achilles.entity.factory.ThriftEntityManagerFactoryImpl">
- 	<constructor-arg>
- 		<map>
- 			<entry key="achilles.entity.packages" value="my.package1,my.package2"/>
- 			<entry key="achilles.cassandra.host" value="localhost:9160"/>
- 			<entry key="achilles.cassandra.cluster.name" value="Test Cluster"/>
- 			<entry key="achilles.cassandra.keyspace.name" value="Test Keyspace"/>
- 			<entry key="achilles.ddl.force.column.family.creation">
- 				<value type="java.lang.Boolean">true</value>
- 			</entry>
-		</map>
-	</constructor-arg>		
-</bean>
+<bean id="achillesEntityManagerFactory" class="info.archinnov.achilles.integration.spring.ThriftEntityManagerFactoryBean"
+	init-method="initialize">
+	<property name="entityPackages" value="my.package1,my.package2"/>
+	<property name="cassandraHost" value="localhost:9160"/>
+	<property name="clusterName" value="Test Cluster"/>
+	<property name="keyspaceName" value="Test Keyspace"/>
+	<property name="forceColumnFamilyCreation" value="true" />
+</bean>	
 ```
- There is also a Gist showing how to create a simple FactoryBean for Achilles ThriftEntityManager
- here: https://gist.github.com/doanduyhai/5008510
- 
+ For complete configuration of the factory bean, please refer to [Spring Integration]
+
+ Once the factory bean is defined, you can just inject the EntityManager into any of your service
+
+```java
+
+	@Inject
+	private ThriftEntityManager em;
+	...
+```
+
 ### Bean Mapping #
 
  Let's create an **User** bean in JPA style
@@ -86,14 +92,13 @@ public class Biography implements Serializable
 }
 ```
  All fields are eagerly fetched except the *favoriteTags* list annotated by **@Lazy**. 
- The list will be loaded **entirely**	when calling *getFavoriteTags()*.
+ The list will be loaded **entirely** when calling *getFavoriteTags()*.
 	
 ### Usage #
 
  First we create an **User** and persist it
 
 ```java
-EntityManager em = entityManagerFactory.createEntityManager();
 
 User user = new User();
 user.setId(1L);
@@ -126,7 +131,7 @@ user.setPreferences(preferences);
 // Save user
 em.persist(user);
 ```
- Then we find it by id:
+ Then we can find it by id:
 
 ```java
 User foundUser = em.find(User.class,1L);
@@ -142,10 +147,10 @@ assertEquals("achilles",foundUser.getFavoriteTags().get(3));
 
 ### Wide Map
 
- To use **Cassandra** wide rows inside entities, add the following property to the **User** entity:
+ To use **Cassandra** wide rows, add the following property to the **User** entity:
 
 ```java
-@Column
+@Column(table="user_tweets")
 private WideMap<UUID, Tweet> tweets;
 ```
 
@@ -171,7 +176,7 @@ Tweet tweet1 = new Tweet(), tweet2 = new Tweet(),
       tweet3 = new Tweet(), tweet4 = new Tweet();
 	
 // Get a WideMap proxy on "tweets" to perform slice range operations
-WideMap<Integer,Tweet> myTweets = foundUser.getTweets();
+WideMap<UUID,Tweet> myTweets = foundUser.getTweets();
 	
 // Insert tweets
 myTweets.insert(uuid1,tweet1);
