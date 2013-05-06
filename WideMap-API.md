@@ -137,7 +137,7 @@ public class UserEntity implements Serializable {
     * DESCENDING
 * **count**: maximum number of **matching columns** to be fetched
 
- In addition to the general search methods, **Achilles** creates some shortcuts to fetch first/last n columns:
+In addition to the general search methods, **Achilles** creates some shortcuts to fetch first/last n columns:
 
 * findFirst()
 * findtFirst(int n)
