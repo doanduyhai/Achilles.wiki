@@ -22,7 +22,7 @@ public <T> Set<T> unproxy(Set<T> proxies)
  This way you can pass the **real** object to your favorite serializer and avoid the DTO/VO.
  
   
-### Force initialization
+### Forced initialization
 
  In the same manner as`Hibernate.initialize()`, **Achilles** provides a method to force initialization
  of all **lazy** fields on your entity:  `ThriftEntityManager.initialize()`.
