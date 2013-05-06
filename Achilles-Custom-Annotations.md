@@ -18,7 +18,7 @@ public class ColumnFamilyEntity implements Serializable
 	private WideMap<Integer, String> wideMap;
 } 
 ```
- For more details, please report to the [WideRow] page.
+ For more details, please report to the **[WideRow]** page.
 
 ***	 
 ##### @Lazy
@@ -43,7 +43,7 @@ public class ColumnFamilyEntity implements Serializable
 
 <br/>
 
- For more detail on this annotation and its usage, please refer to  [Multi components Keys][multiComponentKeys]
+ For more detail on this annotation and its usage, please refer to **[Composite Search Keys]**
 
 ***
 ##### @Consistency
@@ -78,3 +78,6 @@ public class MyBean implements Serializable
 
 }
 ```
+
+[WideRow]: https://github.com/doanduyhai/Achilles/wiki/WideRow
+[Composite Search Keys]: https://github.com/doanduyhai/Achilles/wiki/Composite-Search-Keys
