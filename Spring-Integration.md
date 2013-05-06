@@ -28,7 +28,7 @@ For XML config lovers, **Achilles** exposes a `ThriftEntityManagerFactoryBean`. 
 	<property name="keyspace" ref="cassandraKeyspace"/>
 	<property name="cluster" ref="cassandraCluster"/>
 
-	<property name="objectMapper" value-ref="objectMapper" />
+	<property name="objectMapper" ref="objectMapper" />
 
 	<property name="consistencyLevelReadDefault" value="ONE"/>
 	<property name="consistencyLevelWriteDefault" value="QUORUM"/>
@@ -50,7 +50,7 @@ For XML config lovers, **Achilles** exposes a `ThriftEntityManagerFactoryBean`. 
 	<property name="clusterName" value="achillesCluster"/>
 	<property name="keyspaceName" value="achilles"/>
 
-	<property name="objectMapper" value-ref="objectMapper" />
+	<property name="objectMapper" ref="objectMapper" />
 
 	<property name="consistencyLevelReadDefault" value="ONE"/>
 	<property name="consistencyLevelWriteDefault" value="QUORUM"/>
