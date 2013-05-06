@@ -11,7 +11,7 @@
 >  The join feature has been designed so address some specific use cases where denormalizing is not possible or is too cumbersome to manage. **For the sake of performance it is highly recommended not to abuse **join columns**
 
 <br/>
-## Supported cascading styles
+## Cascading styles
 
  There are 5 types of cascading styles defined by JPA:
 
