@@ -133,5 +133,5 @@ Again, similar to persist, merge operation benefits from batch mutation too. Ult
 <br/>
 ## Cost of counter
 
- A special mention for **Counter** type in **Achilles**. **Increment/decrement are quite cheap however they can not be batched. Every update made on a **Counter** will immediately hit the database**. You should keep it in mind when dealing with counters
+ A special mention for **Counter** type in **Achilles**. **Increment/decrement are quite cheap but they can not be batched. Every update made on a counter will immediately hit the database**. You should keep it in mind when dealing with counters
 
