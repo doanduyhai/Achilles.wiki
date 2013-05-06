@@ -250,7 +250,7 @@ Example:
 	private Counter tweetsCount;
 	... 
 ```
-## Consistency level mapping
+## Consistency Level
 
 * Consistency levels can be defined on the entity or a field using the **@Consistency** annotation
 * Consistency levels defined on the entity apply to all fields except join columns and fields of **WideMap/Counter** types
@@ -288,7 +288,7 @@ public class UseEntity implements Serializable {
  * the _userTweets_ wide map is read using **ONE** and persisted with **QUORUM** consistency levels
  * the _tweetCount_ counter is read and persisted using **ONE** consistencyconsistency levels
 
-## Wide Row mapping
+## WideRow
 
  Apart from entity mapping, **Achilless** does also support **Cassandra** wide row structures. A wide row is mapped in **Achilles** as:
 
