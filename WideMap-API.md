@@ -115,7 +115,7 @@ public class UserEntity implements Serializable {
 * insert(K key, V value)
 * insert(K key, V value, int ttl)
 
- The insertion  is immediately flushed to **Cassandra** unless it is done in a batch session (see [BatchMode])
+ The insertion  is immediately flushed to **Cassandra** unless it is done in a batch session (see **[Batch Mode]**)
 
 ### Search 
 
@@ -250,17 +250,17 @@ List<KeyValue<UUID,String>> recentTweets = userTweets.findLast(5);
  
  Unlike normal fields, **WideMap** fields are not subjects to dirty check by **Achilless**. Similarly, those fields are lazy by nature since they act only as a proxy perform slice queries.
  
-> Except during batch mode (see [BatchMode] for more details), any operation on a **WideMap** translates to a direct access to **Cassandra**. A call on `insert()` will persist effectively and immediatly the value into **Cassandra**. There is no need to call `em.merge()`. 
+> Except during batch mode (see **[Batch Mode]** for more details), any operation on a **WideMap** translates to a direct access to **Cassandra**. A call on `insert()` will persist effectively and immediatly the value into **Cassandra**. There is no need to call `em.merge()`. 
 
 In the same manner, all the `find()` methods fetch the data directly from **Cassandra**, there is nothing such as first level caching done by the **EntityManager**
 
 <br/>
 ## Performance considerations
 	
- For massive insertions, to reduce the number of calls to **Cassandra**, you can use the Batch Mode, check [BatchMode] for more details.
+ For massive insertions, to reduce the number of calls to **Cassandra**, you can use the Batch Mode, check **[Batch Mode]** for more details.
  
  On remove range operations, **Achilles** first fetch data in memory with a slice query before removing them in a batch. This is an inherent limitation of **Cassandra** which cannot perform _remove_slice_ operations (https://issues.apache.org/jira/browse/CASSANDRA-494)
  
  Consequently, giving a too wide range for deletion will deplete quickly your memory. For wide range deletion, use iterator and batch mode to flush deletions by batch.
  
-[perf]: https://github.com/doanduyhai/Achilles/wiki/Performance
+[Batch Mode]: https://github.com/doanduyhai/Achilles/wiki/Batch-Mode
