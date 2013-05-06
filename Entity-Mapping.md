@@ -1,6 +1,6 @@
  For bean mapping, only **field-based access type** is supported by **Achilles**. Furthermore, there is no default mapping for fields. If you want a field to be mapped, you must annotate it with *@Column* or *@JoinColumn*. All fields that are not annotated by either annotationsis considered transient by **Achilles**
 
-## Entity mapping
+## Common rules
 
  **Achilles** maps an entity into a **Cassandra** column family. Each row represents an instance of the entity and each column represents a field.
   
