@@ -177,7 +177,7 @@ Example:
    2. CascadeType.MERGE
    3. CascadeType.REFRESH
    4. CascadeType.ALL   
-* CascadeType.REMOVE is not supported as per design. See [Join columns] for the rationale   
+* CascadeType.REMOVE is not supported as per design. See **[Join columns]** for the rationale   
 
 Example:
 ```java
@@ -216,7 +216,7 @@ Example:
 * All fields of **WideMap** type are lazy by nature. In fact a **WideMap** field should be used only as proxy object to interact with **Cassandra** wide rows. 
 * It is not mandatory to define a setter on fields of **WideMap** type
 * The attribute _table_ is mandatory on the **@Column/@JoinColumn** annotation. Under the hood **Achilles** will create a dedicated column family with this name to support the **WideMap** structure
-* **Achilles** raises an `UnsupportedOperationException` upon invocation of setter on **WideMap** type. Since this type is a proxy type, it is not sensible to invoke getter on it. For more details, see [WideMap API]
+* **Achilles** raises an `UnsupportedOperationException` upon invocation of setter on **WideMap** type. Since this type is a proxy type, it is not sensible to invoke getter on it. For more details, see **[WideMap API]**
  
 Example:
 ```java
@@ -241,7 +241,7 @@ Example:
 
 * All fields of **Counter** type are lazy by nature. In fact a **Counter** field should be used only as proxy object to interact with **Cassandra** counters. 
 * It is not mandatory to define a setter on fields of **Counter** type
-* **Achilles** raises an `UnsupportedOperationException` upon invocation of setter on **Counter** type. Since this type is a proxy type, it is not sensible to invoke getter on it. For more details, see [Counters]
+* **Achilles** raises an `UnsupportedOperationException` upon invocation of setter on **Counter** type. Since this type is a proxy type, it is not sensible to invoke getter on it. For more details, see **[Counters]**
 
 Example:
 ```java
@@ -316,3 +316,7 @@ public class UserTweetsEntity implements Serializable {
 }
 ```
 In the above exaple, the column family supporting the _userTweets_  structure is **"user_tweets"**.
+
+[Join columns]: https://github.com/doanduyhai/Achilles/wiki/Join-Columns-&-Cascading
+[WideMap API]: https://github.com/doanduyhai/Achilles/wiki/WideMap-API
+[Counters]: https://github.com/doanduyhai/Achilles/wiki/Counters
