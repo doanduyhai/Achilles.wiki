@@ -64,7 +64,7 @@ Same as `initialize(Object entity)` but for a collection of *managed* entities
 Return the **real** object behind the proxified entity. When invoked on a **non-managed** entity, Achilles simply returns the object itself.
 
 > Please note that all lazy fields that were not loaded in the proxy won't be available on the real
-object. A common pattern is to call `initialize(proxy)` first before unproxying. Refer to [Working with proxies] for more details
+object. A common pattern is to call `initialize(proxy)` first before unproxying. Refer to **[Working with proxified entities]** for more details
 
 <br/>
 ##### `Collection<Object> unproxy(Collection<Object> proxies)`
@@ -86,3 +86,5 @@ Same as `unproxy(Object proxy)` but for a collection of proxies. Retuns a **Hash
 ***
 
 Apart from the above mentioned methods, invocation of any other methods of the JPA EntityManager will throw an **UnsupportedOperationException**
+
+[Working with proxified entities]: https://github.com/doanduyhai/Achilles/wiki/Working-with-proxified-entities
