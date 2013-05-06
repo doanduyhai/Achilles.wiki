@@ -6,7 +6,7 @@
 
  At runtime, frequently invoked methods will be JITed by the JVM so in the end the Java code overhead is tiny.
 
-## Performance on common operations
+## Performance on JPA operations
 
 ### Load/Get Reference/Refresh
 
@@ -123,3 +123,15 @@ Again, similar to persist, merge operation benefits from batch mutation too. Ult
 * Removal by key : **O(1)**
 * Removal by range : **O(m)**
     * m = total number of **matching** columns  
+
+<br/>
+## Cost of joins
+
+ As said earlier several times, join columns are expensive. Avoid them if you can denormalize and don't need updates on duplicated data or when update use cases are rare.
+
+
+<br/>
+## Cost of counter
+
+ A special mention for **Counter** type in **Achilles**. **Increment/decrement are quite cheap however they can not be batched. Every update made on a **Counter** will immediately hit the database**. You should keep it in mind when dealing with counters
+
