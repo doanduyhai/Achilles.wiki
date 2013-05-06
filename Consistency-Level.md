@@ -75,7 +75,7 @@ public void decr(Long decrement, ConsistencyLevel writeLevel);
 It is possible to start a batch with a custom write consistency level using the **`startBatch(ConsistencyLevel readLevel,ConsistencyLevel writeLevel)`** method. Check [BatchMode] for more details.
 
 <br/>
-## Setting priority
+## Settings priority
 
  Consistency levels can be defined at different places. Below is a summary of all type of consistency levels and their respective priority
 
