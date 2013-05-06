@@ -1,4 +1,4 @@
-## The API
+## API
 
 To support **Cassandra** distributed counters, **Achilles** introduces the **Counter** type with the following API:
 
