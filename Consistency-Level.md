@@ -3,7 +3,7 @@
 Consistency levels can be defined statically with entity mapping using the **@Consistency** annotation. Please refer to [Achilles Custom annotations] for more details.
 
 <br/>
-## Runtime consistency level
+## Runtime setting
 
 ### On the EntityManager
 
