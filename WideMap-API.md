@@ -104,6 +104,63 @@ public class UserEntity implements Serializable {
         and comparator = 'CompositeType(UUIDType)'
         and default_validation_class = UTF8Type
 ```
+
+<br/>
+## WideMap Operations
+
+### Insertion
+
+ The API exposes 2 methods for insertion:
+
+* insert(K key, V value)
+* insert(K key, V value, int ttl)
+
+ The insertion  is immediately flushed to **Cassandra** unless it is done in a batch session (see [BatchMode])
+
+### Search 
+
+ As mentioned above, the API offers many convenient methods to perform slice queries over a wide row structure.
+
+ `findKeys()` and `findValues()` methods are mere aliases to `find()` methods, thus their performance are identical.
+
+ To tune your slice query, you can define the:
+
+* **starting bound**: the column name from which the results are fetched
+* **ending bound**: the column name to which  the results are fetched
+* **BoundingMode**: 
+    * INCLUSIVE_BOUNDS
+    * EXCLUSIVE_BOUNDS
+    * INCLUSIVE_START_BOUND_ONLY
+    * INCLUSIVE_END_BOUND_ONLY
+* **OrderingMode**:
+    * ASCENDING
+    * DESCENDING
+* **count**: maximum number of **matching columns** to be fetched
+
+ In addition to the general search methods, **Achilles** creates some shortcuts to fetch first/last n columns:
+
+* findFirst()
+* findtFirst(int n)
+* findLast()
+* findLast(int n)
+...
+
+
+### Iteration
+
+ If you want to fetch a large number of columns to process, it is rarely a good idea to fetch them all in memory. Instead, you can iterate on the matching columns using **WideMap** iterator structure.
+
+ The basic idea of **WideMap** iterator is to fetch matching columns by batch of **_n_** elements. When the iterator reaches the last element of the batch, a new slice query is issued to fetch another batch of **_n_** elements, starting from this last element, excluding.
+
+  As with search operation, you can tune the *WideMap** iterator with the same parameters, except that the **count** parameter specifies **the size of the batch** and not the maximum number of matching columns to be fetched.
+
+### Deletion
+
+ Removing columns is also easy with the API. You can specify the **starting bound**, **ending bound** and **BoundingMode**. It is not possible to set the
+
+* **OrderingMode**: you don't care whether deletion is done in ascending or descending order anyway
+* **count**: in the background, **Achilles** relies on an iterator to find matching columns and remove them
+
 <br/>
 ## KeyValue
 
