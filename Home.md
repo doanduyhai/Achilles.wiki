@@ -13,6 +13,7 @@
  - Join columns with cascading support
  - Support for counters
  - Support for custom consistency levels
+ - Boost performance with batch mode
  - CQL3 support very soon..
 
 # Installation #
@@ -24,7 +25,7 @@
 	<dependency>	
 		<groupId>info.archinnov</groupId>
 		<artifactId>achilles</artifactId>
-		<version>1.6</version>
+		<version>1.7</version>
 	</dependency>  
 ```
  
