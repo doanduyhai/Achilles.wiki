@@ -32,7 +32,7 @@ Fortunately, all the writes are batched internally by **Achilles** using batch m
 
  Worst, if a collection or map is dirty, the old collection/map is removed before written back again. There will be _s_ removals followed by _s_ insertions
 
-**Performance : O(d + 2c)**
+**Performance : O(d + c)**
 * d = number of **dirty** fields
 * s = total size of all **dirty** collections/maps  
 
@@ -58,8 +58,8 @@ Again, similar to persist, merge operation benefits from batch mutation too. Ult
     * m = total number of **matching** columns
     * b = size of iterator **batch**
 * Removal by key : **O(1)**
-* Removal by range : O(2m)
-    * m = total number of **matching** columns,     
+* Removal by range : **O(m)**
+    * m = total number of **matching** columns   
 
 <br/>
 ## Performance on Counter
@@ -68,3 +68,42 @@ Again, similar to persist, merge operation benefits from batch mutation too. Ult
 
 <br/>
 ## Performance on Counter WideMap
+
+* Unitary insert : **O(1)**
+* Find by range : **O(m)**
+    * m = total number of **matching** columns
+    * 1 query to fetch counter columns name and **m** requests to fetch individual counter value
+* Iterator : **O(m)**
+    * m = total number of **matching** columns
+    * m/b queries to fetch counter columns name by batch of **b** elements, and **m** requests to fetch individual counter value
+* Removal by key : **O(1)**
+* Removal by range : **O(m)**
+    * m = total number of **matching** columns  
+
+<br/>
+## Performance on simple join column
+
+* Get : **O(1)**
+    * 1 request to read the join primary key and 1 slice query to fetch join entity
+* Update/Insert with cascade: **O(p)**
+    * p = number of persistent fields of the join entity
+    * 1 request to insert join primary key and **p** requests to insert join entity persistent fields
+* Update/Insert without cascade: **O(1)**
+    * if **_"achilles.consistency.join.check"_** is turned on, 1 extra request is required to ensure that the join entity exists
+* Deletion: **O(1)**
+
+
+<br/>
+## Performance on join collection/map
+
+* Get : **O(1)**
+    * 1 request to read the join primary keys and 1 **multiget slice query** to fetch join entities
+* Update/Insert with cascade: **O(s * p)**
+    * s = total size of the collection/map
+    * p = number of persistent fields of the join entity
+    * **s** requests to clean the collection/map. **s** requests to insert join primary keys and **p * s** requests to insert join entities persistent fields
+* Update/Insert without cascade: **O(s)**
+    * s = total size of the collection/map
+    * if **_"achilles.consistency.join.check"_** is turned on, s extra requests are required to ensure that the join entities exist
+* Deletion: **O(s)**
+    * s = total size of the collection/map
