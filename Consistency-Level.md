@@ -1,6 +1,6 @@
 ## Static definition
 
-Consistency levels can be defined statically with entity mapping using the **@Consistency** annotation. Please refer to [Achilles Custom annotations] for more details.
+Consistency levels can be defined statically with entity mapping using the **@Consistency** annotation. Please refer to **[Achilles Custom annotations]** for more details.
 
 <br/>
 ## Runtime setting
@@ -72,7 +72,7 @@ public void decr(Long decrement, ConsistencyLevel writeLevel);
 <br/>
 ### On Batch level
 
-It is possible to start a batch with a custom write consistency level using the **`startBatch(ConsistencyLevel readLevel,ConsistencyLevel writeLevel)`** method. Check [BatchMode] for more details.
+It is possible to start a batch with a custom write consistency level using the **`startBatch(ConsistencyLevel readLevel,ConsistencyLevel writeLevel)`** method. Check **[Batch Mode]** for more details.
 
 <br/>
 ## Settings priority
@@ -120,4 +120,6 @@ It is possible to start a batch with a custom write consistency level using the 
 		</tr>
 	</body>
 </table>
-@Consistency annotation on class
+
+[Achilles Custom annotations]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Annotations
+[Batch Mode]: https://github.com/doanduyhai/Achilles/wiki/Batch-Mode
