@@ -16,7 +16,7 @@ ThriftEntityManagerFactory entityManagerFactory = new ThriftEntityManagerFactory
 
  The *"achilles.ddl.force.column.family.creation"* parameter instructs **Achilles** to force the column families creation if they do not exist or not. 
 
- This flag should be set to **true** most of the time because **Achilles** creates its own column family structure for persistence and it is very unlikely that your existing column families are compatible with **Achilles** structure (but it can be in some cases, check [DDL scripts generation])
+ This flag should be set to **true** most of the time because **Achilles** creates its own column family structure for persistence and it is very unlikely that your existing column families are compatible with **Achilles** structure (but it can be in some cases, check **[DDL Scripts Generation]**)
 
 
  For **Spring** users:
@@ -30,7 +30,7 @@ ThriftEntityManagerFactory entityManagerFactory = new ThriftEntityManagerFactory
 	<property name="forceColumnFamilyCreation" value="true" />
 </bean>	
 ```
- For complete configuration of the factory bean, please refer to [Spring Integration]
+ For complete configuration of the factory bean, please refer to **[Spring Integration]**
 
  Once the factory bean is defined, you can just inject the EntityManager into any of your service
 
@@ -156,7 +156,7 @@ private WideMap<UUID, Tweet> tweets;
 
  **Tweet** here is a simple POJO.
 
- The declaration for the field *tweets* is only a place holder. **WideMap** is an interface exposing some useful operations for wide row. These operations mimic Cassandra *slice range* API. Check [WideMap API][wideMapAPI] for more details.
+ The declaration for the field *tweets* is only a place holder. **WideMap** is an interface exposing some useful operations for wide row. These operations mimic Cassandra *slice range* API. Check **[WideMap API]** for more details.
  
  To initialize the *tweets* field, you must get an **User** entity from the EntityManager (call *find()* or *merge()*):
  
@@ -229,8 +229,9 @@ assertEquals(foundRange.get(1).getValue(),tweet5);
 ```
 
 
- And that's it. To have more details on the advanced features, please check the [Documentation].	
+ And that's it. To have more details on the advanced features, please check the **[Documentation]**.	
 
 [Documentation]: https://github.com/doanduyhai/Achilles/wiki
-[wideMapAPI]: https://github.com/doanduyhai/Achilles/wiki/WideMap-API
-[DDL scripts generation]: https://github.com/doanduyhai/Achilles/wiki/DDL-Scripts-Generation
+[DDL Scripts Generation]: https://github.com/doanduyhai/Achilles/wiki/DDL-Scripts-Generation
+[Spring Integration]: https://github.com/doanduyhai/Achilles/wiki/Spring-Integration
+[WideMap API]: https://github.com/doanduyhai/Achilles/wiki/WideMap-API
