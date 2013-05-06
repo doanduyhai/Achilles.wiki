@@ -126,7 +126,7 @@ public class User implements Serializable
  * MERGE
  * REFRESH 
 
- *CascadeType.REMOVE* is not supported by **Achilles** as per design (check [Join columns][joinColumns] for more details) 
+ *CascadeType.REMOVE* is not supported by **Achilles** as per design (check **[Cascading styles]** for more details) 
 
  *CascadeType.RESFRESH* is implicit for join columns. 
 
@@ -141,7 +141,7 @@ public class User implements Serializable
  Marks a field to be mapped by **Achilles**. When the *name* attribute of *@JoinColumn* is given, the field
  will be mapped to this name. Otherwise the field name will be used.
  
- For a join column, only the primary key of the join entity is persisted by the **Cassandra** storage engine. **Achilles** will take care of loading the join entity at runtime in the background. For more details, check [Join columns][joinColumns]
+ For a join column, only the primary key of the join entity is persisted by the **Cassandra** storage engine. **Achilles** will take care of loading the join entity at runtime in the background. For more details, check **[Join Columns]**
  
  **By definition, all join columns are lazy**
  
@@ -152,3 +152,6 @@ public class User implements Serializable
 @JoinColumn(table="timeline_column_family")
 private WideMap<UUID,Tweet> timeline;
 ```
+
+[Join Columns]: https://github.com/doanduyhai/Achilles/wiki/Join-Columns-&-Cascading
+[Cascading styles]: https://github.com/doanduyhai/Achilles/wiki/Join-Columns-&-Cascading#cascading-styles
