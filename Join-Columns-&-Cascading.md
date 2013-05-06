@@ -8,7 +8,7 @@
 
  In the background, **Achilles** persists only the primary key of the join entity and will use it to fetch the entity when the getter of the field is invoked, it's a pretty standard design.
 
->  The join feature has been designed so address some specific use cases where denormalizing is not possible or is too cumbersome to manage. **For the sake of performance it is highly recommended not to abuse **join columns**
+>  The join feature has been designed so address some specific use cases where denormalizing is not possible or is too cumbersome to manage. **For the sake of performance it is highly recommended not to abuse join columns**
 
 <br/>
 ## Cascading styles
