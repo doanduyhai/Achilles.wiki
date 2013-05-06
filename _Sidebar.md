@@ -14,8 +14,18 @@
         * [Collection & Map support] (https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#collection-and-map-support)
         * [WideMap type] (https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#widemap-type)
         * [Counter type] (https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#counter-type)
-        * [Consistency Level mapping] (https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#consistency-level)
-        * [WideRow mapping] (https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#widerow)
+        * [Consistency Level (https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#consistency-level)
+        * [WideRow] (https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#widerow)
+    * [DDL Script Generation] (https://github.com/doanduyhai/Achilles/wiki/DDL-Scripts-Generation)
+* **EntityManager**
+    * [Thread-safety & State] (https://github.com/doanduyhai/Achilles/wiki/Thread-safety-and-state)
+    * [Operations] (https://github.com/doanduyhai/Achilles/wiki/Entity-Manager-Operations)
+    * [Join columns & Cascading] (https://github.com/doanduyhai/Achilles/wiki/Join-Columns-&-Cascading)
+        * [Rationale] (https://github.com/doanduyhai/Achilles/wiki/Join-Columns-&-Cascading#rationale)
+        * [Cascading styles] (https://github.com/doanduyhai/Achilles/wiki/Join-Columns-&-Cascading#supported-cascading-styles)
+        * [Cascading algorithm] (https://github.com/doanduyhai/Achilles/wiki/Join-Columns-&-Cascading#cascading-algorithm)
+        * [Join columns in Action] (https://github.com/doanduyhai/Achilles/wiki/Join-Columns-&-Cascading#join-columns-in-action)
+    * [Thread-safety & State] (https://github.com/doanduyhai/Achilles/wiki/Thread-safety-and-state)
 
 
 * [FAQs](https://github.com/doanduyhai/Achilles/wiki/FAQs)
