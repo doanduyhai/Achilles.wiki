@@ -29,10 +29,10 @@
 	Technically possible by putting Lucence in the loop but lots of work to do. You're 
 	welcomed to help. 
 
-	For those who have some money, Datastax offers a custom version of [Apache Solr][apachSolr]  with Cassandra under the hood, which boost the performance. Check it here
+	For those who have some money, Datastax offers a custom version of **[Apache Solr]** with Cassandra under the hood, which boost the performance. Check it out, it's quite nice
 
 
 
 
 
-[apachSolr]: http://www.datastax.com/what-we-offer/products-services/datastax-enterprise/apache-solr
+[Apache Solr]: http://www.datastax.com/what-we-offer/products-services/datastax-enterprise/apache-solr
