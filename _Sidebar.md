@@ -8,7 +8,6 @@
 * **Entity Mapping** 
     * [Standard JPA Annotation] (https://github.com/doanduyhai/Achilles/wiki/Standard-JPA-Annotations)
     * [Achilles Custom Annotations] (https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Annotations)
-    * [Achilles Custom Annotations] (https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Annotations)
     * [Achilles Custom Types] (https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types)
     * [Entity Mapping] (https://github.com/doanduyhai/Achilles/wiki/Entity Mapping)
         * [Common rules] (https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#common-rules)
@@ -43,5 +42,37 @@
     * [Usage] (https://github.com/doanduyhai/Achilles/wiki/WideMap-API#usage)
     * [Dirty check, laziness & flushing] (https://github.com/doanduyhai/Achilles/wiki/WideMap-API#dirty-check-laziness-and-flushing)
     * [Performance considerations] (https://github.com/doanduyhai/Achilles/wiki/WideMap-API#performance-considerations)
+
+* [Composite search keys] (https://github.com/doanduyhai/Achilles/wiki/Composite-Search-Keys)
+    * [Design] (https://github.com/doanduyhai/Achilles/wiki/Composite-Search-Keys#design)
+    * [Usage] (https://github.com/doanduyhai/Achilles/wiki/Composite-Search-Keys#usage)
+    * [Component validation rules] (https://github.com/doanduyhai/Achilles/wiki/Composite-Search-Keys#component-validation-rules)
+    * [Component ordering rules] https://github.com/doanduyhai/Achilles/wiki/Composite-Search-Keys#component-ordering-rules)
+
+* [WideRow] (https://github.com/doanduyhai/Achilles/wiki/WideRow)
+
+* [Counters] (https://github.com/doanduyhai/Achilles/wiki/Counters)
+    * [API] (https://github.com/doanduyhai/Achilles/wiki/Counters#api)
+    * [Implementation] (https://github.com/doanduyhai/Achilles/wiki/Counters#implementation-details)
+    * [Immediate flushing] (https://github.com/doanduyhai/Achilles/wiki/Counters#immediate-flushing)
+    * [Technical limitations] (https://github.com/doanduyhai/Achilles/wiki/Counters#technical-limitation)
+
+* [Consistency Level] (https://github.com/doanduyhai/Achilles/wiki/Consistency-Level)
+    * [Static definition] (https://github.com/doanduyhai/Achilles/wiki/Consistency-Level#static-definition)
+    * [Runtime setting] (https://github.com/doanduyhai/Achilles/wiki/Consistency-Level#runtime-setting)
+    * [Settings priority] (https://github.com/doanduyhai/Achilles/wiki/Consistency-Level#settings-priority)
+
+* [Batch Mode] (https://github.com/doanduyhai/Achilles/wiki/Batch-Mode)
+    * [Batch mutations] (https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#batch-mutations)
+    * [Implementation] (https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#implementation)
+    * [Usage] (https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#usage)
+    * [Exception & recovery] (https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#exception-and-recovery)
+    * [Batch consistency level] (https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#batch-consistency-level)
+
+* [Working with proxified entities] (https://github.com/doanduyhai/Achilles/wiki/Working-with-proxified-entities)
+    * [Unproxying] (https://github.com/doanduyhai/Achilles/wiki/Working-with-proxified-entities#unproxying)
+    * [Forced initialization] (https://github.com/doanduyhai/Achilles/wiki/Working-with-proxified-entities#forced-initialization)
+
+
 
 * [FAQs](https://github.com/doanduyhai/Achilles/wiki/FAQs)
