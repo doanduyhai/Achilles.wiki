@@ -64,7 +64,7 @@ Again, similar to persist, merge operation benefits from batch mutation too. Ult
 <br/>
 ## Performance on Counter
 
- All operations on **Counter** API is of **O(1)** since there is nothing such as slice query on simple counter.
+ All operations on **Counter** API are of **O(1)** since there is nothing such as slice query on simple counter.
 
 <br/>
 ## Performance on Counter WideMap
@@ -104,6 +104,22 @@ Again, similar to persist, merge operation benefits from batch mutation too. Ult
     * **s** requests to clean the collection/map. **s** requests to insert join primary keys and **p * s** requests to insert join entities persistent fields
 * Update/Insert without cascade: **O(s)**
     * s = total size of the collection/map
-    * if **_"achilles.consistency.join.check"_** is turned on, s extra requests are required to ensure that the join entities exist
+    * if **_"achilles.consistency.join.check"_** is turned on, **s** extra requests are required to ensure that the join entities exist
 * Deletion: **O(s)**
     * s = total size of the collection/map
+
+<br/>
+## Performance on join WideMap
+
+* Unitary insert : **O(p)**
+    * p = number of persistent fields of the join entity
+    * 1 query to fetch join primary keys and **p** requests to insert join entity persistent fields
+* Find by range : **O(1)**
+    * 1 query to fetch join primary keys and 1 **multiget slice query** to fetch join entities
+* Iterator : **O(m / b)**
+    * m = total number of **matching** columns
+    * b = size of iterator **batch**
+    * **m/b** queries to fetch join primary keys by batch of **b** elements, and **m/b** **multiget slice query** to fetch join entities
+* Removal by key : **O(1)**
+* Removal by range : **O(m)**
+    * m = total number of **matching** columns  
