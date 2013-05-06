@@ -31,4 +31,17 @@
     * [Collection & Map support] (https://github.com/doanduyhai/Achilles/wiki/Collections-and-Map-Support)
     * [Dirty Checking] (https://github.com/doanduyhai/Achilles/wiki/Dirty-Checking)
 
+* [WideMap API] (https://github.com/doanduyhai/Achilles/wiki/WideMap-API)
+    * [Design] (https://github.com/doanduyhai/Achilles/wiki/WideMap-API#design)
+    * [WideMap operations] (https://github.com/doanduyhai/Achilles/wiki/WideMap-API#widemap-operations)
+        * [Insertion] (https://github.com/doanduyhai/Achilles/wiki/WideMap-API#insertion)
+        * [Search] (https://github.com/doanduyhai/Achilles/wiki/WideMap-API#search)
+        * [Iteration] (https://github.com/doanduyhai/Achilles/wiki/WideMap-API#iteration)
+        * [Deletion] (https://github.com/doanduyhai/Achilles/wiki/WideMap-API#deletion)
+    * [KeyValue] (https://github.com/doanduyhai/Achilles/wiki/WideMap-API#keyvalue)
+    * [KeyValueIterator] (https://github.com/doanduyhai/Achilles/wiki/WideMap-API#keyvalueiterator)
+    * [Usage] (https://github.com/doanduyhai/Achilles/wiki/WideMap-API#usage)
+    * [Dirty check, laziness & flushing] (https://github.com/doanduyhai/Achilles/wiki/WideMap-API#dirty-check-laziness-and-flushing)
+    * [Performance considerations] (https://github.com/doanduyhai/Achilles/wiki/WideMap-API#performance-considerations)
+
 * [FAQs](https://github.com/doanduyhai/Achilles/wiki/FAQs)
