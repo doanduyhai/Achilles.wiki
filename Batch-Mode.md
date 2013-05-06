@@ -115,7 +115,7 @@ batchEm.endBatch();
  However, the counter value increment is flushed immediatly to **Cassandra** as per design of counter in **Achilles**
 
 <br/>
-## Exception handling and recovery
+## Exception and recovery
 
  As already mentioned, the **ThriftBatchingEntityManager** is stateful so if any exception occurs at flush time, **Achilles** will try to recover by clearing the mutator map and cleaning up the _batch flushing context_. Theorically you can re-use the same instance of **ThriftBatchingEntityManager** after the exception is caught.
 
