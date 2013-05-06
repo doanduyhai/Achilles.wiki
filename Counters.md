@@ -87,7 +87,7 @@ Long userTweetsCount = counters.get("USERLINE").get();
 ...
 ```
 <br/>
-## Implementation details
+## Implementation
 
  There are two types of Counter proxy supported by **Achilles** : simple counter and counter widemap.
 
