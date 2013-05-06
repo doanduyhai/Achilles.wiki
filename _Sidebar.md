@@ -1,6 +1,10 @@
 [**Home**](https://github.com/doanduyhai/Achilles/wiki)
 
-1. [5 minutes tutorial](https://github.com/doanduyhai/Achilles/wiki/5-minutes-Tutorial)
+* [5 minutes tutorial]
+* **Bootstraping Achilles**
+    * [Configuration Parameters]
+    * [Spring Integration]
+
 2. [Compatible JPA Annotations](https://github.com/doanduyhai/Achilles/wiki/Compatible-JPA-Annotations)
 3. [EntityManager Operations](https://github.com/doanduyhai/Achilles/wiki/EntityManager-Operations)
 4. [Collections and Map support](https://github.com/doanduyhai/Achilles/wiki/Collections-and-Map-Support)

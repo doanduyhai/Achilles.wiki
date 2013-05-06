@@ -2,15 +2,15 @@
 
  First of all you need to initialize the **ThriftEntityManagerFactory**.
 ```java
-	Map<String,Object> configMap = new HashMap<String,Object>();
+Map<String,Object> configMap = new HashMap<String,Object>();
 	
-	configMap.put("achilles.entity.packages","my.package1,my.package2");
-	configMap.put("achilles.cassandra.host","localhost:9160");
-	configMap.put("achilles.cassandra.cluster.name","Test Cluster");
-	configMap.put("achilles.cassandra.keyspace.name","Test Keyspace");
-	configMap.put("achilles.ddl.force.column.family.creation",true);
+configMap.put("achilles.entity.packages","my.package1,my.package2");
+configMap.put("achilles.cassandra.host","localhost:9160");
+configMap.put("achilles.cassandra.cluster.name","Test Cluster");
+configMap.put("achilles.cassandra.keyspace.name","Test Keyspace");
+configMap.put("achilles.ddl.force.column.family.creation",true);
 
-	ThriftEntityManagerFactory entityManagerFactory = new ThriftEntityManagerFactoryImpl(configMap);
+ThriftEntityManagerFactory entityManagerFactory = new ThriftEntityManagerFactoryImpl(configMap);
 ```
  
 
