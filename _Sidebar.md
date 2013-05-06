@@ -4,7 +4,18 @@
 * **Bootstraping Achilles**
     * [Configuration Parameters] (https://github.com/doanduyhai/Achilles/wiki/Configuration-Parameters)
     * [Spring Integration] (https://github.com/doanduyhai/Achilles/wiki/Spring-Integration)
-* **Bean Mapping ** 
-    * [Entity Mapping] (https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#entity-mapping)
+* **Entity Mapping** 
+    * [Standard JPA Annotation] (https://github.com/doanduyhai/Achilles/wiki/Standard-JPA-Annotations)
+    * [Achilles Custom Annotations] (https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Annotations)
+    * [Achilles Custom Annotations] (https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Annotations)
+    * [Achilles Custom Types] (https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types)
+    * [Entity Mapping] (https://github.com/doanduyhai/Achilles/wiki/Entity Mapping)
+        * [Common rules] (https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#common-rules)
+        * [Collection & Map support] (https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#collection-and-map-support)
+        * [WideMap type] (https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#widemap-type)
+        * [Counter type] (https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#counter-type)
+        * [Consistency Level mapping] (https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#consistency-level)
+        * [WideRow mapping] (https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#widerow)
+
 
 * [FAQs](https://github.com/doanduyhai/Achilles/wiki/FAQs)
