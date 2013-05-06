@@ -246,7 +246,7 @@ WideMap<UUID,String> userTweets = user.getUserTweets();
 List<KeyValue<UUID,String>> recentTweets = userTweets.findLast(5);
 ```
 <br/> 
-## Dirty check, laziness and immediate flushing  
+## Dirty check, laziness and flushing  
  
  Unlike normal fields, **WideMap** fields are not subjects to dirty check by **Achilless**. Similarly, those fields are lazy by nature since they act only as a proxy perform slice queries.
  
