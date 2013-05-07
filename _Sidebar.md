@@ -4,7 +4,7 @@
 * **Bootstraping Achilles**
     * [Configuration Parameters] (https://github.com/doanduyhai/Achilles/wiki/Configuration-Parameters)
     * [Spring Integration] (https://github.com/doanduyhai/Achilles/wiki/Spring-Integration)
-
+<br/>
 * **Entity Mapping** 
     * [Standard JPA Annotation] (https://github.com/doanduyhai/Achilles/wiki/Standard-JPA-Annotations)
     * [Achilles Custom Annotations] (https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Annotations)
@@ -17,7 +17,7 @@
         * [Consistency Level] (https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#consistency-level)
         * [WideRow] (https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#widerow)
     * [DDL Script Generation] (https://github.com/doanduyhai/Achilles/wiki/DDL-Scripts-Generation)
-
+<br/>
 * **EntityManager**
     * [Thread-safety & State] (https://github.com/doanduyhai/Achilles/wiki/Thread-safety-and-state)
     * [Operations] (https://github.com/doanduyhai/Achilles/wiki/Entity-Manager-Operations)
