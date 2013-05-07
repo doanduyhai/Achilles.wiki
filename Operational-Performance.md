@@ -32,7 +32,7 @@ Fortunately, all the writes are batched internally by **Achilles** using batch m
 
  Worst, if a collection or map is dirty, the old collection/map is removed before written back again. There will be _s_ removals followed by _s_ insertions
 
-**Performance : O(d + c)**
+**Performance : O(d + s)**
 * d = number of **dirty** fields
 * s = total size of all **dirty** collections/maps  
 
