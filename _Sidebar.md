@@ -1,7 +1,7 @@
 [**Home**](https://github.com/doanduyhai/Achilles/wiki)
 
 * [5 minutes tutorial] (https://github.com/doanduyhai/Achilles/wiki/5-minutes-Tutorial)
-* [Advanced Tutorial: Twitter Demo]: (https://github.com/doanduyhai/Achilles/wiki/Advanced-Tutorial:-Twitter-Demo)
+* [Advanced Tutorial Twitter Demo]: (https://github.com/doanduyhai/Achilles/wiki/Advanced-Tutorial:-Twitter-Demo)
 * **Bootstraping Achilles**
     * [Configuration Parameters] (https://github.com/doanduyhai/Achilles/wiki/Configuration-Parameters)
     * [Spring Integration] (https://github.com/doanduyhai/Achilles/wiki/Spring-Integration)
