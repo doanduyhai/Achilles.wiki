@@ -1,4 +1,4 @@
-### Prerequisits
+### Prerequisites
 
  To be able to run the back-end, you need to download and install the **Cassandra** server version 1.2. It can be downloaded **[here]**
 
