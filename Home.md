@@ -25,7 +25,7 @@
 	<dependency>	
 		<groupId>info.archinnov</groupId>
 		<artifactId>achilles</artifactId>
-		<version>1.7</version>
+		<version>1.7.1</version>
 	</dependency>  
 ```
  
@@ -50,8 +50,12 @@ The framework has been released on **Sonatype OSS** repository so make sure you 
 
 # Quick Starter#
 
- For a quick tutorial, please go to [5 minutes Tutorial](https://github.com/doanduyhai/Achilles/wiki/5-minutes-Tutorial)
-     
+ For a quick tutorial, please go to **[5 minutes Tutorial]**
+
+# Advanced tutorial #
+
+ To get a deeper look on how you can use **Achilles**, check out the **[Twitter Demo]** application and read the **[Advanced Tutorial]** section
+    
 # License #
 Copyright 2012 DuyHai DOAN
 
@@ -60,3 +64,7 @@ Licensed under the Apache License, Version 2.0 (the "License"); you may not use 
 http://www.apache.org/licenses/LICENSE-2.0
 
 Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.
+
+[5 minutes Tutorial]: https://github.com/doanduyhai/Achilles/wiki/5-minutes-Tutorial
+[Twitter Demo]: https://github.com/doanduyhai/Achilles-Twitter-Demo
+[Advanced Tutorial]: https://github.com/doanduyhai/Achilles/wiki/Advanced-Tutorial:-Twitter-Demo
