@@ -35,6 +35,7 @@ Scenario 1:
  * create 3 users, **John Doe**, **Helen Sue** and **Richard Smith**
  * **Helen** and **Richard** follows **John**
  * When getting info on **John**, his followers count should be 2
+ * **John** followers line should shows **Helen** and **Richard**
 
 Scenario 2:
  * **John** posts 4 tweets.
@@ -55,12 +56,16 @@ Scenario 3:
  * **Richard** should see _tweet5_ in his timeline
  * _tweet5_ should be visible in the _#Achilles_, _#Cassandra_, _#Hibernate_ and _#SQL_ taglines
  * **Helen** tweets count and followers count should be 1
+ * **Helen** followers line should show **Richard**
+ * **Richard** friends line should show **Helen**
 
 Scenario 4: 
  * **Richard** stops following **Helen**
  * **Helen** posts _tweet6_ : "Yet another tweet"
  * _tweet6_ should NOT be visible in **Richard** timeline
  * **Helen** tweets count should be incremented to 2 and followers count decremented to 0
+ * **Helen** followers line should be empty
+ * **Richard** friends line should be empty
  
 Scenario 5:
  * **Helen** adds _tweet2_ to her favorite list
