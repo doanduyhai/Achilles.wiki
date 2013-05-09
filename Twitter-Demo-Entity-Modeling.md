@@ -133,9 +133,9 @@ public class TweetIndex implements Serializable {
  
 ## WideRows
 
- The _timeline_ widemap field in the **User** entity is writing to the underlying **Cassandra** column family named "timeline". The same applies for the other widemap fields.
+ The _timeline_ widemap field in the **User** entity is writing to the underlying **Cassandra** column family named "_timeline_". The same applies for the other widemap fields.
 
- The problem is that if we want to fetch tweets directly from these widemaps, we must load the user before hand, which causes an unnecessary read.
+ The problem is that if we want to fetch tweets directly from these widemaps, we must load the **User** entity before hand, which causes an unnecessary read.
 
  The solution is to model these column families with **WideRow** entities:
 
@@ -236,4 +236,6 @@ public class FollowerLine implements Serializable {
     private WideMap<String, User> followers;
 }
 ```
- 
+
+ With these **WideRow** entities, fetching tweets from a line result in only one unique slice query. For **friends** and **followers** line, there is _one extra multiget slice query_ to fetch join entities.
+
