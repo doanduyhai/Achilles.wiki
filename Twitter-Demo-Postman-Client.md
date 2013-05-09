@@ -57,7 +57,7 @@ Scenario 3:
  * **Helen** tweets count and followers count should be 1
 
 Scenario 4: 
- * **Richard** stop following **Helen**
+ * **Richard** stops following **Helen**
  * **Helen** posts _tweet6_ : "Yet another tweet"
  * _tweet6_ should NOT be visible in **Richard** timeline
  * **Helen** tweets count should be incremented to 2 and followers count decremented to 0
