@@ -37,43 +37,48 @@ Scenario 1:
  * When getting info on **John**, his followers count should be 2
 
 Scenario 2:
- * **John** posts 4 tweets. Some tweets contain the _#Achilles_, _#Cassandra_ and _#Java_ hashtags
+ * **John** posts 4 tweets.
+    * _tweet1_ : " _#Achilles_ makes modeling with _#Cassandra_ much easier"
+    * _tweet2_ : "This is a great live demo for _#Achilles_ "
+    * _tweet3_ : "Have a look at _#Achilles_, an Entity Manager for _#Cassandra_ "
+    * _tweet4_ : "When will _#Java_ 8 be out ?? Can't wait for it"
  * **John** tweets count should be updated to 4
  * Those 4 tweets should be visible in **John** userline
  * Those 4 tweets should be visible in **Helen** and **Richard** timeline since they follow **John**
- * Some of these tweets are visible in the _#Achilles_, _#Cassandra_ and _#Java_ taglines
+ * _tweet1_, _tweet2_ and _tweet3_ should be visible in _#Achilles_ tagline
+ * _tweet1_ and _tweet3_ should be visible in _#Cassandra_ tagline
+ * _tweet4_ should be visible in _#Java_ tagline
 
 Scenario 3:
  * **Richard** starts following **Helen**
- * **Helen** posts a tweet ( _tweet5_ ) with the hashtag _#Hibernate_
+ * **Helen** posts _tweet5_ : " _#Achilles_ is to _#Cassandra_ as _#Hibernate_ is to #SQL"
  * **Richard** should see _tweet5_ in his timeline
- * _tweet5_ should be visible in the _#Hibernate_ tagline
+ * _tweet5_ should be visible in the _#Achilles_, _#Cassandra_ and _#Hibernate_ taglines
  * **Helen** tweets count and followers count should be 1
 
 Scenario 4: 
  * **Richard** stop following **Helen**
- * **Helen** posts a tweet ( _tweet6_ ) with the _#DevoxxFR_ hashtag
+ * **Helen** posts _tweet6_ : "Yet another tweet"
  * _tweet6_ should NOT be visible in **Richard** timeline
- * _tweet6_ should be visible in the _#DevoxxFR_ tagline
  * **Helen** tweets count should be incremented to 2 and followers count decremented to 0
  
 Scenario 5:
- * **Helen** adds **John** second tweet (_tweet2_) to her favorite list
- * **Richard** adds **John** third tweet (_tweet3_) to his favorite list
+ * **Helen** adds _tweet2_ to her favorite list
+ * **Richard** adds _tweet3_ to his favorite list
  * _tweet2_ should appear in **Helen** favorite line
  * _tweet3_ should appear in **Richard** favorite line
  * _tweet2_ and _tweet3_ should have 1 favorite count
 
 Scenario 6:
- * **John** posts a tweet ( _tweet7_ ) mentioning **Helen** (@hsue) and **Richard** (@rsmith) and **Batman** (@batman), an inexisting user
+ * **John** posts _tweet7_ : "@hsue, @rsmith and @batman, you should try #Achilles"
  * _tweet7_ should appear in **Helen** and **Richard** mention line
  * **Helen** and **Richard** mention count should be incremented to 1
  * **Batman** mention line should be empty since the user does not exists
 
 Scenario 7:
- * **John** removes his first tweet ( _tweet1_ )
+ * **John** removes _tweet1_
  * _tweet1_ should no longer exist in **Helen** and **Richard** timeline
- * _tweet1_ should be removed from some tagline ( _#Achilles_ and _#Cassandra_ namely)
+ * _tweet1_ should be removed _#Achilles_ and _#Cassandra_ taglines
  * **John** tweets count should be decremented
 
 Scenario 8:
