@@ -87,7 +87,7 @@ Scenario 8:
  * **John** tweets count should be decremented by 2
 
 Scenario 9:
- * **John** removes _tweet7_. This tweet mentioned **Helen** and **Richard**
+ * **John** removes _tweet7_. This tweet was mentioning **Helen** and **Richard**
  * **Helen** and **Richard** mention line should be now empty
  * **John** tweets count should be decremented 
  
