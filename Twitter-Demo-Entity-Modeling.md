@@ -1,3 +1,12 @@
+ The entities has been designed to favor the reading tweets use case over deletion. Indeed, most of the time people create and read tweets, the tweet removal scenario is quite rare. This emphasises one of the most important requirement when working with **Cassandra**: **_you must adapt the entity modeling and design to your business use cases_** 
+
+
+ With this in mind, we duplicate as much as we can data to avoid multiple reads while fetching tweets in different line.
+
+ Of course the trade-off is to keep an inverted index to know in which lines a tweet has been spread for deletion scenario. Consequently the tweet deletion scenario is slower since we need to read from the inverted index before removing data. It's the _read-before-write anti-pattern_ and is quite expensive but still acceptable because the removal use case is rare.
+
+ 
+
 ## User
 
 ```java
@@ -20,25 +29,21 @@ public class User implements Serializable {
     @Column
     private Date accountCreationDate;
 
-    @JsonIgnore
     @Column
     private Counter tweetsCounter;
 
     private long tweetsCount;
 
-    @JsonIgnore
     @Column
     private Counter friendsCounter;
 
     private long friendsCount;
 
-    @JsonIgnore
     @Column
     private Counter followersCounter;
 
     private long followersCount;
 
-    @JsonIgnore
     @Column
     private Counter mentionsCounter;
 
@@ -122,3 +127,113 @@ public class TweetIndex implements Serializable {
     ...
 }
 ```
+
+ The **TweetIndex**, as mentioned by its name, keeps an index on which line the tweet has been duplicated to remove when the original tweet is deleted.
+
+ 
+## WideRows
+
+ The _timeline_ widemap field in the **User** entity is writing to the underlying **Cassandra** column family named "timeline". The same applies for the other widemap fields.
+
+ The problem is that if we want to fetch tweets directly from these widemaps, we must load the user before hand, which causes an unnecessary read.
+
+ The solution is to model these column families with **WideRow** entities:
+
+```java
+@Entity
+@Table(name = "userline")
+@WideRow
+public class UserLine implements Serializable {
+    private static final long serialVersionUID = 1L;
+
+    @Id
+    private String login;
+
+    @Column
+    private WideMap<UUID, Tweet> userline;
+}
+
+@Entity
+@Table(name = "timeline")
+@WideRow
+public class TimeLine implements Serializable {
+    private static final long serialVersionUID = 1L;
+
+    @Id
+    private String login;
+
+    @Column
+    private WideMap<UUID, Tweet> timeline;
+}
+
+@Entity
+@Table(name = "favoriteline")
+@WideRow
+public class FavoriteLine implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    @Id
+    private String login;
+
+    @Column
+    private WideMap<UUID, Tweet> favoriteline;
+}
+
+@Entity
+@Table(name = "mentionline")
+@WideRow
+public class MentionLine implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    @Id
+    private String login;
+
+    @Column
+    private WideMap<UUID, Tweet> mentionline;
+}
+
+@Entity
+@Table(name = "tagline")
+@WideRow
+public class TagLine implements Serializable
+{
+	private static final long serialVersionUID = 1L;
+
+	@Id
+	private String tag;
+
+	@Column
+	private WideMap<UUID, Tweet> tagline;
+}
+
+@Entity
+@Table(name = "friends")
+@WideRow
+public class FriendLine implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    @Id
+    private String login;
+
+    @JoinColumn
+    private WideMap<String, User> friends;
+}
+
+@Entity
+@Table(name = "followers")
+@WideRow
+public class FollowerLine implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    @Id
+    private String login;
+
+    @JoinColumn
+    private WideMap<String, User> followers;
+}
+```
+ 
