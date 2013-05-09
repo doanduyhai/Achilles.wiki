@@ -43,7 +43,7 @@ Scenario 2:
     * _tweet3_ : "Have a look at _#Achilles_, an Entity Manager for _#Cassandra_ "
     * _tweet4_ : "When will _#Java_ 8 be out ?? Can't wait for it"
  * **John** tweets count should be updated to 4
- * Those 4 tweets should be visible in **John** userline
+ * Those 4 tweets should be visible in **John** userline and timeline
  * Those 4 tweets should be visible in **Helen** and **Richard** timeline since they follow **John**
  * _tweet1_, _tweet2_ and _tweet3_ should be visible in _#Achilles_ tagline
  * _tweet1_ and _tweet3_ should be visible in _#Cassandra_ tagline
