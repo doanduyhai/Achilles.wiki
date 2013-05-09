@@ -53,7 +53,7 @@ Scenario 3:
  * **Richard** starts following **Helen**
  * **Helen** posts _tweet5_ : " _#Achilles_ is to _#Cassandra_ as _#Hibernate_ is to #SQL"
  * **Richard** should see _tweet5_ in his timeline
- * _tweet5_ should be visible in the _#Achilles_, _#Cassandra_ and _#Hibernate_ taglines
+ * _tweet5_ should be visible in the _#Achilles_, _#Cassandra_, _#Hibernate_ and _#SQL_ taglines
  * **Helen** tweets count and followers count should be 1
 
 Scenario 4: 
