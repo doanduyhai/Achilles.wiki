@@ -78,7 +78,7 @@ Scenario 6:
 Scenario 7:
  * **John** removes _tweet1_
  * _tweet1_ should no longer exist in **Helen** and **Richard** timeline
- * _tweet1_ should be removed _#Achilles_ and _#Cassandra_ taglines
+ * _tweet1_ should be removed from _#Achilles_ and _#Cassandra_ taglines
  * **John** tweets count should be decremented
 
 Scenario 8:
