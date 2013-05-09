@@ -57,7 +57,7 @@ Scenario 3:
  * _tweet5_ should be visible in the _#Achilles_, _#Cassandra_, _#Hibernate_ and _#SQL_ taglines
  * **Helen** tweets count and followers count should be 1
  * **Helen** followers line should show **Richard**
- * **Richard** friends line should show **Helen**
+ * **Richard** friends line should show **John** and **Helen**
 
 Scenario 4: 
  * **Richard** stops following **Helen**
@@ -65,7 +65,7 @@ Scenario 4:
  * _tweet6_ should NOT be visible in **Richard** timeline
  * **Helen** tweets count should be incremented to 2 and followers count decremented to 0
  * **Helen** followers line should be empty
- * **Richard** friends line should be empty
+ * **Richard** friends line should only show **John**
  
 Scenario 5:
  * **Helen** adds _tweet2_ to her favorite list
