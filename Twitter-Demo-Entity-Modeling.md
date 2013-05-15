@@ -1,11 +1,18 @@
  The entities has been designed to favor the reading tweets use case over deletion. Indeed, most of the time people create and read tweets, the tweet removal scenario is quite rare. This emphasises one of the most important requirement when working with **Cassandra**: **_you must adapt the entity modeling and design to your business use cases_** 
 
 
- With this in mind, we duplicate as much as we can data to avoid multiple reads while fetching tweets in different line.
+ With this in mind, below are the main use cases for a Twitter-like application, ordered by priority
 
- Of course the trade-off is to keep an inverted index to know in which lines a tweet has been spread for deletion scenario. Consequently the tweet deletion scenario is slower since we need to read from the inverted index before removing data. It's the _read-before-write anti-pattern_ and is quite expensive but still acceptable because the removal use case is rare.
+1. **Read tweets**
+2. **Write tweets**: there are fewer people writing than reading tweets
+3. **Delete tweets**: very rare
 
- 
+With this in mind, we choose to duplicate as much as we can data for the read use-case to avoid multiple reads while fetching tweets in different lines.
+
+ The write use-case is a little bit slower since we need to spread copies of tweets in different lines. But since **Cassandra** is very performant for write there will be no significant impact on perf.
+
+ The delete use-case is the slowest in term of performance since we need to read indexes to remove each duplicated copies of the tweet being removed. However it is still acceptable because the removal use case is rare.
+
 
 ## User
 
