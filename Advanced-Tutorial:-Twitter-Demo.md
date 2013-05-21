@@ -8,7 +8,6 @@ This application is a Twitter clone back-end and offers a restful API. You need 
 2. **[Entity Modeling]**
     1. **[User]**
     2. **[Tweet Index]**
-    3. **[Wide Row]**
 3. **[Functional Features]**
     1. **[Posting a tweet]**
     2. **[Spreading tags and mentions]**
@@ -33,7 +32,6 @@ This application is a Twitter clone back-end and offers a restful API. You need 
 [Entity Modeling]: https://github.com/doanduyhai/Achilles/wiki/Twitter-Demo-Entity-Modeling
 [User]: https://github.com/doanduyhai/Achilles/wiki/Twitter-Demo-Entity-Modeling#user
 [Tweet Index]: https://github.com/doanduyhai/Achilles/wiki/Twitter-Demo-Entity-Modeling#tweet-index
-[Wide Row]: https://github.com/doanduyhai/Achilles/wiki/Twitter-Demo-Entity-Modeling#widerows
 [Functional Features]: https://github.com/doanduyhai/Achilles/wiki/Twitter-Demo-Features
 [Posting a tweet]: https://github.com/doanduyhai/Achilles/wiki/Twitter-Demo-Features#posting-a-tweet
 [Spreading tags and mentions]: https://github.com/doanduyhai/Achilles/wiki/Twitter-Demo-Features#spreading-tags-and-mentions
