@@ -25,7 +25,7 @@
 	<dependency>	
 		<groupId>info.archinnov</groupId>
 		<artifactId>achilles</artifactId>
-		<version>1.7.2</version>
+		<version>1.7.3</version>
 	</dependency>  
 ```
  
@@ -45,7 +45,7 @@ The framework has been released on **Sonatype OSS** repository so make sure you 
  1. Cassandra 1.2.0
  2. Hector-core 1.1-2 ( **Achilles** ThriftEntityManager is built upon Hector API)
  3. CGLIB nodep 2.2.2 for proxy building
- 4. Persistence-api 1.0.2
+ 4. hibernate-jpa-2.0-api 1.0.1.Final (no reference jar for JPA 2, only vendor specific ones are available)
  5. Jackson asl, mapper & xc 1.9.3 
 
 # Quick Starter#
