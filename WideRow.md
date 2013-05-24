@@ -64,7 +64,7 @@ userTweets.insert(uuid2,"tweet 2");
 
  Under the hood, 2 insert requests will be sent to **Cassandra**:
 
-* column family: "**user_tweets**"
+* column family: **user_tweets**
 * row key : **11L**
 * column names : **{uuid1,uuid2}**
 * values : **{"tweet 1","tweet 2"}**
