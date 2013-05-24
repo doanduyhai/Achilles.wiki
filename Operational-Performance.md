@@ -8,11 +8,17 @@
 
 ## JPA operations performance
 
-### Load/Get Reference/Refresh
+### Load/Refresh
 
  Loading or refreshing an entity only requires 1 read in **Cassandra**, whatever the number of columns to be fetched. This is achieved using slice query.
 
 **Performance: O(1)**
+
+### Get Reference
+ 
+ Since there is no read from database until a getter is invoked, there is no performance cost for this operation.
+
+**Performance: 0**
 
 ### Persist
 
