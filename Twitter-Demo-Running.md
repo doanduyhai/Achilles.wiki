@@ -6,7 +6,12 @@
 
 * Connect to the server using the **cassandra-cli** client
 * Create the **achilles** keyspace with the following command: 
- `CREATE KEYSPACE achilles WITH placement_strategy = 'SimpleStrategy' AND strategy_options = {replication_factor:1};`
+ 
+ `CREATE KEYSPACE achilles`
+ 
+ `WITH placement_strategy = 'SimpleStrategy'` 
+
+ `AND strategy_options = {replication_factor:1};`
  
 ### Running the demo
 
