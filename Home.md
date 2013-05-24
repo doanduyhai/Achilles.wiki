@@ -24,11 +24,13 @@
 
 	<dependency>	
 		<groupId>info.archinnov</groupId>
-		<artifactId>achilles</artifactId>
-		<version>1.7.3</version>
+		<artifactId>achilles-thrift</artifactId>
+		<version>1.8.0</version>
 	</dependency>  
 ```
- 
+
+Right now, only the **Thrift** implementation is available. The **CQL** version is in progress and relies on **[Datastax Java Driver]** which is still in beta. 
+
 The framework has been released on **Sonatype OSS** repository so make sure you have the following
  entry in your **pom.xml**:
 
@@ -68,3 +70,4 @@ Unless required by applicable law or agreed to in writing, software distributed 
 [5 minutes Tutorial]: https://github.com/doanduyhai/Achilles/wiki/5-minutes-Tutorial
 [Twitter Demo]: https://github.com/doanduyhai/Achilles-Twitter-Demo
 [Advanced Tutorial]: https://github.com/doanduyhai/Achilles/wiki/Advanced-Tutorial:-Twitter-Demo
+[Datastax Java Driver]: https://github.com/datastax/java-driver
