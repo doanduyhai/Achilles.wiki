@@ -8,7 +8,18 @@ Find an entity by its primary key. Quite straightforward. The returned entity is
 <br/>
 #####  `T getReference(Class<T> entityClass, Object primaryKey)`
 
- Same behavior as `find(Class<T> clazz,Object primaryKey)` above
+1. Create a new instance of type T
+2. Assign the provided `primaryKey` to this instance
+3. Return the **proxified** instance
+
+Basically, calling `getReference()` will not hit the database thus there is **no guarantee** that the instance with `primaryKey` really exists in **Cassandra**. 
+
+ The main use-cases for `getReference()` are:
+
+- Update of entities for which you know the primary key and you are sure they exist. If `find()` is used
+there will be an unnecessary read from **Cassandra** to load eager fields first
+- Access **Counter** or **WideMap** proxy fields. In this case you don't need loading eager fields of the entities
+
 
 <br/>
 ##### `T merge(T entity)` 
