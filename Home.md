@@ -1,4 +1,4 @@
-![Achilles](assets/Achilles_Logo_Reversed.png)
+[[assets/Achilles_Logo_Reversed.png]]
 
 # Presentation #
 
