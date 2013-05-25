@@ -1,4 +1,5 @@
-# Achilles #
+<br/>
+![Achilles](assets/Achilles_Logo_Reversed.png)
 
 # Presentation #
 
