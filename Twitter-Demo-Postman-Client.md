@@ -26,7 +26,7 @@
     * list an user mentionline
     * list all tweets for a given tag
 
- You can import all the scripts for scenarios in _Collections/Import collection_
+You can import all the scripts for scenarios in _Collections/Import collection_
 ### Playing scenarios
 
  The scenarios are there to illustrate the features of the twitter demo back-end and also serves as functional validation tests.
