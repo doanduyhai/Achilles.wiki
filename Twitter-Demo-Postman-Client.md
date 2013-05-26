@@ -8,7 +8,7 @@
 
  All REST requests have been prepared before hand and saved as scripts. They are saved under the **Postman_Client_Scripts** folder in the demo source:
 
-* **AchillesDemo-environment.json**: script to load environment and variable. It define the variable **{{url}}** which default to _http://localhost:8080_
+* **AchillesDemo-environment.json**: script to load environment and variable. It define the variable **{{url}}** which default to _http://localhost:8080_. You need to import it ( _Manage environments/Import_ )
 * **AchillesDemo_Users.json**: predefined collection of requests to interact with users, namely:
     * create user
     * follow/stop following an user
@@ -26,7 +26,7 @@
     * list an user mentionline
     * list all tweets for a given tag
 
-
+ You can import all the scripts for scenarios in _Collections/Import collection_
 ### Playing scenarios
 
  The scenarios are there to illustrate the features of the twitter demo back-end and also serves as functional validation tests.
