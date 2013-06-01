@@ -160,8 +160,7 @@ The following are not valid:
 For example:
 
  1. **{id=10L,name="test",null} > {id=1L,name="test",null}** because 10L > 1L
- 2. **{id=10L,null,null} > {id=1L,name="test",null}** still because 10L > 1L. The *name* components do not matter as long as the *id* components
-    are	not equal
+ 2. **{id=10L,null,null} > {id=1L,name="test",null}** still because 10L > 1L. The *name* components do not matter as long as the *id* components are	not equal
  3. **{id=10L,name="test",null} = {id=10L,name="test",null}** 
  4. **{id=10L,name="test",null} > {id=10L,name="xxx",time='e39707f0-5a6c-11e2-ab85-685d43d1d7d3'}**  because **"test"** > **"xxx"**
 <br/>
