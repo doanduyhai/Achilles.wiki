@@ -20,7 +20,19 @@ public <T> Set<T> unwrap(Set<T> proxies)
 ```
 
  This way you can pass the **real** object to your favorite serializer and avoid the DTO/VO.
- 
+
+Example:
+```java
+@RequestMapping(value = "/timeline", method = RequestMethod.GET, produces = "application/json")
+@ResponseBody
+public List<Tweet> getTimeline(@RequestParam String userLogin, @RequestParam int length)
+{
+	return em.unwrap(userService.getTimeline(userLogin, length));
+}  
+```
+
+ In the above code, since the returned list of **Tweet** entities shall be JSON serialized and returned to 
+ the client, it's better to return the real object rather that the proxy one. 
   
 ### Forced initialization
 
@@ -40,16 +52,3 @@ public <T> void initialize(Set<T> entities)
  them before unwrapping:
   
 > Achilles does not recursively fetch lazy associations on join entities to avoid fetching all the database. If your need to initialize join entities or the object graph, you should do it manually
-
-Example:
-```java
-@RequestMapping(value = "/timeline", method = RequestMethod.GET, produces = "application/json")
-@ResponseBody
-public List<Tweet> getTimeline(@RequestParam String userLogin, @RequestParam int length)
-{
-	return em.unwrap(userService.getTimeline(userLogin, length));
-}  
-```
-
- In the above code, since the returned list of **Tweet** entities shall be JSON serialized and returned to 
- the client, it's better to return the real object rather that the proxy one.
