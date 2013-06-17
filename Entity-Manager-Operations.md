@@ -72,6 +72,9 @@ Example:
 ```
 
 <br/>
+> **Calling `merge()` after setting a property of an entity to `null` will trigger removal of this entity from Cassandra**
+
+<br/>
 ##### `T merge(T entity, ConsistencyLevel writeLevel)` 
 
 Same as `T merge(T entity)` but using the given **consistency level**.
