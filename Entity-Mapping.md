@@ -126,6 +126,7 @@ Inferred column family name = **another_bean**
 	</tbody>
 </table>
 
+
 ##### Column name
 
 * By default, the column name in **Cassandra** is the same as the entity field name.
@@ -190,6 +191,11 @@ Example:
  The above _friends_ field is a join column and is fetched lazily by **Achilles**. 
 
 > Please note that the **@OneToOne** semantic is wrong since the field is of collection type. Correct JPA annotation would be **@OneToMany** or **@ManyToMany**. However this annotation is perfectly fine for **Achilles** since only the _cascade_ attribute matters
+
+### Un-mapped fields
+
+ It is possible to have values stored in **Cassandra** that is not mapped to any field/property of the entity.
+In this case **Achilles** will simply ignore them
 
 ## Collection and Map support
 
