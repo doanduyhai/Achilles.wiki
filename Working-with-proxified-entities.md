@@ -1,4 +1,4 @@
-### Unproxying
+### Un-wrapping
 
  Sometime you may want to pass the entity managed by **Achilles** to a client over the wire. In this case 
  you need to rely on some serializer like **Jackson** or **JAXB** to name the few.
@@ -6,17 +6,17 @@
  The issue is that the *managed* entity is indeed a proxy object you don't want to pass to a serializer.
  The good old solution for this is creating DTO objects and some mappers to copy data back and forth.
  
- To save you this hassle, the **ThriftEntityManager** provides some useful methods to unproxy an *managed* 
+ To save you this hassle, **Achilles** provides some useful methods to unwrap an *managed* 
  entity or a collection/list/set of *managed* entities:
 
 ```java
-public <T> T unproxy(T proxy)
+public <T> T unwrap(T proxy)
 	
-public <T> Collection<T> unproxy(Collection<T> proxies)
+public <T> Collection<T> unwrap(Collection<T> proxies)
 	
-public <T> List<T> unproxy(List<T> proxies)
+public <T> List<T> unwrap(List<T> proxies)
 	
-public <T> Set<T> unproxy(Set<T> proxies)
+public <T> Set<T> unwrap(Set<T> proxies)
 ```
 
  This way you can pass the **real** object to your favorite serializer and avoid the DTO/VO.
@@ -37,7 +37,7 @@ public <T> void initialize(List<T> entities)
 public <T> void initialize(Set<T> entities)
 ```
  This proves to be useful when you want to pass the entity to a serializer. You'd better initialize 
- them before unproxying:
+ them before unwrapping:
   
 > Achilles does not recursively fetch lazy associations on join entities to avoid fetching all the database. If your need to initialize join entities or the object graph, you should do it manually
 
@@ -47,7 +47,7 @@ Example:
 @ResponseBody
 public List<Tweet> getTimeline(@RequestParam String userLogin, @RequestParam int length)
 {
-	return em.unproxy(userService.getTimeline(userLogin, length));
+	return em.unwrap(userService.getTimeline(userLogin, length));
 }  
 ```
 
