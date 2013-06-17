@@ -130,3 +130,40 @@ public class User implements Serializable
 <br/>
  
 In this example we use join columns for *friends* and *followers* fields because we want to load the up-to-date **User** entity. Persisting a copy of each user as plain POJO is not an option since the **User** entity state (firstname/lastname) can change over time.
+
+<br/>
+## Join entities relationship
+
+Unlike ORMs _à la_ Hibernate, **Achilles** does not manage relationship between join entities. There is no check on the semantics of **@OneToOne/@OneToMany/@ManyToOne/@MantyToMany** annotations.
+
+ For example, the following mapping is perfectly valid with **Achilles**:
+
+```java
+
+@OneToOne
+@JoinColumn
+List<User> friends;
+```
+
+ With Hibernate, the `friends` property only supports **@OneToMany** or **@ManyToMany** annotations.
+ 
+ This being said, since relationships between join entities are not managed, you have to take care of them yourself manually in the code. **Achilles** does not detect the _owner side_ of relationship for you.
+
+Example:
+
+```java
+
+User father = new User();
+User child = new User();
+
+// Associate child to its father
+father.getChildren().add(child);
+
+// Set the father for the child
+child.setFather(father);
+
+
+em.persist(father);  // or em.persist(child);
+```
+
+ In the above example, the father-child relationship is managed manually
