@@ -73,7 +73,7 @@
     * [Batch consistency level] (https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#batch-consistency-level)
 <br/><br/>
 * [Working with proxified entities] (https://github.com/doanduyhai/Achilles/wiki/Working-with-proxified-entities)
-    * [Unproxying] (https://github.com/doanduyhai/Achilles/wiki/Working-with-proxified-entities#unproxying)
+    * [Un-Wrapping] (https://github.com/doanduyhai/Achilles/wiki/Working-with-proxified-entities#un-wrapping)
     * [Forced initialization] (https://github.com/doanduyhai/Achilles/wiki/Working-with-proxified-entities#forced-initialization)
 <br/><br/>
 * [JSON Serialization] (https://github.com/doanduyhai/Achilles/wiki/JSON-Serialization)
