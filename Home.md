@@ -25,7 +25,7 @@
 	<dependency>	
 		<groupId>info.archinnov</groupId>
 		<artifactId>achilles-thrift</artifactId>
-		<version>1.8.0</version>
+		<version>1.8.1</version>
 	</dependency>  
 ```
 
