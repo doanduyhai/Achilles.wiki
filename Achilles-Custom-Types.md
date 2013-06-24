@@ -30,8 +30,6 @@ public V nextValue();
 public Integer nextTtl();
 ```
 
-* **MultiKey**: this is a marker interface. It indicates that the target class represents a **Cassandra** composite. For more details, please read **[Composite Search Keys]**
-
 * **ConsistencyLevel**: this enum lists all existing consistency levels in Cassandra:
     * ANY
     * ONE
@@ -70,5 +68,4 @@ public Integer nextTtl();
 ```
 
 [WideMap API]: https://github.com/doanduyhai/Achilles/wiki/WideMap-API
-[Composite Search Keys]: https://github.com/doanduyhai/Achilles/wiki/Composite-Search-Keys
 [Consistency Level]: https://github.com/doanduyhai/Achilles/wiki/Consistency-Level
