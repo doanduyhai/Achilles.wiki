@@ -7,8 +7,7 @@
 ### Entity matching
 * **Achilles** entities must conform to _JavaBean convention_ with respect to accessors.
 * A java bean is candidate to be an **Achilles** entity if it is annotated with **@Entity/@Table** or both
-* All entities must implements the `java.io.Serializable` interface and declare an public static _serialVersionUID_ field of type `long` or `java.lang.Long`
-* All entities must have at least one field annotated with **@Id**. This represents the entity primary key and maps to **Cassandra** partition key
+* All entities must have at least one field annotated with **@Id** or **@EmbeddedId**. This represents the entity primary key and maps to **Cassandra** partition key/compound key
 
 
 ### Column family name
@@ -24,10 +23,8 @@ Examples:
 
 ```java
 @Entity
-public class MyBean implements Serializable
+public class MyBean
 {
-	public static final long serialVersionUID = 1L;
-	
 	@Id
 	private Long id;
 	...
@@ -38,10 +35,8 @@ Inferred column family name = **MyBean**
 ```java
 @Entity
 @Table(name = "another_bean")
-public class AnotherBean implements Serializable
+public class AnotherBean 
 {
-	public static final long serialVersionUID = 1L;
-
 	@Id
 	private Long id;
 	...
@@ -268,9 +263,7 @@ Example:
 @Entity
 @Table(name="user_tweets")
 @Consistency(read = QUORUM, write = ALL)
-public class UseEntity implements Serializable {
-
-	public static final long serialVersionUID = 1L;
+public class UseEntity {
 
 	@Id
 	private Long id;
@@ -310,9 +303,7 @@ Example:
 @Entity
 @Table(name="user_tweets")
 @WideRow
-public class UserTweetsEntity implements Serializable {
-
-	public static final long serialVersionUID = 1L;
+public class UserTweetsEntity {
 
 	@Id
 	private Long id;
