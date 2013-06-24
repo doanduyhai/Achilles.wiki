@@ -7,10 +7,8 @@
 @Entity
 @WideRow
 @Table("good_old_column_family")
-public class ColumnFamilyEntity implements Serializable
+public class ColumnFamilyEntity 
 {
-	private static final long serialVersionUID = 1L;
-
 	@Id
 	private Long id;
 
@@ -62,7 +60,7 @@ This is a marker annotation. It indicates that the target class represents a Cas
 ```java
 @Entity
 @Consistency(read=ConsistencyLevel.ONE,write=ConsistencyLevel.ALL)
-public class MyBean implements Serializable
+public class MyBean 
 {
 	@Id
 	private Long id;

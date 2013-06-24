@@ -107,7 +107,7 @@ Please note that if we set the ending bound to **null** (`user.getFriends().find
  
  Generally, a compound key object can be used with **WideMap** field as any normal types supported by **Cassandra** for insert, search and deletion operations provided that:
  
- - for insert operations, all the component (fields annotated with *@Key*) must be filled (not null)
+ - for insert operations, all the component (fields annotated with *@Order*) must be filled (not null)
  - for find and delete operations, the compound key should meet the following requirements
  
 	>	1. be null or	

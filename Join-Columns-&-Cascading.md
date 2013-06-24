@@ -66,10 +66,8 @@ This being said, **orphanRemoval** attribute on *@OneToMany* and *@OneToOne* ann
  Let's consider the Twitter example. We define below **Tweet** and **User** entities:
 ```java
 @Entity
-public class Tweet implements Serializable
+public class Tweet 
 {
-	private static final long serialVersionUID = 1L;
-
 	@Id
 	private UUID id;
 
@@ -83,10 +81,8 @@ public class Tweet implements Serializable
 
 
 @Entity
-public class User implements Serializable
+public class User 
 {
-	private static final long serialVersionUID = 1L;
-
 	@Id
 	private Long id;
 

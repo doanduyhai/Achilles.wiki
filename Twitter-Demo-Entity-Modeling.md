@@ -19,8 +19,7 @@ With this in mind, we choose to duplicate as much as we can data for the read us
 ```java
 @Entity
 @Table(name = "user")
-public class User implements Serializable {
-    private static final long serialVersionUID = 1L;
+public class User {
 
     @Id
     private String login;
@@ -105,9 +104,7 @@ There are also 4 primitive long fields to carry the counter values for serializa
 ```java
 @Entity
 @Table(name = "tweet_index")
-public class TweetIndex implements Serializable {
-
-    private static final long serialVersionUID = 1L;
+public class TweetIndex {
 
     @Id
     private UUID id;

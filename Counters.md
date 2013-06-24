@@ -33,7 +33,7 @@ Example:
 ```java
 // Bean mapping
 @Entity
-public class UserEntity implements Serializable {
+public class UserEntity {
 
 	...
 
@@ -63,7 +63,7 @@ It is possible to have a **Counter WideMap** structure, whose **WideMap** value 
 @Entity
 @WideRow
 @Table(name="tweet_counters")
-public class TweetCountersEntity implements Serializable {
+public class TweetCountersEntity {
 
 	@Id
 	private Long id;
@@ -115,7 +115,7 @@ Example is better than words, let's consider the following mapping:
 ```java
 package com.achilles.entity;
 
-public class StockEntity implements Serializable {
+public class StockEntity {
 
 	@Id
 	private Long itemId;
@@ -126,7 +126,7 @@ public class StockEntity implements Serializable {
 	...
 }
 
-public class RatingEntity implements Serializable {
+public class RatingEntity {
 
 	@Id
 	private Long itempId;
@@ -187,7 +187,7 @@ Example:
 @Entity
 @WideRow
 @Table(name="tweet_counters")
-public class TweetCountersEntity implements Serializable {
+public class TweetCountersEntity {
 
 	@Id
 	private Long id;

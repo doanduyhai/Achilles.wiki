@@ -52,10 +52,8 @@ import org.achilles.annotations.Lazy;
  
 @Entity 
 @Table(name="users_column_family")
-public class User implements Serializable
+public class User 
 {
-	private static final long serialVersionUID = 1L;
-
 	@Id
 	private Long id;
 
@@ -81,9 +79,8 @@ public class User implements Serializable
 	// Getters and setters ...
 }
 
-public class Biography implements Serializable
+public class Biography 
 {
-	private static final long serialVersionUID = 1L;
 	private String birthPlace;
 	private List<String> diplomas;
 	private String description; 

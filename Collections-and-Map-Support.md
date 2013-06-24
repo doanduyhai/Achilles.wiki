@@ -4,10 +4,8 @@
  Example:
 ```java
 @Entity
-public class PlayerStats implements Serializable
+public class PlayerStats 
 {
-	private static final long serialVersionUID = 1L;
-
 	@Id
 	private Long id;
 

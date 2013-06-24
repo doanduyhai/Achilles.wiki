@@ -82,8 +82,7 @@ Example:
 
 ```java
 @Table(name="users")
-public class UserEntity implements Serializable {
-	
+public class UserEntity {
 	...
 	@Id
 	private Long id;
@@ -210,10 +209,8 @@ public Integer nextTtl();
 
 ```java
 @Entity 
-public class User implements Serializable
+public class User 
 {
-	private static final long serialVersionUID = 1L;
-
 	@Id
 	private Long id;
 

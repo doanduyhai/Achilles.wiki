@@ -12,15 +12,13 @@
  Example:
 ```java
 @Entity
-public class User implements Serializable
+public class User 
 {
-	private static final long serialVersionUID = 1L;
 	...
 	...
 }
 ```
 
->	Please note that all entities must implement the `java.io.Serializable`	interface and provide a **serialVersionUID**. Failing to meet this requirement will trigger a **AchillesBeanMappingException**.
  
 ***
 ##### @Table
@@ -31,9 +29,8 @@ When then *name* attribute is filled, it indicates the name of the column family
 ```java
 @Entity
 @Table(name = "users_column_family")
-public class User implements Serializable
+public class User 
 {
-	private static final long serialVersionUID = 1L;
 	...
 	...
 }
@@ -46,7 +43,7 @@ public class User implements Serializable
 ***
 ##### @Id
 
- Marks a field as the primary key for the entity. The primary key can be of any type, even a plain POJO. However it must implement the `java.io.Serializable` interface otherwise an **AchillesBeanMappingException** will be raised.
+ Marks a field as the primary key for the entity. The primary key can be of any type, even a plain POJO.
 
  Under the hood, the primary key will be serialized to bytes array and  used as row key (partition key) by the **Cassandra** engine.
    
@@ -82,10 +79,8 @@ Example:
 
 ```java
 @Table
-public class Tweet implements Serializable
+public class Tweet 
 {
-	private static final long serialVersionUID = 1L;
-
 	@Id
 	private UUID id;
 
@@ -102,10 +97,8 @@ public class Tweet implements Serializable
 
 ```java
 @Table
-public class User implements Serializable
+public class User 
 {
-	private static final long serialVersionUID = 1L;
-
 	@Id
 	private Long id;
 

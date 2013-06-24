@@ -44,10 +44,8 @@ Let's consider the following **UserEntity**:
 
 ```java
 @Entity 
-public class UserEntity implements Serializable
+public class UserEntity 
 {
-	private static final long serialVersionUID = 1L;
-
 	@Id
 	private Long id;
 

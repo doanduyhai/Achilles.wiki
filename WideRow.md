@@ -36,9 +36,7 @@ on the _managed_ wide row entity.
 @Entity
 @WideRow
 @Table(name="user_tweets")
-public class TweetWideRow implements Serializable {
-	
-	private static final long serialVersionUID = 1L;
+public class TweetWideRow {
 
 	@Id
 	private Long userId;
