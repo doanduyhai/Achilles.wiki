@@ -32,14 +32,18 @@ public class ColumnFamilyEntity implements Serializable
  It does not make sense to put a **@Lazy** annotation on a **@JoinColumn** since the latter is lazy by definition. However doing so will not raise error, it will be silently ignored by **Achilles**
 
 ***	 
-##### @Key
+##### @CompoundKey
+This is a marker annotation. It indicates that the target class represents a Cassandra composite. For more details, please read **[Composite Search Keys]**
 
- This annotation is used to define multi component column keys. It should be used in a class which extends the **MultiKey** interface.
+***	 
+##### @Order
+
+ This annotation is used to define multi component column keys. It should be used in a class which has the **@CompoundKey** annotation.
  
- The annotation exposes one mandatory *order* attribute to indicates the order of the current component in the key.
+ The annotation requires the value attribute to indicates the order of the current component in the key.
 
 <br/> 
->	Unlike Java indexes, the ordering for @Key start at 1. It is a design choice since it is more natural for human being to start counting at 1
+>	Unlike Java indexes, the ordering for `@CompoundKey` start at 1. It is a design choice since it is more natural for human being to start counting at 1
 
 <br/>
 
