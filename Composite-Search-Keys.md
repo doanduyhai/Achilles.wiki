@@ -4,23 +4,24 @@ We have seen so far that the **WideMap** interface allows us to access easily to
  
  Indeed it is possible to index your columns in **Cassandra** with **Composite** keys. Composite keys are column keys with several components of different type (Integer,String,Long ...)
  
- **Achilles** implements this feature by providing a marker interface **MultiKey** as well as a custom annotation **@Key**.
+ **Achilles** implements this feature by providing a marker annotation **@CompoundKey** as well as a custom annotation **@Order**.
  
  To make a POJO becomes a multi component column key, all you need is:
  
- - make it implement the **MultiKey** interface
- - annotate some of its fields with **@Key**, not forgetting to specify the _order_ attribute
+ - annotate it with **@CompoundKey**
+ - annotate some of its fields with **@Order**, not forgetting to specify the _value_ attribute
 <br/>
 
 ## Usage
 Example:
 ```java
-public class UserIndex implements MultiKey
+@CompoundKey
+public class UserIndex 
 {
-	@Key(order=1)
+	@Order(1)
 	private String login;
 		
-	@Key(order=2)
+	@Order(2)
 	private Long id;
 	
 	// Getters and setters
@@ -28,10 +29,8 @@ public class UserIndex implements MultiKey
 	
 @Entity
 @Table(name="users_column_family")
-public class User implements Serializable
+public class User 
 {
-
-	private static final long serialVersionUID = 1L;
 
 	@Id
 	private Long id;
@@ -106,32 +105,34 @@ Please note that if we set the ending bound to **null** (`user.getFriends().find
 <br/>
 ## Component validation rules
  
- Generally, a multikey object can be used with **WideMap** field as any normal types supported by **Cassandra** for insert, search and deletion operations provided that:
+ Generally, a compound key object can be used with **WideMap** field as any normal types supported by **Cassandra** for insert, search and deletion operations provided that:
  
  - for insert operations, all the component (fields annotated with *@Key*) must be filled (not null)
- - for find and delete operations, the multikey should meet the following requirements
+ - for find and delete operations, the compound key should meet the following requirements
  
 	>	1. be null or	
 	> 	2. has some null components but without "hole" ( **null**) between components
 <br/>
 
-Let's define a fake multi key class to illustrate this:
+Let's define a fake compound key key class to illustrate this:
 ```java
-public class MyKey implements MultiKey
+
+@CompoundKey
+public class MyKey 
 {	
-	@Key(order=2)
+	@Order(2)
 	private String name;
 	
-	@Key(order=3)
+	@Order(3)
 	private UUID time;
 		
-	@Key(order=1)
+	@Order(1)
 	private Long id;
 }
 ```
- As you can see the component declaration lexical order does not matter, only the *order* attribute is taken into account.
+ As you can see the component declaration lexical order does not matter, only the *value* attribute is taken into account.
  
- The following multikeys are valid:
+ The following compound keys are valid:
  
  - null
  - {id=1L,null,null}
@@ -150,7 +151,7 @@ The following are not valid:
 
  When doing slice queries with starting and ending bounds in **Cassandra**, you must ensure that the starting bound is less than ending bound, with respect to the natural ordering of the type.
 
- For simple types like Integer or String, the natural ordering is obvious. For multi components keys, the ordering is obtained by comparing component by component with regard to their order in the key:
+ For simple types like Integer or String, the natural ordering is obvious. For compound keys, the ordering is obtained by comparing component by component with regard to their order in the key:
 
  - first component of starting bound with the one of the ending bound
  - second component of starting bound with the one of the ending bound
@@ -167,4 +168,4 @@ For example:
 
 <br/>
 
->	**Multi keys used for slice range queries need not have exactly the same number of not-null components, as long as they are valid with respect to the ordering rules**
+>	**Compound keys used for slice range queries need not have exactly the same number of not-null components, as long as they are valid with respect to the ordering rules**
