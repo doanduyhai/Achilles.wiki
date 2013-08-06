@@ -1,15 +1,97 @@
 # Parameters
 **Achilles** comes with some configuration parameters:
-
-### Entity Packages
+## Common
+##### Entity Packages
 
 * **achilles.entity.packages** (MANDATORY): list of java packages for entity scanning, separated by comma.
   
   Example: _my.project.entity,another.project.entity_ 
 
-***
+##### DDL
 
-### Cluster and Keyspace
+* **achilles.ddl.force.column.family.creation** (OPTIONAL): create missing column families for entities if they are not found. **Default = 'false'**.
+
+  If set to **false** and no column family is found for any entity, **Achilles** will raise an **AchillesInvalidColumnFamilyException**
+
+##### JSON Serialization
+
+* **achilles.json.object.mapper.factory** (OPTIONAL): an implementation of the _info.archinnov.achilles.json.ObjectMapperFactory_ interface to build custom Jackson **ObjectMapper** based on entity class
+* **achilles.json.object.mapper** (OPTIONAL): default Jackson **ObjectMapper** to use for serializing entities
+
+If both **achilles.json.object.mapper.factory** and **achilles.json.object.mapper** parameters are provided, **Achilles** will ignore the **achilles.json.object.mapper** parameter and use **achilles.json.object.mapper.factory**
+
+If none is provided, **Achilles** will use a default Jackson **ObjectMapper** with the following configuration:
+
+1. SerializationInclusion = Inclusion.NON_NULL 
+1. DeserializationConfig.Feature.FAIL_ON_UNKNOWN_PROPERTIES = false 
+1. AnnotationIntrospector pair : primary = JacksonAnnotationIntrospector, secondary = JaxbAnnotationIntrospector 
+
+##### Consistency Level
+
+
+* **achilles.default.consistency.read** (OPTIONAL): default read consistency level for all entities
+* **achilles.default.consistency.write** (OPTIONAL): default write consistency level for all entities
+* **achilles.consistency.read.map** (OPTIONAL): map(String,String) of read consistency levels for column families/tables
+
+  Example:
+
+    "columnFamily1" -> "ONE" <br/>
+    "columnFamily2" -> "QUORUM"
+    ...
+* **achilles.consistency.write.map** (OPTIONAL): map(String,String) of write consistency levels for column families
+
+  Example:
+
+    "columnFamily1" -> "ALL" <br/>
+    "columnFamily2" -> "EACH_QUORUM"
+    ...
+
+##### Join consistency
+
+
+* **achilles.consistency.join.check** (OPTIONAL): whether check for join entity in Cassandra before inserting a join primary key. Default = `false`
+
+ Namely, before inserting a join primary key for a join entity, **Achilles** will read from Cassandra to ensure that this join entity does exist.
+
+
+>**Warning**: enable this option guarantees stronger data consistency but with the expense of **read-before-write** for each join entity insertion
+
+## CQL parameters
+##### Cluster and Keyspace
+
+* **achilles.cassandra.connection.contactPoints** (MANDATORY): comma separated list of contact points/hosts of the cluster 
+* **achilles.cassandra.connection.port** (MANDATORY): port for native protocole. **Default = 9042** 
+* **achilles.cassandra.keyspace.name** (MANDATORY): keyspace name
+
+##### Compression
+
+* **achilles.cassandra.compression.type** (OPTIONAL): `Compression.SNAPPY` or `Compression.NONE`. Default = `Compression.SNAPPY`
+
+##### Policies
+
+* **achilles.cassandra.retry.policy** (OPTIONAL): retry policy. Default = `Policies.defaultRetryPolicy()` of java driver core
+* **achilles.cassandra.load.balancing.policy** (OPTIONAL): retry policy. Default = `Policies.defaultLoadBalancingPolicy()` of java driver core
+* **achilles.cassandra.reconnection.policy** (OPTIONAL): retry policy. Default = `Policies.defaultReconnectionPolicy()` of java driver core
+
+##### Credentials
+
+* **achilles.cassandra.username** (OPTIONAL): user login
+* **achilles.cassandra.password** (OPTIONAL): user password
+
+##### Metrics
+
+* **achilles.cassandra.disable.jmx** (OPTIONAL): disable JMX. **Default = false**
+* **achilles.cassandra.disable.metrics** (OPTIONAL): disable metrics. **Default = false**
+
+##### SSL
+
+* **achilles.cassandra.ssl.enabled** (OPTIONAL): enable SSL **Default = false**
+* **achilles.cassandra.ssl.options** (OPTIONAL): Instance of `com.datastax.driver.core.SSLOptions`. Should be set if the property  **achilles.cassandra.ssl.enabled** is true
+
+
+
+## Thrift parameters
+##### Cluster and Keyspace
 
 * **achilles.cassandra.host**: hostname/port of the Cassandra cluster 
 
@@ -26,66 +108,44 @@ Either **achilles.cassandra.keyspace** or **achilles.cassandra.keyspace.name** p
 
 ***
 
-### DDL
-
-* **achilles.ddl.force.column.family.creation** (OPTIONAL): create missing column families for entities if they are not found. **Default = 'false'**.
-
-  If set to **false** and no column family is found for any entity, **Achilles** will raise an **AchillesInvalidColumnFamilyException**
-
-
-***
-
-### JSON Serialization
-
-* **achilles.json.object.mapper.factory** (OPTIONAL): an implementation of the _info.archinnov.achilles.json.ObjectMapperFactory_ interface to build custom Jackson **ObjectMapper** based on entity class
-* **achilles.json.object.mapper** (OPTIONAL): default Jackson **ObjectMapper** to use for serializing entities
-
-  If both **achilles.json.object.mapper.factory** and **achilles.json.object.mapper** parameters are provided, **Achilles** will ignore the **achilles.json.object.mapper** parameter and use **achilles.json.object.mapper.factory**
-
-If none is provided, **Achilles** will use a default Jackson **ObjectMapper** with the following configuration:
-
-1. SerializationInclusion = Inclusion.NON_NULL 
-1. DeserializationConfig.Feature.FAIL_ON_UNKNOWN_PROPERTIES = false 
-1. AnnotationIntrospector pair : primary = JacksonAnnotationIntrospector, secondary = JaxbAnnotationIntrospector 
-
-***
-
-### Consistency Level
-
-
-* **achilles.default.consistency.read** (OPTIONAL): default read consistency level for all entities
-* **achilles.default.consistency.write** (OPTIONAL): default write consistency level for all entities
-* **achilles.consistency.read.map** (OPTIONAL): map(String,String) of read consistency levels for column families
-
-  Example:
-
-    "columnFamily1" -> "ONE" <br/>
-    "columnFamily2" -> "QUORUM"
-    ...
-* **achilles.consistency.write.map** (OPTIONAL): map(String,String) of write consistency levels for column families
-
-  Example:
-
-    "columnFamily1" -> "ALL" <br/>
-    "columnFamily2" -> "EACH_QUORUM"
-    ...
-
-***
-
-### Join consistency
-
-
-* **achilles.consistency.join.check** (OPTIONAL): whether check for join entity in Cassandra before inserting a join primary key. Default = `false`
-
- Namely, before inserting a join primary key for a join entity, **Achilles** will read from Cassandra to ensure that this join entity does exist.
-
-
->**Warning**: enable this option guarantees stronger data consistency but with the expense of **read-before-write** for each join entity insertion
 
 # Configuration
+## CQL
 
- To configure **Achilles** with the above parameters, you need to provide a Map(String,Object) of key/value as constructor argument to the `ThriftEntityManagerFactory` class.
+ To configure **Achilles** with the above parameters, you need to provide a Map(String,Object) of key/value as constructor argument to the `CQLEntityManagerFactory` class.
 
+Example:
+
+```java
+	Map<String,Object> configMap = new HashMap<String,Object>();
+	
+	configMap.put("achilles.entity.packages","my.package1,my.package2");
+	configMap.put("achilles.cassandra.connection.contactPoints","localhost");
+	configMap.put("achilles.cassandra.connection.port",9042);
+	configMap.put("achilles.cassandra.keyspace.name","Test Keyspace");
+	configMap.put("achilles.ddl.force.column.family.creation",true);
+	configMap.put("achilles.consistency.join.check",false);
+
+	CQLEntityManagerFactory entityManagerFactory = new CQLEntityManagerFactory (configMap);
+```
+ For **Spring** users:
+```xml
+<bean id="achillesEntityManagerFactory" 
+ 	class="info.archinnov.achilles.integration.spring.CQLEntityManagerFactoryBean"
+	init-method="initialize">
+	<property name="entityPackages" value="my.package1,my.package2"/>
+	<property name="contactPoints" value="localhost"/>
+	<property name="port" value="9042"/>
+	<property name="keyspaceName" value="achilles"/>
+	<property name="objectMapper" ref="objectMapperFactoryBean"/>
+	<property name="consistencyLevelReadDefault" value="ONE"/>
+	<property name="consistencyLevelWriteDefault" value="ONE"/>
+	<property name="forceColumnFamilyCreation" value="true" />
+	<property name="ensureJoinConsistency" value="false" />
+</bean>	
+```
+
+## Thrift 
 Example:
 
 ```java
@@ -102,20 +162,17 @@ Example:
 ```
  For **Spring** users:
 ```xml
-<bean id="entityManagerFactory" class="fr.doan.achilles.entity.manager.ThriftEntityManagerFactoryImpl">
- 	<constructor-arg>
- 		<map>
- 			<entry key="achilles.entity.packages" value="my.package1,my.package2"/>
- 			<entry key="achilles.cassandra.host" value="localhost:9160"/>
- 			<entry key="achilles.cassandra.cluster.name" value="Test Cluster"/>
- 			<entry key="achilles.cassandra.keyspace.name" value="Test Keyspace"/>
- 			<entry key="achilles.ddl.force.column.family.creation">
- 				<value type="java.lang.Boolean">true</value>
- 			</entry>
- 			<entry key="achilles.consistency.join.check">
- 				<value type="java.lang.Boolean">false</value>
- 			</entry>
-		</map>
-	</constructor-arg>		
-</bean>
+<bean id="achillesEntityManagerFactory" 
+	class="info.archinnov.achilles.integration.spring.ThriftEntityManagerFactoryBean"
+	init-method="initialize">
+	<property name="entityPackages" value="my.package1,my.package2"/>
+	<property name="cassandraHost" value="localhost:9160"/>
+	<property name="clusterName" value="Test Cluster"/>
+	<property name="keyspaceName" value="achilles"/>
+	<property name="objectMapper" ref="objectMapperFactoryBean"/>
+	<property name="consistencyLevelReadDefault" value="ONE"/>
+	<property name="consistencyLevelWriteDefault" value="ONE"/>
+	<property name="forceColumnFamilyCreation" value="true" />
+	<property name="ensureJoinConsistency" value="false" />
+</bean>	
 ```
