@@ -3,62 +3,66 @@
 # Presentation #
 
  Achilles is an open source Entity Manager for Apache Cassandra. Among all the features:
- 
+
+ - 2 implementations: Thrift & CQL 
  - Dirty check for simple and collection/map type properties
  - Lazy loading 
  - Collections and map support
- - Native wide row mapping with dedicated annotations
- - Support for Cassandra wide rows mapping inside entities
- - Support for multi components column name with wide row
+ - Support for Clustered entities in Thrift & CQL
  - Join columns with cascading support
  - Support for counters
  - Support for custom consistency levels
  - Boost performance with batch mode
- - CQL3 support very soon..
+
 
 # Installation #
 
  To use **Achilles**, just add the following dependency in your **pom.xml**:
-
-```xml
-
+ For **CQL** version:
+ 
+	<dependency>	
+		<groupId>info.archinnov</groupId>
+		<artifactId>achilles-cql</artifactId>
+		<version>2.0.1</version>
+	</dependency>  
+ 
+  For **Thrift** version:
+ 
 	<dependency>	
 		<groupId>info.archinnov</groupId>
 		<artifactId>achilles-thrift</artifactId>
-		<version>1.8.2</version>
-	</dependency>  
-```
+		<version>2.0.1</version>
+	</dependency> 
 
-Right now, only the **Thrift** implementation is available. The **CQL** version is in progress and relies on **[Datastax Java Driver]** which is still in beta. 
-
-The framework has been released on **Sonatype OSS** repository so make sure you have the following
+ 
+ The framework has been released on **Sonatype OSS** repository so make sure you have the following
  entry in your **pom.xml**:
-
-```xml
-<repository>
-	<id>Sonatype</id>
-	<name>oss.sonatype.org</name>
-	<url>http://oss.sonatype.org</url>
-</repository>
-```
-
+ 
+ 	<repository>
+		<id>Sonatype</id>
+		<name>oss.sonatype.org</name>
+		<url>http://oss.sonatype.org</url>
+	</repository>
+ 
  For now, **Achilles** depends on the following libraries:
  
- 1. Cassandra 1.2.0
- 2. Hector-core 1.1-2 ( **Achilles** ThriftEntityManager is built upon Hector API)
+ 1. cassandra 1.2.4
+ 2. cassandra-driver-core 1.0.2 for the **CQL** version
+ 3. hector-core 1.1-2 for the **Thrift** version
  3. CGLIB nodep 2.2.2 for proxy building
  4. hibernate-jpa-2.0-api 1.0.1.Final (no reference jar for JPA 2, only vendor specific ones are available)
  5. Jackson asl, mapper & xc 1.9.3 
+   
+  
+# 5 minutes tutorial
 
-# Quick Starter#
+ To boostrap quickly with **Achilles**, you can check the **[5 minutes tutorial]**
 
- For a quick tutorial, please go to **[5 minutes Tutorial]**
+# Advanced tutorial
 
-# Advanced tutorial #
-
- To get a deeper look on how you can use **Achilles**, check out the **[Twitter Demo]** application and read the **[Advanced Tutorial]** section
-    
-# License #
+ To get a deeper look on how you can use **Achilles Thrift version**, check out the **[Twitter Demo]** application and read the **[Advanced Tutorial]** section
+ 
+# License
 Copyright 2012 DuyHai DOAN
 
 Licensed under the Apache License, Version 2.0 (the "License"); you may not use this application except in compliance with the License. You may obtain a copy of the License at
