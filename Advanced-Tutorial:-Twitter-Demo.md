@@ -1,4 +1,4 @@
-For an example of an advanced usage of **Achilles**, you can check out the **[Twitter Demo]** application.
+For an example of an advanced usage of **Achilles** Thrift version, you can check out the **[Twitter Demo]** application.
 
  Before reading this advanced demo, you should first read the chapters on **[WideMap API]**, **[WideRow]** and **[Counters]**.
 
