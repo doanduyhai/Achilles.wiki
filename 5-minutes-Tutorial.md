@@ -1,16 +1,16 @@
 ### Bootstrap #
 
- First of all you need to initialize the **ThriftEntityManagerFactory**.
+ First of all you need to initialize the **CQLEntityManagerFactory** (or **ThriftEntityManagerFactory**).
 ```java
 Map<String,Object> configMap = new HashMap<String,Object>();
 	
 configMap.put("achilles.entity.packages","my.package1,my.package2");
-configMap.put("achilles.cassandra.host","localhost:9160");
-configMap.put("achilles.cassandra.cluster.name","Test Cluster");
+configMap.put("achilles.cassandra.connection.contactPoints","localhost");
+configMap.put("achilles.cassandra.connection.port","9041");
 configMap.put("achilles.cassandra.keyspace.name","Test Keyspace");
 configMap.put("achilles.ddl.force.column.family.creation",true);
 
-ThriftEntityManagerFactory entityManagerFactory = new ThriftEntityManagerFactoryImpl(configMap);
+CQLEntityManagerFactory entityManagerFactory = new CQLEntityManagerFactory(configMap);
 ```
  
 
@@ -21,11 +21,11 @@ ThriftEntityManagerFactory entityManagerFactory = new ThriftEntityManagerFactory
 
  For **Spring** users:
 ```xml
-<bean id="achillesEntityManagerFactory" class="info.archinnov.achilles.integration.spring.ThriftEntityManagerFactoryBean"
+<bean id="achillesEntityManagerFactory" class="info.archinnov.achilles.integration.spring.CQLEntityManagerFactoryBean"
 	init-method="initialize">
 	<property name="entityPackages" value="my.package1,my.package2"/>
-	<property name="cassandraHost" value="localhost:9160"/>
-	<property name="clusterName" value="Test Cluster"/>
+	<property name="contactPoints" value="localhost"/>
+	<property name="port" value="9042"/>
 	<property name="keyspaceName" value="Test Keyspace"/>
 	<property name="forceColumnFamilyCreation" value="true" />
 </bean>	
@@ -37,7 +37,7 @@ ThriftEntityManagerFactory entityManagerFactory = new ThriftEntityManagerFactory
 ```java
 
 	@Inject
-	private ThriftEntityManager em;
+	private CQLEntityManager em;
 	...
 ```
 
@@ -142,89 +142,101 @@ foundUser = em.merge(foundUser);
 assertEquals("achilles",foundUser.getFavoriteTags().get(3));
 ```
 
-### Wide Map
+### Clustered entities
 
- To use **Cassandra** wide rows, add the following property to the **User** entity:
+ To use **Cassandra** native wide rows structure, you can define a **clustered entity**. An entity is **clustered** when it has an `@EmbeddedId` which is an object representing a compound primary key:
+
+1. the first component represents the partition key (or row id in term of storage engine)
+2. the following components are called **clustering** components and represent column name in the storage engine
+
+
 
 ```java
-@Column(table="user_tweets")
-private WideMap<UUID, Tweet> tweets;
+@Entity
+@Table(name="timeline")
+public class Timeline
+{
+	@EmbeddedId
+	private TweetKey id;
+
+	@Column
+	private Tweet tweet;
+
+	// Default constructor mandatory
+	public Timeline(){}
+
+	// Custom constructor for convenience
+	public Timeline(Long userId,Tweet tweet)
+	{
+		this.id = new TweetKey(userId,tweet.getId());
+		this.tweet = tweet;
+	}
+
+	@CompoundKey
+	private static class TweetKey 
+	{
+		//Partition key
+		@Column @Order(1)
+		private Long userId;
+
+		// Clustering component
+		@Column @Order(2)
+		private UUID tweetId;
+
+		public TweetKey(){}
+
+		public TweetKey(Long userId, UUID tweetId)
+		{
+			this.userId = userId;
+			this.tweetId = tweetId;
+		}
+	}
+}
 ```
 
  **Tweet** here is a simple POJO.
 
- The declaration for the field *tweets* is only a place holder. **WideMap** is an interface exposing some useful operations for wide row. These operations mimic Cassandra *slice range* API. Check **[WideMap API]** for more details.
- 
- To initialize the *tweets* field, you must get an **User** entity from the EntityManager (call *find()* or *merge()*):
- 
-```java
-User foundUser = em.find(User.class,1L);
-```
-
- Then calling *getTweets()* on *foundUser* will return a proxy object on which you can invoke all methods:
+ To insert new tweets to the user timeline:
 
 ```java
-UUID uuid1 = ...
-UUID uuid2 = ...
-UUID uuid3 = ...
-UUID uuid4 = ...
+
+Long userId = user.getId();
 	
 Tweet tweet1 = new Tweet(), tweet2 = new Tweet(), 
       tweet3 = new Tweet(), tweet4 = new Tweet();
 	
-// Get a WideMap proxy on "tweets" to perform slice range operations
-WideMap<UUID,Tweet> myTweets = foundUser.getTweets();
 	
 // Insert tweets
-myTweets.insert(uuid1,tweet1);
-myTweets.insert(uuid2,tweet2);
-myTweets.insert(uuid3,tweet3);
+em.persist(new Timeline(userid,tweet1));
+em.persist(new Timeline(userid,tweet2));
+em.persist(new Timeline(userid,tweet3));
 	
 // Insert with TTL
-myTweets.insert(uuid4,tweet4,150);
+em.persist(new Timeline(userid,tweet4),150);
 
 ...
 ...
 ```
 	
- Later, you can retrieved the saved tweets with *find()* methods:
+ Later, you can retrieved the saved tweets using **SliceQueryBuilder** :
  
 ```java
 // Should return tweet2 & tweet3
-List<KeyValue<UUID,Tweet>> foundRange = myTweets.find(
-		uuid2,  // Start key
-		uuid4,	// End key
-		10,	// Limit by 10 results	
-		BoundingMode.INCLUSIVE_START_BOUND_ONLY, // Include start exclude end bound
-		OrderingMode.ASCENDING
-);
+List<Timeline> foundRange = em.sliceQuery(Timeline.class)
+	.partitionKey(userId)
+	.fromClustering(uuid2)
+	.toClustering(uuid4)
+	.limit(10)
+	.boundind(BoundingMode.INCLUSIVE_START_BOUND_ONLY)
+	.ordering(OrderingMode.ASCENDING)
+	.get();
 	
 assertEquals(foundRange.size(),2);	
 	
 // Assuming that you implemented equals() & hashCode() for Tweet class
-assertEquals(foundRange.get(0).getValue(),tweet2); 
-assertEquals(foundRange.get(1).getValue(),tweet3);
+assertEquals(foundRange.get(0).getTweet(),tweet2); 
+assertEquals(foundRange.get(1).getTweet(),tweet3);
 ```
-	
- The **KeyValue** type is just a holder structure to store the keys and values.		
- It is also possible to remove tweets by range using *remove()* methods:
-
-```java
-// Remove tweet2, tweet3 & tweet4
-myTweets.remove(
-	uuid2,	// Start key
-	uuid4	// End key
-);
-
-// Return 10 first tweets in ascending order
-List<KeyValue<UUID,Tweet>> remainingTweets = myTweets.find(null,null,10);	
-	
-// Check that tweet2, tweet3 & tweet4 have been removed indeed
-assertEquals(remainingTweets.size(),2);	
-assertEquals(foundRange.get(0).getValue(),tweet1); 
-assertEquals(foundRange.get(1).getValue(),tweet5);
-```
-
 
  And that's it. To have more details on the advanced features, please check the **[Documentation]**.	
 
