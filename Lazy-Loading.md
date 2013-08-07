@@ -1,4 +1,4 @@
-Upon invocation of `load()` or `find()/getReference()` on the EntityManager, **Achilles** will fetch the entity with eager columns from **Cassandra** using a slice query.
+Upon invocation of `find()` on the EntityManager, **Achilles** will fetch the entity with eager columns from **Cassandra** using a slice query.
 
 Lazy fields are:
 
