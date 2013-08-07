@@ -1,4 +1,4 @@
-### @Lazy
+#### @Lazy
 
  When put on a **@Column** field, this annotation makes it lazy. When an entity is loaded by **Achilles**, only eager fields are loaded. Lazy fields will be loaded at runtime when the getter is invoked.
 
@@ -8,7 +8,7 @@
  It does not make sense to put a **@Lazy** annotation on a **@JoinColumn** since the latter is lazy by definition. However doing so will not raise error, it will be silently ignored by **Achilles**
 
 <br/>
-### @Order
+#### @Order
 
  This annotation is used to define components for compound primary keys. It should be used in a class which is an `@EmbeddedId` for an entity.
  
@@ -38,12 +38,10 @@ public class MyEntity
 <br/> 
 >	Unlike Java indexes, the ordering starts at 1. It is a design choice since it is more natural for human being to start counting at 1
 
-<br/>
-
  For more detail on this annotation and its usage, please refer to **[Clustered Entity]**
 
 <br/>
-### @Consistency
+#### @Consistency
 
  This annotation can be used on an entity or a **Counter** field 
 
