@@ -54,12 +54,6 @@ This being said, **orphanRemoval** attribute on *@OneToMany* and *@OneToOne* ann
 
 * **On getter invocation, if Achilles cannot find any joined entity with the primary key, a `null` value is returned**
 
-##### With **WideMap** join entity 
- 
- 1. On _put(K key, V value)_ method invocation: similar behavior as `entityManager.persist()`
-   
- 2. On _findxxx()_, _get()_ or _.terator()_  methods invocation: **Achilles** is just loading the joined entity using its primary key. **If the entity does not exists, Achilles return `null`**
-
 <br/>
 ## Join columns in action
 
@@ -92,40 +86,18 @@ public class User
 	@Column
 	private String lastname;
 
-	@OneToMany(cascade = CascadeType.ALL)
-	@JoinColumn(table = "tweet_line")
-	private WideMap<UUID, Tweet> tweetline;
-
-	@ManyToMany
-	@JoinColumn(table = "timeline_column_family")
-	private WideMap<UUID, Tweet> timeline;
-
 	@ManyToMany(cascade = CascadeType.REFRESH)
-	@JoinColumn(table = "friends")
-	private WideMap<Long, User> friends;
+	@JoinColumn
+	private List<User> friends;
 
-	@ManyToMany(cascade = CascadeType.REFRESH)
-	@JoinColumn(table = "followers")
-	private WideMap<Long, User> followers;
 }
 ```
 
  The **Tweet** class becomes an entity managed by **Achilles** instead of POJO. It has a join column *author* pointing to the **User** entity. There is no cascading set on this relationship because persisting or merging a **Tweet** should not modify the author **User** instance.
 
- The **User** entity has 
- 
- 1. a join **WideMap** _tweets_ field which keeps the primary key of each **Tweet**. **Achilles** will load the whole entity when the _tweets_ element is accessed (invocation of *find()*, *get()* or *iterator()* ). _CascadeType.**ALL**_ has been set on this field because we want **Achilles** to persist effectively the **Tweet** when adding it to the user tweetline.
-
+ The **User** entity has a join list called _friends_ which references all the friends of current user. _CascadeType.**REFRESH**_ is set but not mandatory because join entities will be loaded from **Cassandra** anyway when accessed.
    
- 2. a join **WideMap** _timeline_ field which keeps track of all tweets in the user timeline. There is no need to cascade persist on this field  since the tweet in an user timeline has been persisted already when the author saved it in its own *tweetline* (see point 1. above)
-
-   
- 3. a join **WideMap** called _friends_ which indexes all the friends of current user by their id. _CascadeType.**REFRESH**_ is set but not mandatory because join entities will be loaded from **Cassandra** anyway when accessed.
-   
- 4. similarly, an join **WideMap** for all user' _followers_
-<br/>
- 
-In this example we use join columns for *friends* and *followers* fields because we want to load the up-to-date **User** entity. Persisting a copy of each user as plain POJO is not an option since the **User** entity state (firstname/lastname) can change over time.
+In this example we use join columns for *friends* field because we want to load the up-to-date **User** entity. Persisting a copy of each user as plain POJO is not an option since the **User** entity state (firstname/lastname) can change over time.
 
 <br/>
 ## Join entities relationship
@@ -143,23 +115,35 @@ List<User> friends;
 
  With Hibernate, the `friends` property only supports **@OneToMany** or **@ManyToMany** annotations.
  
- This being said, since relationships between join entities are not managed, you have to take care of them yourself manually in the code. **Achilles** does not detect the _owner side_ of relationship for you.
+<br/>
+## Known limitations
 
-Example:
+ Join feature is exposed by **Achilles** as a convenient way to deal with normalization in some rare cases. It is not meant to be widely used. **Denormalization should be preferred most of the time**. 
 
+ Since the implementation of join column is quite simple, **Achilles** does not support:
+
+1. Cyclic dependency on join entities
+2. Caching of join instances 
+3. Bi-directional relationships
+
+Example of such limitation:
+
+##### Circular dependency
 ```java
+@Entity 
+public UserEntity
+{
+	@JoinColumn
+	private User father;
 
-User father = new User();
-User child = new User();
+	@JoinColumn
+	private List<User> children;
+}
 
-// Associate child to its father
-father.getChildren().add(child);
+UserEntity father = em.find(UserEntity.class,10L);
+UserEntity firstChild = father.getChildren().get(0);
 
-// Set the father for the child
-child.setFather(father);
-
-
-em.persist(father);  // or em.persist(child);
+assertFalse(father == firstChild.getFather());
 ```
 
- In the above example, the father-child relationship is managed manually
+ Upon call to `getFather()` on the _firstChild_ instance, **Achilles** will instanciate a new UserEntity instance and re-load all father data from **Cassandra** to this new instance, thus the `assertFalse` on object identity
