@@ -3,7 +3,7 @@
 ## XML Config
 For XML config lovers, **Achilles** exposes a `CQLEntityManagerFactoryBean` and `ThriftEntityManagerFactoryBean`. To use them, just declare the factory in your XML config file:
 
-For **CQL**:
+### CQL
 
 ```xml
 
@@ -24,7 +24,7 @@ For **CQL**:
 
 ```
 
-For **Thrift**:
+### Thrift
 
 ```xml
 
