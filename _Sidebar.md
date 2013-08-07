@@ -6,6 +6,11 @@
 
 * **Bootstraping Achilles**
     * [Configuration Parameters] (https://github.com/doanduyhai/Achilles/wiki/Configuration-Parameters)
+        * [Common parameters] (https://github.com/doanduyhai/Achilles/wiki/Configuration-Parameters#common)
+        * [CQL parameters] (https://github.com/doanduyhai/Achilles/wiki/Configuration-Parameters#cql-parameters)
+        * [Thrift parameters] (https://github.com/doanduyhai/Achilles/wiki/Configuration-Parameters#thrift-parameters)
+        * [CQL configuration] (https://github.com/doanduyhai/Achilles/wiki/Configuration-Parameters#cql)
+        * [Thrift configuration] (https://github.com/doanduyhai/Achilles/wiki/Configuration-Parameters#thrift)
     * [Spring Integration] (https://github.com/doanduyhai/Achilles/wiki/Spring-Integration)
 <br/><br/>
 * **Entity Mapping** 
