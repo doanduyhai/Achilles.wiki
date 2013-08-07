@@ -10,5 +10,5 @@ Collection and maps, if configured as eager, will be fetched **entirely** in mem
 
 It is not possible to force eager fetching on join columns because the **Cassandra** data model and engine does not support **join** operations. The join feature offered by **Achilles** is entirely implemented on the framework side.
 
-Furthermore, for **Counter** type, it is not sensible to force eager fetching because they are lazy by design
+Furthermore, for **Counter** type, it is not sensible to force eager fetching because it is lazy by design
  
