@@ -1,4 +1,4 @@
-If you want to create manually all the column families instead of letting **Achilles** do it for you, you can active the log level of `ACHILLES_DDL_SCRIPT` to **DEBUG**. The creation script will be displayed:
+If you want to create manually all the column families instead of letting **Achilles** do it for you, you can active the log level of `ACHILLES_DDL_SCRIPT` to **DEBUG**. The creation script will be displayed
 
 Sample **log4j.xml** config file
 ```xml
@@ -7,35 +7,72 @@ Sample **log4j.xml** config file
 	</logger>
 ```
 
- Expected output :
+Example of entity:
+
+```java
+@Entity
+public class CompleteBean
+{
+
+    @Id
+    private Long id;
+
+    @Column
+    private String name;
+
+    @Lazy
+    @Column
+    private String label;
+
+    @Column(name = "age_in_years")
+    private Long age;
+
+    @Lazy
+    @Column
+    private List<String> friends;
+
+    @Column
+    private Set<String> followers;
+
+    @Column
+    private Map<Integer, String> preferences;
+
+    @ManyToOne(cascade = CascadeType.ALL)
+    @JoinColumn
+    private Tweet welcomeTweet;
+
+    @Column
+    private Counter version;
+
+    @OneToMany(cascade = CascadeType.ALL)
+    @JoinColumn
+    private List<Tweet> favoriteTweets;
+
+}
+```
+
+### CQL
+<pre>
+CREATE TABLE CompleteBean(
+	age_in_years bigint,
+	name text,
+	welcomeTweet uuid,
+	label text,
+	id bigint,
+	favoriteTweets list<uuid>,
+	friends list<text>,
+	followers set<text>,
+	preferences map<int,text>,
+	PRIMARY KEY(id)
+) WITH COMMENT = 'Create table for entity "info.archinnov.achilles.test.integration.entity.CompleteBean"' 
+</pre>
+
+### Thrift
+
 <pre> 
-Create column family for entity 'integration.tests.entity.CompleteBean' : 
-	create column family CompleteBean
-		with key_validation_class = LongType
-		and comparator = 'CompositeType(BytesType,UTF8Type,Int32Type)'
-		and default_validation_class = UTF8Type
-		and comment = 'Column family for entity integration.tests.entity.CompleteBean'
-
-
-Create wide row column family for property 'tweets' of entity 'integration.tests.entity.CompleteBean' : 
-	create column family complete_bean_tweets
-		with key_validation_class = LongType
-		and comparator = 'CompositeType(UUIDType)'
-		and default_validation_class = UTF8Type
-		and comment = 'Column family for property tweets of entity integration.tests.entity.CompleteBean'
-
-Create wide row column family for property 'map' of entity 'integration.tests.entity.WideRowBean' : 
-	create column family WideRowBean
-		with key_validation_class = LongType
-		and comparator = 'CompositeType(BytesType)'
-		and default_validation_class = UTF8Type
-		and comment = 'Column family for property map of entity integration.tests.entity.WideRowBean'
-...
-...
+create column family CompleteBean
+	with key_validation_class = LongType
+	and comparator = 'CompositeType(BytesType,UTF8Type,Int32Type)'
+	and default_validation_class = UTF8Type
+	and comment = 'Column family for entity info.archinnov.achilles.test.integration.entity.CompleteBean'
 </pre>			
-
- As shown above:
-
- * One column family is created for each entity managed by **Achilles**
- * One column family is created for each **WideMap** field of an entity
- * One column family is created for each Wide Row entity
