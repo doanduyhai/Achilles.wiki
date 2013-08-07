@@ -12,6 +12,8 @@
         * [CQL configuration] (https://github.com/doanduyhai/Achilles/wiki/Configuration-Parameters#cql)
         * [Thrift configuration] (https://github.com/doanduyhai/Achilles/wiki/Configuration-Parameters#thrift)
     * [Spring Integration] (https://github.com/doanduyhai/Achilles/wiki/Spring-Integration)
+        * [XML Config] (https://github.com/doanduyhai/Achilles/wiki/Spring-Integration#xml-config)
+        * [Java Config] (https://github.com/doanduyhai/Achilles/wiki/Spring-Integration#java-config)
 <br/><br/>
 * **Entity Mapping** 
     * [Standard JPA Annotation] (https://github.com/doanduyhai/Achilles/wiki/Standard-JPA-Annotations)
