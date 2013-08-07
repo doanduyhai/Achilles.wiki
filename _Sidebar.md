@@ -18,7 +18,7 @@
         * [WideMap type] (https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#widemap-type)
         * [Counter type] (https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#counter-type)
         * [Consistency Level] (https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#consistency-level)
-        * [WideRow] (https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#widerow)
+        * [Clustered Entity] (https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#clustered-entity)
     * [DDL Script Generation] (https://github.com/doanduyhai/Achilles/wiki/DDL-Scripts-Generation)
 <br/><br/>
 * **Entity Manager**
