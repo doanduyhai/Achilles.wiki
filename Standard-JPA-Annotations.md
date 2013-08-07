@@ -3,7 +3,7 @@
  Below is a list of all JPA annotations supported by **Achilles**.    
 
 <br/> 
-##### @Entity
+#### @Entity
 
  Indicates that an entity is candidate for persistence. By default **Achilles** creates a column family whose name is the **class name** of the entity. If you want to specify a specific column family name, add the *@Table* annotation with the *name* attribute (see below).
  
@@ -17,7 +17,7 @@ public class User
 }
 ```
 <br/>
-##### @Table
+#### @Table
 When then *name* attribute is filled, it indicates the name of the column family used by by the **Cassandra** engine to store this entity.
 
  Example:
@@ -37,14 +37,14 @@ public class User
 >	** Please note that Cassandra limits the column family name to 48 characters max.**
 
 <br/>	
-##### @Id
+#### @Id
 
  Marks a field as the primary key for the entity. The primary key can be of any type, even a plain POJO.
 
  Under the hood, the primary key will be serialized to bytes array and  used as row key (partition key) by the **Cassandra** engine.
 
 <br/>   
-##### @EmbeddedId
+#### @EmbeddedId
 
  Marks a field as a compound primary key for an **clustered** entity. A valid compound primary key should be a POJO having at least 2 fields representing primary key components.
 
@@ -53,7 +53,7 @@ public class User
  For more details, see **[Clustered Entity]** 
 
 <br/>
-##### @Column
+#### @Column
 
  Marks a field to be mapped by **Achilles**. When the *name* attribute of *@Column* is given, the field
  will be mapped to this name. Otherwise the field name will be used.
@@ -66,7 +66,7 @@ private Long age;
 ```
 
 <br/> 
-##### @OneToOne, @ManyToOne, @OneToMany, @ManyToMany
+#### @OneToOne, @ManyToOne, @OneToMany, @ManyToMany
 
  These annotations should be used only along with *@JoinColumn*.
  
@@ -104,7 +104,7 @@ public class Tweet
 <br/>  
 
 <br/>
-##### @JoinColumn	
+#### @JoinColumn	
 
  Marks a field to be mapped by **Achilles**. When the *name* attribute of *@JoinColumn* is given, the field
  will be mapped to this name. Otherwise the field name will be used.
