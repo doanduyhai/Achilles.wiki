@@ -5,14 +5,14 @@
 * [Advanced Tutorial: Twitter Demo] (https://github.com/doanduyhai/Achilles/wiki/Advanced-Tutorial:-Twitter-Demo)
 
 * **Bootstraping Achilles**
-    * Configuration Parameters 
+    * **Configuration Parameters** 
         * [Common parameters] (https://github.com/doanduyhai/Achilles/wiki/Configuration-Parameters#common)
         * [CQL parameters] (https://github.com/doanduyhai/Achilles/wiki/Configuration-Parameters#cql-parameters)
         * [Thrift parameters] (https://github.com/doanduyhai/Achilles/wiki/Configuration-Parameters#thrift-parameters)
         * [CQL configuration] (https://github.com/doanduyhai/Achilles/wiki/Configuration-Parameters#cql)
         * [Thrift configuration] (https://github.com/doanduyhai/Achilles/wiki/Configuration-Parameters#thrift)
     <br/><br/>
-    * Spring Integration
+    * **Spring Integration**
         * [XML Config] (https://github.com/doanduyhai/Achilles/wiki/Spring-Integration#xml-config)
         * [Java Config] (https://github.com/doanduyhai/Achilles/wiki/Spring-Integration#java-config)
 <br/><br/>
@@ -49,29 +49,29 @@
     * [Component validation rules] (https://github.com/doanduyhai/Achilles/wiki/Composite-Search-Keys#component-validation-rules)
     * [Component ordering rules] (https://github.com/doanduyhai/Achilles/wiki/Composite-Search-Keys#component-ordering-rules)
 <br/><br/>
-* Counters
+* **Counters**
     * [API] (https://github.com/doanduyhai/Achilles/wiki/Counters#api)
     * [Implementation] (https://github.com/doanduyhai/Achilles/wiki/Counters#implementation-details)
     * [Immediate flushing] (https://github.com/doanduyhai/Achilles/wiki/Counters#immediate-flushing)
     * [Technical limitations] (https://github.com/doanduyhai/Achilles/wiki/Counters#technical-limitation)
 <br/><br/>
-* Consistency Level
+* **Consistency Level**
     * [Static definition] (https://github.com/doanduyhai/Achilles/wiki/Consistency-Level#static-definition)
     * [Runtime setting] (https://github.com/doanduyhai/Achilles/wiki/Consistency-Level#runtime-setting)
     * [Settings priority] (https://github.com/doanduyhai/Achilles/wiki/Consistency-Level#settings-priority)
 <br/><br/>
-* Batch Mode
+* **Batch Mode**
     * [Batch mutations] (https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#batch-mutations)
     * [Implementation] (https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#implementation)
     * [Usage] (https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#usage)
     * [Exception & recovery] (https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#exception-and-recovery)
     * [Batch consistency level] (https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#batch-consistency-level)
 <br/><br/>
-* Working with proxified entities
+* **Working with proxified entities**
     * [Un-Wrapping] (https://github.com/doanduyhai/Achilles/wiki/Working-with-proxified-entities#un-wrapping)
     * [Forced initialization] (https://github.com/doanduyhai/Achilles/wiki/Working-with-proxified-entities#forced-initialization)
 <br/><br/>
-* JSON Serialization
+* **JSON Serialization**
     * [Default configuration] (https://github.com/doanduyhai/Achilles/wiki/JSON-Serialization#default-configuration) 
     * [Custom Object Mapper] (https://github.com/doanduyhai/Achilles/wiki/JSON-Serialization#custom-object-mapper)
     * [Custom Object Mapper Factory] (https://github.com/doanduyhai/Achilles/wiki/JSON-Serialization#custom-object-mapper-factory) 
