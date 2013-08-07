@@ -30,6 +30,7 @@
         * [Cascading styles] (https://github.com/doanduyhai/Achilles/wiki/Join-Columns-&-Cascading#cascading-styles)
         * [Cascading algorithm] (https://github.com/doanduyhai/Achilles/wiki/Join-Columns-&-Cascading#cascading-algorithm)
         * [Join columns in action] (https://github.com/doanduyhai/Achilles/wiki/Join-Columns-&-Cascading#join-columns-in-action)
+        * [Known limitations] (https://github.com/doanduyhai/Achilles/wiki/Join-Columns-&-Cascading#known-limitations)
     * [Lazy Loading] (https://github.com/doanduyhai/Achilles/wiki/Lazy-Loading)
     * [Collection & Map support] (https://github.com/doanduyhai/Achilles/wiki/Collections-and-Map-Support)
     * [Dirty Checking] (https://github.com/doanduyhai/Achilles/wiki/Dirty-Checking)
