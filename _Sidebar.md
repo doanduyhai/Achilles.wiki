@@ -20,6 +20,7 @@
         * [Consistency Level] (https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#consistency-level)
         * [Clustered Entity] (https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#clustered-entity)
     * [DDL Script Generation] (https://github.com/doanduyhai/Achilles/wiki/DDL-Scripts-Generation)
+    * [DDL Statement Display] (https://github.com/doanduyhai/Achilles/wiki/DML-Statement-Display)
 <br/><br/>
 * **Entity Manager**
     * [Thread-safety & State] (https://github.com/doanduyhai/Achilles/wiki/Thread-safety-and-state)
