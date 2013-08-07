@@ -1,49 +1,25 @@
-To support all **Cassandra** specific but powerfull features such as tunable consistency levels, wide rows or counters, **Achilles** introduces custom Java types:
+To support all **Cassandra** specific but powerfull features such as tunable consistency levels or counters, **Achilles** introduces custom Java types:
 
-* **WideMap**: this interface offers a huge number of convenient methods to fetch data from wide rows in Cassandra. More details at **[WideMap API]**
-* **KeyValue**: this type is used with a **WideMap**. Basically a **KeyValue** represents a **Cassandra** column. It exposes the following signature:
+<br/>
+#### ConsistencyLevel
+It is an enum exposing all existing consistency levels in Cassandra:
 
-```java
-// Constructors
+* ANY
+* ONE
+* TWO
+* THREE
+* QUORUM
+* EACH_QUORUM
+* LOCAL_QUORUM
+* ALL
 
-public KeyValue();
-
-public KeyValue(K key, V value);
-
-public KeyValue(K key, V value, int ttl);
-
-// Getters
-public K getKey();
-
-public V getValue();
-
-public int getTtl();
-```
-
-* **KeyValueIterator**: this type is used with a **WideMap**. This implements the Java **Iterator<KeyValue<K,V>>** interface and exposes the following interface:
-
-```java
-public K nextKey();
-
-public V nextValue();
-
-public Integer nextTtl();
-```
-
-* **ConsistencyLevel**: this enum lists all existing consistency levels in Cassandra:
-    * ANY
-    * ONE
-    * TWO
-    * THREE
-    * QUORUM
-    * EACH_QUORUM
-    * LOCAL_QUORUM
-    * ALL
+Because **Achilles** supports both **CQL** & **Thrift** implementations, it has to define a custom enum for Consistency instead of re-using the enums provided by **Hector** or **Java Driver Core** libraries.
  
  See **[Consistency Level]** for more details
 
-
-* **Counter**: this type represents a **Cassandra** counter column. It exposes the following methods:
+<br/>
+#### Counter
+This type represents a **Cassandra** counter column. It exposes the following methods:
 
 ```java
 	public Long get();
@@ -67,5 +43,7 @@ public Integer nextTtl();
 	public void decr(Long decrement, ConsistencyLevel writeLevel);
 ```
 
-[WideMap API]: https://github.com/doanduyhai/Achilles/wiki/WideMap-API
+ For more details on counters, see **[Counter type]**
+
 [Consistency Level]: https://github.com/doanduyhai/Achilles/wiki/Consistency-Level
+[Counter type]:https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#counter-type
