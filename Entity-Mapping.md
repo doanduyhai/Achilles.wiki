@@ -1,21 +1,23 @@
  For bean mapping, only **field-based access type** is supported by **Achilles**. Furthermore, there is no default mapping for fields. If you want a field to be mapped, you must annotate it with *@Column* or *@JoinColumn*. All fields that are not annotated by either annotationsis considered transient by **Achilles**
-
+<br/>
 ## Common rules
 
- **Achilles** maps an entity into a **Cassandra** column family. Each row represents an instance of the entity and each column represents a field.
+ **Achilles** maps an entity into a **Cassandra** column family/table. Each row represents an instance of the entity and each column represents a field.
+
+ For clustered entities, each tuple of (partition key,clustereting keys ...) represent a logical row although it translates into distinct columns by the underlying storage engine.
   
 ### Entity matching
 * **Achilles** entities must conform to _JavaBean convention_ with respect to accessors.
 * A java bean is candidate to be an **Achilles** entity if it is annotated with **@Entity/@Table** or both
 * All entities must have at least one field annotated with **@Id** or **@EmbeddedId**. This represents the entity primary key and maps to **Cassandra** partition key/compound key
 
+<br/>
+### Table name/Column family name
 
-### Column family name
+* If the attribute _name_ is provided by the **@Table** annotation, it will be used as table/column family name in **Cassandra** for the entity
+* Otherwise, the table/column family name is derived from the entity class name (not fully qualified name) by replacing all **"."** characters by **"_"**
 
-* If the attribute _name_ is provided by the **@Table** annotation, it will be used as column family in **Cassandra** for the entity
-* Otherwise, the column family name is derived from the entity class name (not fully qualified name) by replacing all **"."** characters by **"_"**
-
-In any case, the provided or derived column family name should match the regexp pattern : `[a-zA-Z0-9_]{1,48}`
+In any case, the provided or derived table/column family name should match the regexp pattern : `[a-zA-Z0-9_]{1,48}`
 
 > The limitation to 48 characters comes from **Cassandra** restriction on column family name size
 
@@ -30,7 +32,7 @@ public class MyBean
 	...
 } 
 ```
-Inferred column family name = **MyBean**
+Inferred table/column family name = **MyBean**
 
 ```java
 @Entity
@@ -42,8 +44,8 @@ public class AnotherBean
 	...
 } 
 ```
-Inferred column family name = **another_bean**
-
+Inferred table/column family name = **another_bean**
+<br/>
 ### Field mapping
 
 * A field is managed by **Achilles** if it is annotated with **@Column/@JoinColumn**
@@ -114,6 +116,10 @@ Inferred column family name = **another_bean**
 			<td>UUIDSerializer</td>
 		</tr>
 		<tr>
+			<td>enum</td>
+			<td>StringSerializer</td>
+		</tr>
+		<tr>
 			<td>Object</td>
 			<td>StringSerializer</td>
 		</tr>
@@ -121,7 +127,12 @@ Inferred column family name = **another_bean**
 	</tbody>
 </table>
 
+<br/>
+Any object that does not belong to supported native types will be serialized as String by **Achilles** using Jackson Mapper library. For more details on Object serialization, see **[JSON Serialization]**
 
+**Enum** types are serialized for now as String using the `name()` method.
+
+<br/>
 ##### Column name
 
 * By default, the column name in **Cassandra** is the same as the entity field name.
@@ -146,7 +157,8 @@ Column name in **Cassandra** = **name**
 	...
 ```
 Column name in **Cassandra** = **age_in_year**
-
+<br/>
+<br/>
 ##### Lazy/Eager loading
 
 * By default, all fields are fetched eargerly by **Achilles** 
@@ -162,7 +174,8 @@ Example:
 	...
 ```
  The domain model will be loaded by **Achilles** only upon getter invocation
- 
+
+<br/><br/>
 ##### Join columns
 
 * All fields annotated with **@JoinColumn** are join columns. Join columns are lazy by nature. It is not possible to force **Achilles** to load them eagerly
@@ -187,19 +200,16 @@ Example:
 
 > Please note that the **@OneToOne** semantic is wrong since the field is of collection type. Correct JPA annotation would be **@OneToMany** or **@ManyToMany**. However this annotation is perfectly fine for **Achilles** since only the _cascade_ attribute matters
 
+<br/>
 ### Un-mapped fields
 
  It is possible to have values stored in **Cassandra** that is not mapped to any field/property of the entity.
 In this case **Achilles** will simply ignore them
 
+<br/><br/>
 ## Collection and Map support
 
  For collection and maps, **Achilles** relies on Composite types to support them with the Thrift version. 
- The first component represents the column name and the second component represents:
-
-1.  _index_ of the element for a **List**
-2.  _element hashCode_ for a **Set**
-3.  _key hashCode_ for a **Map**
 
  With CQL3, collection and maps are supported natively so there is nothing special to do for **Achilles**
 
@@ -212,37 +222,12 @@ Example:
 	...
 ```
 
-## WideMap type
-
-* All fields of **WideMap** type are lazy by nature. In fact a **WideMap** field should be used only as proxy object to interact with **Cassandra** wide rows. 
-* It is not mandatory to define a setter on fields of **WideMap** type
-* The attribute _table_ is mandatory on the **@Column/@JoinColumn** annotation. Under the hood **Achilles** will create a dedicated column family with this name to support the **WideMap** structure
-* **Achilles** raises an `UnsupportedOperationException` upon invocation of setter on **WideMap** type. Since this type is a proxy type, it is not sensible to invoke getter on it. For more details, see **[WideMap API]**
- 
-Example:
-```java
-	...
-	@Column(table="topics_ranking")
-	private WideMap<Integer,String> topicsRanking;
-	...
-```
-
-* **Achilles** does support join **WideMap**. It is achieved by putting **@JoinColumn** on a **WideMap** field
-
-Example:
-```java
-	...
-	@OneToMany
-	@JoinColumn(table="friends")
-	private WideMap<Integer,UserEntity> friends;
-	...
-```
-
+<br/>
 ## Counter type
 
 * All fields of **Counter** type are lazy by nature. In fact a **Counter** field should be used only as proxy object to interact with **Cassandra** counters. 
-* It is not mandatory to define a setter on fields of **Counter** type
-* **Achilles** raises an `UnsupportedOperationException` upon invocation of setter on **Counter** type. Since this type is a proxy type, it is not sensible to invoke getter on it. For more details, see **[Counters]**
+* **Achilles** raises an `UnsupportedOperationException` upon invocation of setter of **Counter** type on a proxified entity. Since this type is a proxy type, it is not sensible to invoke getter on it. 
+* It is possible to initialize a **Counter** value on a transient entity using the provided **Counter Builder**. In this case, calling setting on Counter field is sensible.
 
 Example:
 ```java
@@ -251,11 +236,15 @@ Example:
 	private Counter tweetsCount;
 	... 
 ```
+
+For more details, see **[Counters]**
+
+<br/>
 ## Consistency Level
 
 * Consistency levels can be defined on the entity or a field using the **@Consistency** annotation
-* Consistency levels defined on the entity apply to all fields except join columns and fields of **WideMap/Counter** types
-* Only **WideMap** and **Counter** fields accept custom consistency levels
+* Consistency levels defined on the entity apply to all fields except join columns and fields of **Counter** types
+* Only **Counter** fields accept custom consistency levels
 
 Example:
 
@@ -271,10 +260,6 @@ public class UseEntity {
 	@Column
 	private String name;
 
-	@Column(name="user_tweets")
-	@Consistency(read = ONE, write = QUORUM)
-	private WideMap<UUID,String> userTweets;
-
 	@Column
 	@Consistency(read = ONE, write = ONE)
 	private Counter tweetsCount;
@@ -284,36 +269,72 @@ public class UseEntity {
  In the above example:
 
  * the entity is read using **QUORUM** and persisted with **ALL** consistency levels
- * the _userTweets_ wide map is read using **ONE** and persisted with **QUORUM** consistency levels
  * the _tweetCount_ counter is read and persisted using **ONE** consistencyconsistency levels
 
-## WideRow
+## Clustered Entity
 
- Apart from entity mapping, **Achilless** does also support **Cassandra** wide row structures. A wide row is mapped in **Achilles** as:
+ Apart from classic entity mapping, **Achilless** does also support **Cassandra** wide row structures. For this you need to define a clustered entity.
 
-* An entity with the **@WideRow** annotation
-* The entity has only 2 mapped fields
-    1. Primary key mapped with **@Id**
-    2. One unique **WideMap** field that maps directly to the wide row structure
-* If a Wide row entity contains more than the above mentionned fields, **Achilles** will throw an `AchillesBeanMappingException` during entities discovery.
-* The **@Column** annotation on the **WideMap** should not declare any _table_ attribute. Indeed **Achilles** maps this **WideMap** structure to the column family created for the wide row entity. 
+ A **clustered entity** is an entity having an `@EmbeddedId` field representing a compound primary key. The embeddedId class should exposes at least 2 fields annotated with the `@Order` annotation, defining the respective clustering components and partition key.  
+
 
 Example:
 ```java
 @Entity
-@Table(name="user_tweets")
-@WideRow
-public class UserTweetsEntity {
+public class TimelineEntity {
 
-	@Id
-	private Long id;
+	@EmbeddedId
+	private CompoundKey id;
 
 	@Column
-	private WideMap<UUID,String> userTweets;
+	private String> tweetContent;
+
+	private static class CompoundKey 
+	{
+		@Order(1)
+		private Long userId;
+
+		@Order(2)
+		private UUID tweetId;
+
+	}
 }
 ```
-In the above exaple, the column family supporting the _userTweets_  structure is **"user_tweets"**.
+In the above exaple, the TimelineEntity has:
+
+1. A partition key `userId` of type `Long`
+2. A clustering key `tweetId` of type `UUID`
+3. A value `tweetContent` of type `String`
+
+This entity definition will translate into **CQL** table definition as:
+
+<pre>
+CREATE TABLE TimeLineEntity (
+
+	userid bigint,
+
+	tweetid uuid,
+
+	tweetcontent text,
+
+	PRIMARY KEY (userid,tweetid)
+
+)
+</pre>
+> Please notice that column names are **case-insensitive** in CQL3
+
+<br/>
+For the **Thrift** version, the column family is
+<pre>
+create column family TimeLineEntity 
+	with key_validation_class = 'org.apache.cassandra.db.marshal.LongType'
+	and comparator = 'CompositeType(org.apache.cassandra.db.marshal.UUIDType)'
+	and default_validation_class = UTF8Type
+</pre>
+
+> For the **Thrift** implementation, clustered entities cannot have more that one column except primary/compoud primary key(s). **CQL** does not suffers such limitation because clustered entities are supported natively
+
 
 [Join columns]: https://github.com/doanduyhai/Achilles/wiki/Join-Columns-&-Cascading
-[WideMap API]: https://github.com/doanduyhai/Achilles/wiki/WideMap-API
 [Counters]: https://github.com/doanduyhai/Achilles/wiki/Counters
+[JSON Serialization]: https://github.com/doanduyhai/Achilles/wiki/JSON-Serialization
