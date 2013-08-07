@@ -25,10 +25,6 @@ public class PlayerStats
  
 >	Even if set as _lazy_, collection or map values are loaded entirely in memory. Therefore we strongly advise to limit the use of collections and maps for **small number of items (<1000)**.
  
- 
- If you need to store more than 1000 items, consider using **WideMap** API. Check **[WideMap API]** for more details
 
-[WideMap API]: https://github.com/doanduyhai/Achilles/wiki/WideMap-API
- 
  
  
