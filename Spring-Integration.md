@@ -1,7 +1,30 @@
 **Achilles** provides some end points to integrate easily with Spring.
 
 ## XML Config
-For XML config lovers, **Achilles** exposes a `ThriftEntityManagerFactoryBean`. To use it, just declare the factory in your XML config file:
+For XML config lovers, **Achilles** exposes a `CQLEntityManagerFactoryBean` and `ThriftEntityManagerFactoryBean`. To use them, just declare the factory in your XML config file:
+
+For **CQL**:
+
+```xml
+
+<bean id="achillesEntityManagerFactoryBean" class="info.archinnov.achilles.integration.spring.CQLEntityManagerFactoryBean"
+	init-method="initialize">
+	<property name="entityPackages" value="com.mypackage.entity"/>
+
+	<property name="contactPoints" value="localhost"/>
+	<property name="port" value="9042"/>
+
+	<property name="consistencyLevelReadDefault" value="ONE"/>
+	<property name="consistencyLevelWriteDefault" value="QUORUM"/>
+
+	<property name="forceColumnFamilyCreation" value="true" />
+	<property name="ensureJoinConsistency" value="false" />
+	...
+</bean>
+
+```
+
+For **Thrift**:
 
 ```xml
 
@@ -66,7 +89,142 @@ For XML config lovers, **Achilles** exposes a `ThriftEntityManagerFactoryBean`. 
 
 ## Java Config
 
- For those who configure their beans through Java code, you need to configure the `ThriftEntityManager` manually. A sample configuration file is provided: `info.archinnov.achilles.integration.spring.ThriftEntityManagerJavaConfigSample`
+ For those who configure their beans through Java code, you need to configure the `CQLEntityManager` or `ThriftEntityManager` manually. Sample configuration files are provided: 
+
+* `info.archinnov.achilles.integration.spring.CQLEntityManagerJavaConfigSample`
+* `info.archinnov.achilles.integration.spring.ThriftEntityManagerJavaConfigSample`
+
+### CQL
+
+```java
+import static info.archinnov.achilles.configuration.CQLConfigurationParameters.*;
+import static info.archinnov.achilles.configuration.ConfigurationParameters.*;
+...
+@Configuration
+public class CQLEntityManagerJavaConfigSample
+{
+
+    @Value("#{cassandraProperties['achilles.entity.packages']}")
+    private String entityPackages;
+
+    @Value("#{cassandraProperties['achilles.cassandra.connection.contactPoints']}")
+    private String contactPoints;
+
+    @Value("#{cassandraProperties['achilles.cassandra.connection.port']}")
+    private Integer port;
+
+    @Value("#{cassandraProperties['achilles.cassandra.keyspace.name']}")
+    private String keyspaceName;
+
+    @Autowired
+    private RetryPolicy retryPolicy;
+
+    @Autowired
+    private LoadBalancingPolicy loadBalancingPolicy;
+
+    @Autowired
+    private ReconnectionPolicy reconnectionPolicy;
+
+    @Value("#{cassandraProperties['achilles.cassandra.username']}")
+    private String username;
+
+    @Value("#{cassandraProperties['achilles.cassandra.password']}")
+    private String password;
+
+    @Value("#{cassandraProperties['achilles.cassandra.disable.jmx']}")
+    private boolean disableJmx;
+
+    @Value("#{cassandraProperties['achilles.cassandra.disable.metrics']}")
+    private boolean disableMetrics;
+
+    @Value("#{cassandraProperties['achilles.cassandra.ssl.enabled']}")
+    private boolean sslEnabled;
+
+    @Autowired
+    private SSLOptions sslOptions;
+
+    @Autowired
+    private ObjectMapperFactory objecMapperFactory;
+
+    @Value("#{cassandraProperties['achilles.consistency.read.default']}")
+    private String consistencyLevelReadDefault;
+
+    @Value("#{cassandraProperties['achilles.consistency.write.default']}")
+    private String consistencyLevelWriteDefault;
+
+    @Value("#{cassandraProperties['achilles.consistency.read.map']}")
+    private String consistencyLevelReadMap;
+
+    @Value("#{cassandraProperties['achilles.consistency.write.map']}")
+    private String consistencyLevelWriteMap;
+
+    @Value("#{cassandraProperties['achilles.ddl.force.column.family.creation']}")
+    private String forceColumnFamilyCreation;
+
+    @Value("#{cassandraProperties['achilles.consistency.join.check']}")
+    private String ensureJoinConsistency;
+
+    private CQLEntityManagerFactory emf;
+
+    @PostConstruct
+    public void initialize()
+    {
+        Map<String, Object> configMap = extractConfigParams();
+        emf = new CQLEntityManagerFactory(configMap);
+    }
+
+    @Bean
+    public CQLEntityManager getEntityManager()
+    {
+        return emf.createEntityManager();
+    }
+
+    private Map<String, Object> extractConfigParams()
+    {
+       ...
+    }
+
+    private Map<String, String> extractConsistencyMap(String consistencyMapProperty)
+    {
+        ...
+    }
+```
+
+ The `cassandraProperties.properties` file looks like:
+
+```text
+# Entity packages
+achilles.entity.packages = com.my.package1,com.my.package2
+
+#Cluster
+achilles.cassandra.connection.contactPoints = localhost
+achilles.cassandra.connection.point = 9042
+achilles.cassandra.keyspace.name = achilles
+
+#Credentials
+achilles.cassandra.username = xxxx
+achilles.cassandra.password = xxx
+
+#Metrics
+achilles.cassandra.disable.jmx = true
+achilles.cassandra.disable.metrics = true
+
+#SSL
+achilles.cassandra.ssl.enabled = true
+
+# Consistency Levels
+achilles.consistency.read.default = ONE
+achilles.consistency.write.default = QUORUM
+
+# DDL 
+achilles.ddl.force.column.family.creation = true
+
+# Join consistency
+achilles.consistency.join.check = false
+```
+
+
+### Thrift
 
 ```java
 import static info.archinnov.achilles.configuration.ConfigurationParameters.*;
@@ -185,7 +343,7 @@ public class ThriftEntityManagerJavaConfigSample
 public class MyService {
 
 	@Inject
-	private ThriftEntityManager em;
+	private CQLEntityManager em;
 	
 	...
 }
