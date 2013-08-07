@@ -1,10 +1,12 @@
  Dirty check is performed only on *managed* entities and on all fields that are not of **Counter** type. It includes of course collections and map fields.
  
- Internally, **Achilles** intercepts all setter invocations upon mapped fields of *managed* entities and flag them as dirty. At flush time , when calling `merge()`, all dirty fields are persisted in **Cassandra**. This is done by using batch insert with **Hector** mutator. All the changes will be sent at once to **Cassandra**. 
+ Internally, **Achilles** intercepts all setter invocations upon mapped fields of *managed* entities and flag them as dirty. At flush time , when calling `merge()`, all dirty fields are persisted in **Cassandra**. This is done by using batch insert. All the changes will be sent at once to **Cassandra**. 
 
 > **As a consequence of this design, internal calls inside an entity cannot be intercepted and will escape dirty check mecanism. It is thus recommended to change state of the entities using accessors**
  
- However, since there is a default limit of *15Mb* in a single message payload ( _thrift\_transport\_size\_in\_mb_ property in **cassandra.yaml**), we strongly recommend not to have too many elements in dirty collections/maps or too big POJO as field.
+ However, since there is a default limit of *15Mb* in a single message payload ( _thrift\_transport\_size\_in\_mb_ property in **cassandra.yaml**) for **Thrift** implementation, we strongly recommend not to have too many elements in dirty collections/maps or too big POJO as field.
+
+ For **CQL**, there is no _known_ limitation at the moment (to be precise there is no documentation on this limitation right now, maybe in the native protocol specs). 
  
  **Achilles** extends collections and maps dirty check support to the _iterator, entrySet, entryIterator, keySet, listIterator_ and _valueCollections_ returned by them.
  
