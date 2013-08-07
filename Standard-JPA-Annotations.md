@@ -2,9 +2,7 @@
  
  Below is a list of all JPA annotations supported by **Achilles**.    
 
-
-***
- 
+<br/> 
 ##### @Entity
 
  Indicates that an entity is candidate for persistence. By default **Achilles** creates a column family whose name is the **class name** of the entity. If you want to specify a specific column family name, add the *@Table* annotation with the *name* attribute (see below).
@@ -18,9 +16,7 @@ public class User
 	...
 }
 ```
-
- 
-***
+<br/>
 ##### @Table
 When then *name* attribute is filled, it indicates the name of the column family used by by the **Cassandra** engine to store this entity.
 
@@ -39,15 +35,24 @@ public class User
  
 <br/>
 >	** Please note that Cassandra limits the column family name to 48 characters max.**
-	
-***
+
+<br/>	
 ##### @Id
 
  Marks a field as the primary key for the entity. The primary key can be of any type, even a plain POJO.
 
  Under the hood, the primary key will be serialized to bytes array and  used as row key (partition key) by the **Cassandra** engine.
-   
-***
+
+<br/>   
+##### @EmbeddedId
+
+ Marks a field as a compound primary key for an **clustered** entity. A valid compound primary key should be a POJO having at least 2 fields representing primary key components.
+
+ The first component is the partition key, the remaining components are the clustering keys.
+
+ For more details, see **[Clustered Entity]** 
+
+<br/>
 ##### @Column
 
  Marks a field to be mapped by **Achilles**. When the *name* attribute of *@Column* is given, the field
@@ -60,17 +65,7 @@ public class User
 private Long age; 
 ```
 
- When put on a **WideMap** field, the *table* attribute of *@Column* annotation indicates the name of the column family to be used for the wide map. For more details, please read the WideMap API chapter.
-
- The *table* attribute is mandatory for **WideMap** field. Missing *table* attribute will trigger an **AchillesBeanMappingException**.
-
- Example:
-
-```java
-@Column(table="my_tweets_column_family")
-private WideMap<UUID,Tweet> tweets;
-```
-***
+<br/> 
 ##### @OneToOne, @ManyToOne, @OneToMany, @ManyToMany
 
  These annotations should be used only along with *@JoinColumn*.
@@ -92,26 +87,6 @@ public class Tweet
 	...
 }	
 ```
-	
- Another example: 
-
-```java
-@Table
-public class User 
-{
-	@Id
-	private Long id;
-
-	...
-
-	@ManyToMany(cascade = CascadeType.ALL)
-	@JoinColumn(table="timeline")
-	private WideMap<Integer, Tweet> timeline;
-
-	...
-}	
-```
-
  Suppported JPA cascade styles are:
  
  * ALL
@@ -119,16 +94,16 @@ public class User
  * MERGE
  * REFRESH 
 
- *CascadeType.REMOVE* is not supported by **Achilles** as per design (check **[Cascading styles]** for more details) 
+*CascadeType.REMOVE* is not supported by **Achilles** as per design (check **[Cascading styles]** for more details)
+ 
+*CascadeType.RESFRESH* is implicit for join columns. 
 
- *CascadeType.RESFRESH* is implicit for join columns. 
-
- *CascadeType.ALL* in **Achilles** is just a shortcut for `{CascadeType.PERSIST,CascadeType.MERGE}`
+*CascadeType.ALL* in **Achilles** is just a shortcut for `{CascadeType.PERSIST,CascadeType.MERGE}`
 
 > Please note that **Achilles** does not verify the semantic of @OneToOne, @OneToMany, @ManyToOne and @ManyToMany annotations. For instance you can set the  @ManyToMany annotation on a non-collection type. **Achilles** only use the cascade type of these annotations.
 <br/>  
 
-***
+<br/>
 ##### @JoinColumn	
 
  Marks a field to be mapped by **Achilles**. When the *name* attribute of *@JoinColumn* is given, the field
@@ -142,8 +117,8 @@ public class User
 
 ```java
 @ManyToMany(cascade = CascadeType.ALL)
-@JoinColumn(table="timeline_column_family")
-private WideMap<UUID,Tweet> timeline;
+@JoinColumn
+private Map<UUID,Tweet> preferedTweets;
 ```
 
 [Join Columns]: https://github.com/doanduyhai/Achilles/wiki/Join-Columns-&-Cascading
