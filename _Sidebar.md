@@ -65,12 +65,4 @@
 <br/><br/>
 * [JSON Serialization] (https://github.com/doanduyhai/Achilles/wiki/JSON-Serialization)
 <br/><br/>
-* [Operational performance] (https://github.com/doanduyhai/Achilles/wiki/Operational-Performance) 
-    * [Achilles design] (https://github.com/doanduyhai/Achilles/wiki/Operational-Performance#achilles-design)
-    * [JPA operations performance] (https://github.com/doanduyhai/Achilles/wiki/Operational-Performance#jpa-operations-performance)
-    * [WideMap API performance] (https://github.com/doanduyhai/Achilles/wiki/Operational-Performance#widemap-api-performance)
-    * [Counter performance] (https://github.com/doanduyhai/Achilles/wiki/Operational-Performance#counter-performance)
-    * [Counter WideMap performance] (https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#batch-consistency-level)
-    * [Join columns performance] (https://github.com/doanduyhai/Achilles/wiki/Operational-Performance#join-columns-performance)
-<br/><br/>
 * [FAQs](https://github.com/doanduyhai/Achilles/wiki/FAQs)
