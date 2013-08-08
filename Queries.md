@@ -1,7 +1,8 @@
 ## Slice Query
 
 ### Presentation
- Slice queries in **Achilles** are designed to work along side with **[Clustered Entity]**
+ Slice queries in **Achilles** are designed to work along side with **[Clustered Entity]**.
+
  You can retrieve a clustered entity calling the `find()` method on an `EntityManager`, providing the compound primary key.
 
  You can also retrieve a list of clustered entities using the Slice Query Builder. Example
