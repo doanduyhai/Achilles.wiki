@@ -181,16 +181,16 @@ For example:
 <br/>
 ## Native Query
 
- It is possible to execute native CQL3 queries. The query execution is simply delegated by **Achilles** to the underlying Java driver and the returned rows are mapped into List<Map<String,Object>>.
+ It is possible to execute native CQL3 queries. The query execution is simply delegated by **Achilles** to the underlying Java driver and the returned rows are mapped into `List<Map<String,Object>>`.
 
 * Each element of the list represent one CQL3 row.
 * The map contains a collection of entries which represent the column name and column value for each row
-* The map entries are sorted by the order in which columns are requested in the projection clause of the query
+* The map entries are sorted by the order in which columns are declared in the projection clause of the query
 
 Example:
 
 ```java
-String nativeQuery = "SELECT name,age_in_years FROM CompleteBean WHERE id IN(10,11)";
+        String nativeQuery = "SELECT name,age_in_years FROM CompleteBean WHERE id IN(10,11)";
 
         List<Map<String, Object>> actual = em.nativeQuery(nativeQuery).get();
 
@@ -199,22 +199,11 @@ String nativeQuery = "SELECT name,age_in_years FROM CompleteBean WHERE id IN(10,
         Map<String, Object> row1 = actual.get(0);
         Map<String, Object> row2 = actual.get(1);
 
-        assertThat(row1.get("name")).isEqualTo("DuyHai");
+        assertThat(row1.get("name")).isEqualTo("Helen SUE");
         assertThat(row1.get("age_in_years")).isEqualTo(35L);
-        assertThat((List<String>) row1.get("friends")).containsExactly("foo", "bar");
-        assertThat((Set<String>) row1.get("followers")).contains("George", "Paul");
-        Map<Integer, String> preferences1 = (Map<Integer, String>) row1.get("preferences");
-        assertThat(preferences1.get(1)).isEqualTo("FR");
-        assertThat(preferences1.get(2)).isEqualTo("Paris");
-        assertThat(preferences1.get(3)).isEqualTo("75014");
 
         assertThat(row2.get("name")).isEqualTo("John DOO");
         assertThat(row2.get("age_in_years")).isEqualTo(35L);
-        assertThat((List<String>) row2.get("friends")).containsExactly("qux", "twix");
-        assertThat((Set<String>) row2.get("followers")).contains("Isaac", "Lara");
-        Map<Integer, String> preferences2 = (Map<Integer, String>) row2.get("preferences");
-        assertThat(preferences2.get(1)).isEqualTo("US");
-        assertThat(preferences2.get(2)).isEqualTo("NewYork");
 ```
 
 
@@ -224,7 +213,7 @@ String nativeQuery = "SELECT name,age_in_years FROM CompleteBean WHERE id IN(10,
 
 ### Normal Typed Query
 
- It is possible to execute a CQL3 query and ask **Achilles** to map the returned rows into managed entities. This is called a **typed query** because the query is typed by the returned entity type. Example:
+ Unlike native queries, typed queries map returned rows into managed entities. This is called a **typed query** because the query is typed by the returned entity type. Example:
 
 ```java
 
@@ -232,12 +221,24 @@ String nativeQuery = "SELECT name,age_in_years FROM CompleteBean WHERE id IN(10,
         List<CompleteBean> actual = em.typedQuery(CompleteBean.class, queryString).get();
 
 ```
+ **Achilles** is acting as a super data mapper for native CQL3 queries. 
 
- **Achilles** is acting as a super data mapping and 
+> Please note that the returned entities are in _managed_ state, meaning that you can invoke `merge()`, `remove()` or `refresh()` on them. All eager fields that are normally fetch using `find()` may not be present. Only fields matching declared columns in the request are hydrated into the entities
+
+ There is a mandatory requirement though on typed queries compared to native queries: **the primary key or all components of compound primary key of the entity should be present in the projection clause of the query**. This requirement is necessary because returned entities are _managed_ by **Achilles**, thus needing the primary key to be present.
+
+<br/>
+### Raw Typed Query
+
+ Unliked normal type queries, raw typed queries return **transient entities**. The requirement on primary key being present in the query is lifted. Consequently the returned entities are not fully hydrated. 
 
 
+```java
 
+        String queryString = "SELECT * FROM CompleteBean LIMIT 3";
+        List<CompleteBean> actual = em.rawTypedQuery(CompleteBean.class, queryString).get();
 
+```
 
 
 

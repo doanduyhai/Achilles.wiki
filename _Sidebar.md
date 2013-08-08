@@ -43,11 +43,11 @@
     * [Collection & Map support] (https://github.com/doanduyhai/Achilles/wiki/Collections-and-Map-Support)
     * [Dirty Checking] (https://github.com/doanduyhai/Achilles/wiki/Dirty-Checking)
 <br/><br/>
-* [Composite search keys] (https://github.com/doanduyhai/Achilles/wiki/Composite-Search-Keys)
-    * [Design] (https://github.com/doanduyhai/Achilles/wiki/Composite-Search-Keys#design)
-    * [Usage] (https://github.com/doanduyhai/Achilles/wiki/Composite-Search-Keys#usage)
-    * [Component validation rules] (https://github.com/doanduyhai/Achilles/wiki/Composite-Search-Keys#component-validation-rules)
-    * [Component ordering rules] (https://github.com/doanduyhai/Achilles/wiki/Composite-Search-Keys#component-ordering-rules)
+* **Queries**
+    * [Slice Query] (https://github.com/doanduyhai/Achilles/wiki/_preview#slice-query)
+    * [Operations] (https://github.com/doanduyhai/Achilles/wiki/Entity-Manager-Operations)
+    * [Join columns & Cascading] (https://github.com/doanduyhai/Achilles/wiki/Join-Columns-&-Cascading)
+        * [Rationale] (ht
 <br/><br/>
 * **Counters**
     * [API] (https://github.com/doanduyhai/Achilles/wiki/Counters#api)
