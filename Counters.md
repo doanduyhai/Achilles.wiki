@@ -24,10 +24,11 @@ To support **Cassandra** distributed counters, **Achilles** introduces the **Cou
 	public void decr(Long decrement, ConsistencyLevel writeLevel);
 ```
 
- Like the **WideMap** type, the **Counter** type is a proxy object. Consequently:
+ The **Counter** type is a proxy object. Consequently:
 
  * a **Counter** type can only be created from a _managed_ entity
- * it is not sensible to invoke setter on a **Counter** field
+ * it is not sensible to invoke setter on a **Counter** field on a _managed_ entity
+ * to persist a transient entity with initial counter value, use **[Counter Builder]**  
 
 Example:
 ```java
@@ -56,59 +57,48 @@ tweetsCount.incr();
 Long currentTweetsCount = tweetsCount.get();
 ...
 ```
-It is possible to have a **Counter WideMap** structure, whose **WideMap** value is of **Counter** type:
 
-```java
-// Bean Mapping
-@Entity
-@WideRow
-@Table(name="tweet_counters")
-public class TweetCountersEntity {
-
-	@Id
-	private Long id;
-
-	@Column
-	private WideMap<String,Counter> counters;
-
-	...
-}
-
-//Usage
-TweetCountersEntity tweetCounters = em.find(TweetCountersEntity.class,10L);
-
-WideMap<String,Counter> counters = tweetCounters.getCounters();
-
-// Increment the tweet count for the timeline
-counters.get("TIMELINE").incr();
-
-// Get the tweet count for the user tweet
-Long userTweetsCount = counters.get("USERLINE").get();
-...
-```
 <br/>
 ## Implementation
 
- There are two types of Counter proxy supported by **Achilles** : simple counter and counter widemap.
+ There are two types of Counter proxy supported by **Achilles** : simple counter and clustered counters.
 
 ### Simple counters mapping
 
-For simple counters, **Achilles** creates an unique counter column family named _achillesCounterCF_ to store them whatever the entity they belong to. The structure of this column family is:
+##### CQL
+For simple counters, **Achilles** creates an unique counter table named **achilles_counter_table** (or **achillesCounterCF** for the **Thrift** version) to store them whatever the entity they belong to. The structure of this table is:
+<pre>
+CREATE TABLE achilles_counter_table (
+	fqcn text,
+	primary key text,
+	property_name text,
+	counter_value counter,
+	PRIMARY KEY (fqcn,primary_key,property_name)
+)
+</pre>
+
+The compound primary key has 3 components:
+
+* the first component is the fully qualified class name (FQCN) of the entity
+* the second component is the primary key of the entity, serialized with **Jackson** mapper to **String** type 
+* the third component is the property name of the counter field in the entity. Thus for a same entity instance, **Achilles** can store many distinct counters
+
+
+##### Thrift
+
+For **Thrift** implementation, the column family design is:
 
  1. Key validation class of type **Composite(UTF8Type,UTF8Type)**
  2. Comparator of type **Composite(UTF8Type)** 
  3. Validation class of type **CounterType** 
 
-
-The partition key is of **Composite** type and has 2 components:
-
-* the first component is the fully qualified class name (FQCN) of the entity
-* the second component is the primary key of the entity, serialized with **Jackson** mapper to **String** type 
-
+The partition key is a composite with **fqcn** and **primary key** in JSON format as components.
 
 The column comparator has only one String component and stores the "**field name**" of the counter field in the entity.
 
- The validation class is of course the native **CounterType**
+The validation class is of course the native **CounterType**
+
+##### Example
 
 Example is better than words, let's consider the following mapping:
 
@@ -171,47 +161,54 @@ rating.getLikesCount().incr();
 	</tbody>
 </table>
  
-### Counter WideMap mapping
+### Clustered Counter mapping
 
- For each field of type **Counter WideMap**, **Achilles** creates a dedicated counter column family to store the counter values. The column family structure for a **WideMap\<K,Counter\>** field in an entity of primary key type **ID** is:
+ For clustered counters **Achilles** creates a dedicated counter column family to store the counter values.
+ A clustered counter entity is defined as an entity
 
- 
- 1. Key validation class of type **ID**
- 2. Comparator of type **Composite(K)** 
- 3. Validation class of type **CounterType** 
+ 1. Having an `@EmbeddedID`
+ 2. Having one unique `@Column` of **Counter** type
 
 Example:
 
 ```java
 // Bean Mapping
 @Entity
-@WideRow
 @Table(name="tweet_counters")
 public class TweetCountersEntity {
 
-	@Id
-	private Long id;
+	@EmbeddedId
+	private CounterKey id;
 
 	@Column
-	private WideMap<String,Counter> counters;
+	private Counter value;
 
 	...
+
+	public static class CounterKey()
+	{
+		@Order(1)
+		private Long userId;
+
+		@Order(2)
+		private String counterType;
+	}
 }
 
 // Usage
-TweetCountersEntity  entity = em.find(TweetCountersEntity.class,152L);
+TweetCountersEntity  timelineCounter = em.find(TweetCountersEntity.class,new CounterKey(10L,"TIMELINE"));
+TweetCountersEntity  userlineCounter = em.find(TweetCountersEntity.class,new CounterKey(10L,"USERLINE"));
  
-WideMap<String,Counter> counters = entity.getCounters();
 
 // Increment the tweet count for the timeline of 2 units
-counters.get("TIMELINE").incr(2L);
+timelineCounter.getValue().incr(2L);
 
 // Increment the tweet count for the user tweet of 2 units
-counters.get("USERLINE").incr(2L);
+userlineCounter.getValue().incr(2L);
 
 ```
  
- Assuming that the initial value is 0 for both counters, below is the representation of the _counters_ and wide map in **Cassandra** storage engine:
+ Assuming that the initial value is 0 for both counters, below is the representation of the clustered counters in **Cassandra** storage engine:
 
 <table border="1">
 	<thead>
@@ -231,28 +228,12 @@ counters.get("USERLINE").incr(2L);
 </table>
 
 <br/>
- To insert a new counter entry into the wide map, since you cannot create a counter object from scratch, **Achilles** provides the **`info.archinnov.achilles.wrapper.CounterBuilder`** class for the job. This class exposes the same methods as the **Counter** interface.
-
-```java
-WideMap<String,Counter> counters = entity.getCounters();
-
-// Insert a new counter column using the CounterBuilder
-counters.insert("TAG_LINE",CounterBuilder.incr(5L));
-
-// Insert a new counter column with runtime consistency level
-counters.insert("TAG_LINE",CounterBuilder.incr(5L,ConsistencyLevel.QUORUM));
-```
-<br/>
-
-> It is not possible to insert a counter column with a TTL on a **WideMap** proxy. The method `insert(K key, Counter counter, int ttl)` throws an **UnsupportedOperationException**
-
-> It is not possible to remove a counter column on a **WideMap** proxy. All `remove()` methods throw an **UnsupportedOperationException**
 
 
 <br/>
 ## Immediate flushing
 
- Since distributed counters have been created to have real time update on counters values across many nodes, there is no sense in delaying the flushing of counter values. With this in mind, all operations on counter type will be flushed immediatly to **Cassandra** by **Achilles**, event in Batch mode.
+ Since distributed counters have been created to have real time update on counters values across many nodes, there is no sense in delaying the flushing of counter values. With this in mind, all operations on counter type will be flushed immediatly to **Cassandra** by **Achilles**, even in Batch mode.
 
 <br/>
 ## Technical limitation
@@ -263,3 +244,4 @@ counters.insert("TAG_LINE",CounterBuilder.incr(5L,ConsistencyLevel.QUORUM));
  * it is not possible to set a counter value to an arbitrary value. Only increment and decrement operations are allowed
  * it is not possible to **delete/reset** a counter value. It is possible only to remove the entire counter column. Even doing so, you may get value if you performs a read immediatly after the removal
 
+[Counter Builder]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#counterbuilder
