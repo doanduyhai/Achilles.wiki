@@ -45,5 +45,47 @@ This type represents a **Cassandra** counter column. It exposes the following me
 
  For more details on counters, see **[Counter type]**
 
+<br/>
+#### CounterBuilder
+
+ The above `Counter` type can be gotten only from a 'managed' entity. If you want to persist a transient entity having counter fields, you should use the `CounterBuilder` type provided by **Achilles**
+
+ The builder exposes the following static methods:
+
+```java
+    public static Counter incr() 
+
+    public static Counter incr(Long incr) 
+
+    public static Counter decr() 
+
+    public static Counter decr(Long decr) 
+```
+
+ The only sensible usage for `CounterBuilder` is for transient entity persistence. Example:
+
+```java
+@Entity
+public class UserEntity
+{
+    @Id
+    private Long userId;
+
+    @Column
+    private Counter 
+
+    private UserEntity(Long userId,.....,Counter popularity)
+    {
+        this.userId = userId;
+        ...
+        this.popularity = popularity;
+    }
+    ...
+}
+
+ // Creating a new user with initial popularity value set to 100
+ em.persist(new UserEntity(10L,....,CounterBuilder.incr(100L));
+```
+
 [Consistency Level]: https://github.com/doanduyhai/Achilles/wiki/Consistency-Level
 [Counter type]:https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#counter-type
