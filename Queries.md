@@ -1,0 +1,244 @@
+## Slice Query
+
+### Presentation
+ Slice queries in **Achilles** are designed to work along side with **[Clustered Entity]**
+ You can retrieve a clustered entity calling the `find()` method on an `EntityManager`, providing the compound primary key.
+
+ You can also retrieve a list of clustered entities using the Slice Query Builder. Example
+
+```java
+// Get all clustered entities having
+// 1. partition key 10L
+// 2. in descending order
+// 3. from clustering component 100 to clustering component 25 as bounds
+// 4. excluding start bound value (10L,100)
+// 5. limiting the returned values to maximum 50 rows
+
+List<ClusteredEntity> entities = em.sliceQuery(ClusteredEntity.class)
+                .partitionKey(10L)
+                .fromClusterings(100)
+                .toClusterings(25)
+                .bounding(BoundingMode.INCLUSIVE_END_BOUND_ONLY)
+                .ordering(DESCENDING)
+                .limit(50)
+                .get();
+```
+
+ With the **Slice Query Builder** you can:
+
+1. Retrieve a list of clustered entities
+2. Get an iterator to iterate over a range of clustered entities, avoiding loading all of them at once in memory
+3. Remove a range of clustered entities
+
+
+ * All slice queries always start with a partition key. 
+ * Clustering keys are optional and can be skipped. 
+ * Default ordering is ASCENDING
+ * Default bounding mode is INCLUSIVE BOUNDS
+ * Default limit is set to 100 rows (to avoid OutOfMemoryException). If you expect to fetch more than 100 rows, just set it explicitely
+
+<br/>
+### API
+Below are different **methods trees** for slice query builder
+
+ **Query by partition key and clustering keys** 
+
+```java
+sliceQuery(ClusteredEntity.class).
+partitionKey(Object pk)
+      fromClusterings(Object...clusterings) ||  toClusterings(Object...clusterings)
+            toClusterings(Object...clusterings) ||  fromClusterings(Object...clusterings)
+            ordering(OrderingMode ordering) ||
+            bounding(BoundingMode boundingMode) ||
+            consistencyLevel(ConsistencyLevel consistencyLevel) ||
+            limit(int limit) ||
+            get() || // Retrieve a list of matching entities, limited by 'limit' or default 100 
+            get(int n)||  // Retrieve first n matching entities
+            iterator() || // Iterator on matching entities, loading by batch of 100 rows by default
+            iterator(int batchSize) || // Iterator on matching entities, loading by batch of 'batchSize'
+            remove() || // Remove matching entities
+            remove(int n) || // Remove first n matching entities
+```
+
+ **Query by partition key and embedded ids**
+
+```java
+sliceQuery(ClusteredEntity.class).
+partitionKey(Object pk)            
+      fromEmbeddedId(Object fromEmbeddedId) || toEmbeddedId(Object toEmbeddedId) 
+            toEmbeddedId(Object toEmbeddedId) || fromEmbeddedId(Object fromEmbeddedId)
+            ordering(OrderingMode ordering) ||
+            bounding(BoundingMode boundingMode) ||
+            consistencyLevel(ConsistencyLevel consistencyLevel) ||
+            limit(int limit) ||
+            get() ||
+            get(int n) || 
+            iterator() ||
+            iterator(int batchSize) ||
+            remove() ||
+            remove(int n) ||
+```
+
+ **Query by partition key only**
+```java
+sliceQuery(ClusteredEntity.class).
+partitionKey(Object pk) 
+      consistencyLevel(ConsistencyLevel consistencyLevel) ||
+      get() ||
+      get(int n) ||
+      getFirstOccurence(Object... clusteringComponents) || // Get first matching entity with clustering components
+      getFirst(int n, Object... clusteringComponents) || // Get first n matching entities with clustering components
+      getLastOccurence(Object... clusteringComponents) || // Get last matching entity with clustering components
+      getLast(int n, Object... clusteringComponents) || // Get last n matching entities with clustering components
+      iterator() ||
+      iterator(int batchSize) ||
+      iterator(Object... clusteringComponents) || // Iterator on matching entities with clustering components
+      iterator(int batchSize, Object... clusteringComponents) || // Iterator on matching entities with clustering components, using 'batchSize'
+      remove() ||
+      remove(int n) ||
+      removeFirstOccurence(Object... clusteringComponents) || // Remove first matching entity with clustering components
+      removeFirst(int n, Object... clusteringComponents) || // Remove first n matching entities with clustering components
+      removeLastOccurence(Object... clusteringComponents) || // Remove last matching entity with clustering components
+      removeLast(int n, Object... clusteringComponents)|| // Remove last n matching entities with clustering components
+```
+
+<br/>
+### Clustering components validation rules
+
+ For a set of clustering components to be valid provided for slice query, they should:
+
+1. be all null or 
+2. have no "hole" (null) between components
+3. be not complete
+
+Let's consider the following compound primary key:
+
+```java
+public class MyKey 
+{	
+	@Order(1)
+	private Date partitionKey;
+
+	@Order(2)
+	private Long id;
+
+	@Order(3)
+	private String name;
+	
+	@Order(4)
+	private UUID uuid;
+}
+```
+
+The following clustering components sets are valid:
+
+- null
+- **{id=1L,null,null}**
+- **{id=1L,name="test",null}**
+- **{id=1L,name="test",uuid='e39707f0-5a6c-11e2-ab85-685d43d1d7d3'}**
+
+The following are not valid:
+
+- **{null,name="test",null}**
+- **{null,name="test",uuid='e39707f0-5a6c-11e2-ab85-685d43d1d7d3'}**
+- **{id=1L,null,uuid='e39707f0-5a6c-11e2-ab85-685d43d1d7d3'}**
+
+<br/>
+### Clustering components ordering rules
+
+When doing slice queries with starting and ending bounds in Cassandra, you must ensure that the starting bound is less than ending bound, with respect to the natural ordering of the type.
+
+For simple types like `Integer` or `String`, the natural ordering is obvious. For compound keys, the ordering is obtained by comparing component by component with regard to their order in the key:
+
+* first component of starting bound with the one of the ending bound
+* second component of starting bound with the one of the ending bound
+* etc..
+
+For example:
+
+1. **{id=10L,name="test",null} > {id=1L,name="test",null}** because 10L > 1L
+2. **{id=10L,null,null} > {id=1L,name="test",null}** still because 10L > 1L. The name components do not matter as long as the id components are not equal
+3. **{id=10L,name="test",null} = {id=10L,name="test",null}**
+4. **{id=10L,name="test",null} > {id=10L,name="xxx",uuid='e39707f0-5a6c-11e2-ab85-685d43d1d7d3'}** because "test" > "xxx" 
+
+<br/>
+### Known limitations
+
+ For **CQL** implementation,
+
+1. It is not possible to have more than **one varying component** between `from` and `to` components sets. The varying component should be the highest one with respect to their index in the compound primary key.
+  Example:
+    - fromClustering **{id=10L,name="a"}**, toClustering **{id=10L,name="Z"}** : **Valid**
+    - fromClustering **{id=10L,name="a",uuid='e39707f0-5a6c-11e2-ab85-685d43d1d7d3'}**, toClustering **{id=10L,name="Z",uuid='7a963fc0-0069-11e3-b778-0800200c9a66'}** : **Invalid**
+
+2. It is not possible to have more than **2 different components** between `from` and `to` components sets
+  Example:
+    - fromClustering **{id=10L}**, toClustering **{id=10L,name="Z"}** : **Valid**
+    - fromClustering **{id=10L}**, toClustering **{id=10L,name="Z",uuid='7a963fc0-0069-11e3-b778-0800200c9a66'}** : **Invalid**
+
+3. Range delete is not supported right now for different clustering components, even if they respect the 2 rules above. 
+
+<br/>
+## Native Query
+
+ It is possible to execute native CQL3 queries. The query execution is simply delegated by **Achilles** to the underlying Java driver and the returned rows are mapped into List<Map<String,Object>>.
+
+* Each element of the list represent one CQL3 row.
+* The map contains a collection of entries which represent the column name and column value for each row
+* The map entries are sorted by the order in which columns are requested in the projection clause of the query
+
+Example:
+
+```java
+String nativeQuery = "SELECT name,age_in_years FROM CompleteBean WHERE id IN(10,11)";
+
+        List<Map<String, Object>> actual = em.nativeQuery(nativeQuery).get();
+
+        assertThat(actual).hasSize(2);
+
+        Map<String, Object> row1 = actual.get(0);
+        Map<String, Object> row2 = actual.get(1);
+
+        assertThat(row1.get("name")).isEqualTo("DuyHai");
+        assertThat(row1.get("age_in_years")).isEqualTo(35L);
+        assertThat((List<String>) row1.get("friends")).containsExactly("foo", "bar");
+        assertThat((Set<String>) row1.get("followers")).contains("George", "Paul");
+        Map<Integer, String> preferences1 = (Map<Integer, String>) row1.get("preferences");
+        assertThat(preferences1.get(1)).isEqualTo("FR");
+        assertThat(preferences1.get(2)).isEqualTo("Paris");
+        assertThat(preferences1.get(3)).isEqualTo("75014");
+
+        assertThat(row2.get("name")).isEqualTo("John DOO");
+        assertThat(row2.get("age_in_years")).isEqualTo(35L);
+        assertThat((List<String>) row2.get("friends")).containsExactly("qux", "twix");
+        assertThat((Set<String>) row2.get("followers")).contains("Isaac", "Lara");
+        Map<Integer, String> preferences2 = (Map<Integer, String>) row2.get("preferences");
+        assertThat(preferences2.get(1)).isEqualTo("US");
+        assertThat(preferences2.get(2)).isEqualTo("NewYork");
+```
+
+
+
+<br/>
+## Typed Query
+
+### Normal Typed Query
+
+ It is possible to execute a CQL3 query and ask **Achilles** to map the returned rows into managed entities. This is called a **typed query** because the query is typed by the returned entity type. Example:
+
+```java
+
+        String queryString = "SELECT * FROM CompleteBean LIMIT 3";
+        List<CompleteBean> actual = em.typedQuery(CompleteBean.class, queryString).get();
+
+```
+
+ **Achilles** is acting as a super data mapping and 
+
+
+
+
+
+
+
+[Clustered Entity]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#clustered-entity
