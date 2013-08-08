@@ -5,7 +5,7 @@
 
  You can retrieve a clustered entity calling the `find()` method on an `EntityManager`, providing the compound primary key.
 
- You can also retrieve a list of clustered entities using the Slice Query Builder. Example
+ You can also retrieve a list of clustered entities using the **Slice Query Builder**. Example
 
 ```java
 // Get all clustered entities having
