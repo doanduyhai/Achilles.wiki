@@ -1,8 +1,9 @@
 ## Batch Mutations
 
-Sometimes it is more convenient to pile up all column family modifications and send them in one request to **Cassandra**. This is called batch mutations.
+Sometimes it is more convenient to pile up all modifications and send them in one request to **Cassandra**. This is called batch mutations. 
 
- To support batching feature, **Achilles** provides a **ThriftBatchingEntityManager**. This entit manager exposes the same methods than the normal `ThriftEntityManager` plus 4 new operations related to batch:
+
+ To support batching feature, **Achilles** provides a **CQLBatchingEntityManager** / **ThriftBatchingEntityManager**. This entit manager exposes the same methods than the normal `EntityManager` plus 4 new operations related to batch:
 
 ```java
 
@@ -21,21 +22,19 @@ public void cleanBatch();
 * `cleanBatch()`: clean all pending mutations for the current batch session and reset the state
 
 <br/>
-## Implementation
+## Implementation details
 
- The batch session is managed by a _batch flushing context_ in **Achilles**. Unlike an _immediate flushing context_, the latter builds up batch mutations and only flush them to **Cassandra** when `endBatch()` is invoked.
+ The batch session is managed by a _batch flushing context_ in **Achilles**. Unlike an _immediate flushing context_, the latter builds up modifications and only flush them to **Cassandra** when `endBatch()` is invoked.
 
- Insert and update operations are added to a mutator by **Achilles** and saved in a temporary map inside the _batch flushing context_. There is one mutator object per column family.
+ Insert and update operations are added to a mutator by **Achilles** and saved in a temporary map inside the _batch flushing context_. 
 
- At flush time, all the mutator are sent to **Cassandra** and the mutator map is cleared.
 
- The **ThriftBatchingEntityManager** is statefull and not thread-safe by design because of the _batch flushing context_. 
+ For **CQL**, **Achilles** piles up all statements (prepared or simple queries) in a list and execute them using CQL3 native batch mode. Not much to say. For **Thrift** there is one mutator object per column family. At flush time, all the mutator are sent to **Cassandra** and the mutator map is cleared.
 
- A **ThriftBatchingEntityManager** instance can be obtained by invoking `batchingEntityManager()` on any **ThriftEntityManager** 
-
-> Any **ThriftBatchingEntityManager** instance should be discarded right after the end of the batch.
-
-> Any _managed_ entity and **WideMap/Counter** proxies created by a **ThriftBatchingEntityManager** is bound to the _batch flushing context_ and should be discarded at the end of the batch
+- The **BatchingEntityManager** is statefull and not thread-safe by design because of the _batch flushing context_. 
+- A **BatchingEntityManager** instance can be obtained by invoking `createBatchingEntityManager()` on the **EntityManagerFactory** 
+- Any **BatchingEntityManager** instance should be discarded right after the end of the batch.
+- Any _managed_ entity and **Counter** proxies created by a **BatchingEntityManager** is bound to the _batch flushing context_ and should be discarded at the end of the batch
 
 <br/>
 ## Usage 
@@ -57,12 +56,9 @@ public class UserEntity
 
 	@Column
 	private Counter tweetsCount; 
-		
-	@Column(table="timeline")
-	WideMap<UUID,String> timeline;
 
-	@JoinColumn(table="followers")
-	WideMap<String,UserEntity> followers;
+	public UserEntity(Long userId,String firstname,String lastname, Counter tweetsCount)
+	{...}
 }
 ```
 
@@ -70,7 +66,7 @@ public class UserEntity
 
 ```java
 // Start batch
-ThriftBatchingEntityManager batchEm = em.batchingEntityManager();
+CQLBatchingEntityManager batchEm = entityManagerFactory.createBatchingEntityManager();
 batchEm.startBatch();
 
 UserEntity user = batchEm.find(UserEntity.class,10L);
@@ -81,45 +77,29 @@ user.setLastname("new lastname");
 // Save name change. No flushing yet
 batchEm.merge(user);
 
-// Add new tweet messages
-user.getTimeline().insert(uuid1,"tweet 1");
-user.getTimeline().insert(uuid2,"tweet 2");
+// Create new user. No flusing yet
+batchEm.persist(new UserEntity(10L,"John","DOO",CounterBuilder.incr(10));
 
-// Iterate on all followers
-KeyValueIterator<String,UserEntity> followersIter = user.getFollowers().iterator(null,null,Integer.MAX_VALUE);
-
-// Spread the tweets to all followers
-while(followersIter.hasNext())
-{
-	// Join user entity is loaded
-	UserEntity follower = followersIter.nextValue();
-
-	// No flushing even if insert() is called
-	follower.getTimeline().insert(uuid1,"tweet 1");
-	follower.getTimeline().insert(uuid2,"tweet 2");
-}
 
 // Counter value increment, immediatly flushed even if in Batch mode
 user.getTweetsCount().incr(2L);
 
-// Flush user name change and tweet insertions in user and his followers timelines
+// Flush first user name change and new user creation to Cassandra
 batchEm.endBatch();
 ```
 
- The above example illustrates how batching mode works. All dirty checking and state changes on the user entity is not flushed when `em.merge()` is called.
+ The above example illustrates how batching mode works. All dirty checking and state changes on the user entity is not flushed when `em.merge()` is called. Similarly new entities insertion is not flushed until `endBatch()` is called
 
- In the same manner, all the tweet insertions to timeline **WideMap** structures are not flushed until `endBatch()` is invoked.
-
- However, the counter value increment is flushed immediatly to **Cassandra** as per design of counter in **Achilles**
+  However, the counter value increment is flushed immediatly to **Cassandra** as per design of counter in **Achilles**
 
 <br/>
 ## Exception and recovery
 
- As already mentioned, the **ThriftBatchingEntityManager** is stateful so if any exception occurs at flush time, **Achilles** will try to recover by clearing the mutator map and cleaning up the _batch flushing context_. Theorically you can re-use the same instance of **ThriftBatchingEntityManager** after the exception is caught.
+ As already mentioned, the **BatchingEntityManager** is stateful so if any exception occurs at flush time, **Achilles** will try to recover by clearing the statement list/mutator map and cleaning up the _batch flushing context_. Theorically you can re-use the same instance of **BatchingEntityManager** after the exception is caught.
 
- However it is strongly recommended to create a new **ThriftBatchingEntityManager** instance and not re-use the previous one because creating a new instance is a very cheap operation.
+ However it is strongly recommended to create a new **BatchingEntityManager** instance and not re-use the previous one because creating a new instance is a very cheap operation.
 
- All _managed_ entities created by the old **ThriftBatchingEntityManager** instance should also be discarded because they keep a reference on the (potentially) staled _batch flushing context_.
+ All _managed_ entities created by the old **BatchingEntityManager** instance should also be discarded because they keep a reference on the (potentially) staled _batch flushing context_.
 
 <br/>
 ## Batch consistency level
@@ -128,7 +108,7 @@ batchEm.endBatch();
 
 ```java
 // Spawn net batchEm instance
-ThriftBatchingEntityManager batchEm = em.batchingEntityManager();
+CQLBatchingEntityManager batchEm = entityManagerFactory.createBatchingEntityManager();
 
 // Start batch with custom consistency levels
 batchEm.startBatch(ConsistencyLevel.ONE,ConsistencyLevel.QUORUM);
@@ -139,9 +119,13 @@ batchEm.startBatch(ConsistencyLevel.ONE,ConsistencyLevel.QUORUM);
 
  If a batch session is started with custom consistency levels:
 
- * Invoking JPA operations with custom consistency levels on the batchEm instance will raise an **AchillesException**
- * Invoking **WideMap** operations with custom consistency levels on proxies created by the batchEm instance will raise an **AchillesException**
- * Invoking **Counter** operations with custom consistency levels on proxies created by the batchEm instance will raise an **AchillesException**
+ * Invoking common operations like `persist()`, `merge()` ... with custom consistency levels on the batchEm instance will raise an **AchillesException**
+ * Invoking **Counter** operations with custom consistency levels on proxies created by the batchEm instance is allowed though
 
-> Bottom line, the batch custom consistency levels override any static and runtime levels
 
+<br/>
+## Atomicity
+
+ For **CQL** version only, all batch operations are atomic, in the sense that either all upsert statements succeed or they fail. There is no risk having upsert statements partially failed leaving the database in an inconsistent state.
+
+ Atomicity is not possible with **Thrift** because not supported at protocol level.

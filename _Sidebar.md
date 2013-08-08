@@ -68,7 +68,7 @@
 <br/><br/>
 * **Batch Mode**
     * [Batch mutations] (https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#batch-mutations)
-    * [Implementation] (https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#implementation)
+    * [Implementation details] (https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#implementation-details)
     * [Usage] (https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#usage)
     * [Exception & recovery] (https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#exception-and-recovery)
     * [Batch consistency level] (https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#batch-consistency-level)
