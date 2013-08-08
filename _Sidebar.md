@@ -72,6 +72,7 @@
     * [Usage] (https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#usage)
     * [Exception & recovery] (https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#exception-and-recovery)
     * [Batch consistency level] (https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#batch-consistency-level)
+    * [Atomicity] (https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#atomicity)
 <br/><br/>
 * **Working with proxified entities**
     * [Un-Wrapping] (https://github.com/doanduyhai/Achilles/wiki/Working-with-proxified-entities#un-wrapping)
