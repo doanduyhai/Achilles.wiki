@@ -44,10 +44,16 @@
     * [Dirty Checking] (https://github.com/doanduyhai/Achilles/wiki/Dirty-Checking)
 <br/><br/>
 * **Queries**
-    * [Slice Query] (https://github.com/doanduyhai/Achilles/wiki/_preview#slice-query)
-    * [Operations] (https://github.com/doanduyhai/Achilles/wiki/Entity-Manager-Operations)
-    * [Join columns & Cascading] (https://github.com/doanduyhai/Achilles/wiki/Join-Columns-&-Cascading)
-        * [Rationale] (ht
+    * [Slice Query] (https://github.com/doanduyhai/Achilles/wiki/Queries#slice-query)
+        * [Presentation] (https://github.com/doanduyhai/Achilles/wiki/Queries#presentation)
+        * [API] (https://github.com/doanduyhai/Achilles/wiki/Queries#api)
+        * [Clustering components validation rules] (https://github.com/doanduyhai/Achilles/wiki/Queries#clustering-components-validation-rules)
+        * [Clustering components ordering rules] (https://github.com/doanduyhai/Achilles/wiki/Queries#clustering-components-ordering-rules)
+        * [Known limitations] (https://github.com/doanduyhai/Achilles/wiki/Queries#known-limitations)
+    * [Native Query] (https://github.com/doanduyhai/Achilles/wiki/Queries#native-query)
+    * [Typed Query] (https://github.com/doanduyhai/Achilles/wiki/Queries#typed-query)
+        * [Normal] (https://github.com/doanduyhai/Achilles/wiki/Queries#normal-typed-query)
+        * [Raw] (https://github.com/doanduyhai/Achilles/wiki/Queries#raw-typed-query)
 <br/><br/>
 * **Counters**
     * [API] (https://github.com/doanduyhai/Achilles/wiki/Counters#api)
