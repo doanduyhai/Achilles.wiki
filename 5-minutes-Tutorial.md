@@ -51,7 +51,7 @@ import javax.persistence.Table;
 import org.achilles.annotations.Lazy;
  
 @Entity 
-@Table(name="users_column_family")
+@Table(name="users")
 public class User 
 {
 	@Id
