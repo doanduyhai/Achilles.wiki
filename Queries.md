@@ -178,6 +178,7 @@ For example:
     - fromClustering **{id=10L}**, toClustering **{id=10L,name="Z",uuid='7a963fc0-0069-11e3-b778-0800200c9a66'}** : **Invalid**
 
 3. Range delete is not supported right now for different clustering components, even if they respect the 2 rules above. 
+4. Range delete does not support LIMIT clause. Thus methods like `removeFirst(...)`, `removeLast(...)` and `remove(int n)` are not supported 
 
 <br/>
 ## Native Query
