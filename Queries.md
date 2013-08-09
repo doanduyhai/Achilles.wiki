@@ -12,8 +12,8 @@
 // 1. partition key 10L
 // 2. in descending order
 // 3. from clustering component 100 to clustering component 25 as bounds
-// 4. excluding start bound value (10L,100)
-// 5. limiting the returned values to maximum 50 rows
+// 4. excluding start clustering component (100)
+// 5. limiting the returned values to maximum 50 entities/rows
 
 List<ClusteredEntity> entities = em.sliceQuery(ClusteredEntity.class)
                 .partitionKey(10L)
