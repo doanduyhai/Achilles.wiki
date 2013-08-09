@@ -4,7 +4,7 @@
 
  Achilles is an open source Entity Manager for Apache Cassandra. Among all the features:
 
- - 2 implementations: ***Thrift** & **CQL3** 
+ - 2 implementations: **Thrift** & **CQL3** 
  - Dirty check for simple and collection/map type properties
  - Lazy loading 
  - Collections and map support
