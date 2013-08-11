@@ -130,8 +130,6 @@ Inferred table/column family name = **another_bean**
 <br/>
 Any object that does not belong to supported native types will be serialized as String by **Achilles** using Jackson Mapper library. For more details on Object serialization, see **[JSON Serialization]**
 
-**Enum** types are serialized for now as String using the `name()` method.
-
 <br/>
 ##### Column name
 
@@ -221,6 +219,12 @@ Example:
 	private List<String> adresses;
 	...
 ```
+<br/>
+## Enum type
+
+ **Achilles** does support enum types. **Enums** are serialized for now as String using the `name()` method. Consequently, the ordering for enum types is based on their name, and not their natural ordering in Java (based on declaration order).
+
+ This is an important detail and can be a gotcha if you don't pay attention while working with **[Slice Queries]** and compound primary keys having enums as component.
 
 <br/>
 ## Counter type
@@ -341,7 +345,7 @@ create column family TimeLineEntity
  **Achilles** does support entity with only `@Id`/`@EmbeddedId` fields. They are called **value-less** entities. A common use case for value-less entitie is indexing data.
 
 
-
+[Slice Queries]: https://github.com/doanduyhai/Achilles/wiki/Queries#slice-query
 [Join columns]: https://github.com/doanduyhai/Achilles/wiki/Join-Columns-&-Cascading
 [Counters]: https://github.com/doanduyhai/Achilles/wiki/Counters
 [JSON Serialization]: https://github.com/doanduyhai/Achilles/wiki/JSON-Serialization
