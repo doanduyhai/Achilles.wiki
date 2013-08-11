@@ -34,11 +34,11 @@ This application is a Twitter clone back-end and offers a restful API. You need 
 [Postman REST Client]: https://chrome.google.com/webstore/detail/postman-rest-client/fdmmgilgnpjigdojojpjoooidkmcomcm
 [Back-end API]: https://github.com/doanduyhai/Achilles/wiki/Twitter-Demo-API
 [Entity Modeling]: https://github.com/doanduyhai/Achilles/wiki/Twitter-Demo-Entity-Modeling
-[Modeling Users]: https://github.com/doanduyhai/Achilles/wiki/_preview#modeling-users
-[Modeling Tweets]: https://github.com/doanduyhai/Achilles/wiki/_preview#modeling-tweets
-[Modeling User Relationships]: https://github.com/doanduyhai/Achilles/wiki/_preview#modeling-user-relationships
-[Modeling Tweet Lines]: https://github.com/doanduyhai/Achilles/wiki/_preview#modeling-tweet-lines
-[Modeling Tweet Reverse Indexes]: https://github.com/doanduyhai/Achilles/wiki/_preview#modeling-tweet-reverse-indexes
+[Modeling Users]: https://github.com/doanduyhai/Achilles/wiki/Twitter-Demo-Entity-Modeling#modeling-users
+[Modeling Tweets]: https://github.com/doanduyhai/Achilles/wiki/Twitter-Demo-Entity-Modeling#modeling-tweets
+[Modeling User Relationships]: https://github.com/doanduyhai/Achilles/wiki/Twitter-Demo-Entity-Modeling#modeling-user-relationships
+[Modeling Tweet Lines]: https://github.com/doanduyhai/Achilles/wiki/Twitter-Demo-Entity-Modeling#modeling-tweet-lines
+[Modeling Tweet Reverse Indexes]: https://github.com/doanduyhai/Achilles/wiki/Twitter-Demo-Entity-Modeling#modeling-tweet-reverse-indexes
 [Functional Features]: https://github.com/doanduyhai/Achilles/wiki/Twitter-Demo-Features
 [Posting a tweet]: https://github.com/doanduyhai/Achilles/wiki/Twitter-Demo-Features#posting-a-tweet
 [Spreading tags and mentions]: https://github.com/doanduyhai/Achilles/wiki/Twitter-Demo-Features#spreading-tags-and-mentions
