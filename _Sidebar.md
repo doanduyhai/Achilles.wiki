@@ -2,7 +2,7 @@
 
 * [5 minutes tutorial] (https://github.com/doanduyhai/Achilles/wiki/5-minutes-Tutorial)
 
-* [Thrift Advanced Tutorial: Twitter Demo] (https://github.com/doanduyhai/Achilles/wiki/Thrift-Advanced-Tutorial:-Twitter-Demo)
+* [Advanced Tutorial: Twitter Demo] (https://github.com/doanduyhai/Achilles/wiki/Advanced-Tutorial:-Twitter-Demo)
 
 * **Bootstraping Achilles**
     * **Configuration Parameters** 
