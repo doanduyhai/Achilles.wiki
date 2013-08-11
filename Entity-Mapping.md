@@ -271,6 +271,7 @@ public class UseEntity {
  * the entity is read using **QUORUM** and persisted with **ALL** consistency levels
  * the _tweetCount_ counter is read and persisted using **ONE** consistencyconsistency levels
 
+<br/>
 ## Clustered Entity
 
  Apart from classic entity mapping, **Achilless** does also support **Cassandra** wide row structures. For this you need to define a clustered entity.
@@ -333,6 +334,12 @@ create column family TimeLineEntity
 </pre>
 
 > For the **Thrift** implementation, clustered entities cannot have more that one column except primary/compoud primary key(s). **CQL** does not suffers such limitation because clustered entities are supported natively
+
+<br/>
+## Value-less Entity
+
+ **Achilles** does support entity with only `@Id`/`@EmbeddedId` fields. They are called **value-less** entities. A common use case for value-less entitie is an entity for indexing data.
+
 
 
 [Join columns]: https://github.com/doanduyhai/Achilles/wiki/Join-Columns-&-Cascading
