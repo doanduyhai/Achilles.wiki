@@ -14,7 +14,7 @@ With this in mind, we choose to duplicate as much as we can data for the read us
  The delete use-case is the slowest in term of performance since we need to read indexes to remove each duplicated copies of the tweet being removed. However it is still acceptable because the removal use case is rare.
 
 
-## Modeling users
+## Modeling Users
 
 ```java
 @Entity
@@ -70,7 +70,7 @@ public class User {
 There are also 4 primitive long fields to carry the counter values for serialization back to the front-end because the **Counter** type is a proxy.
  
  
-## Modeling tweets
+## Modeling Tweets
 ```java
 @Entity
 @Table(name = "tweet")
@@ -91,7 +91,7 @@ public class Tweet {
  The **Tweet** entity exposes the `TweetModel` as a POJO and a dedicated counter `favoriteCount`.
 
 <br/>
-## Modeling user relationships
+## Modeling User Relationships
 
  To persist user friends and followers, we need clustered entities with an underlying wide row structure in **Cassandra**. 
 
@@ -156,7 +156,7 @@ public class FollowerLoginLine {
 
 
 <br/>
-## Modeling tweet lines
+## Modeling Tweet Lines
 
  We need an entity `TweetLine` to index tweets for _userline_, _timeline_, _favoriteline_ , _mentionline_ and _tagline_.
 
@@ -202,7 +202,7 @@ public class TweetLine {
 The value for the `TweetLine`entity is the `TweetModel` POJO.
 
 <br/>
-## Modeling tweet indexes
+## Modeling Tweet Reverse Indexes
 
  Since we duplicate the `TweetModel` into each tweet line (_userline_, _timeline_, _favoriteline_, _mentionline_ & _tagline_) we need a way to find them back for tweet deletion.
 
