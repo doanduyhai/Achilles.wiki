@@ -14,7 +14,7 @@ With this in mind, we choose to duplicate as much as we can data for the read us
  The delete use-case is the slowest in term of performance since we need to read indexes to remove each duplicated copies of the tweet being removed. However it is still acceptable because the removal use case is rare.
 
 
-## User
+## Modeling users
 
 ```java
 @Entity
@@ -70,7 +70,7 @@ public class User {
 There are also 4 primitive long fields to carry the counter values for serialization back to the front-end because the **Counter** type is a proxy.
  
  
-## Tweet Index
+## Modeling tweets
 ```java
 @Entity
 @Table(name = "tweet")
@@ -91,14 +91,44 @@ public class Tweet {
  The **Tweet** entity exposes the `TweetModel` as a POJO and a dedicated counter `favoriteCount`.
 
 <br/>
-## Userline Entities
+## Modeling user relationships
 
  To persist user friends and followers, we need clustered entities with an underlying wide row structure in **Cassandra**. 
 
- All userline entities extends the `AbstractUserLine` entity:
+ The idea is to create a clustered entity `UserRelation` with compound primary key `UserKey` having components:
+
+1. **userLogin**: partition key representing the current user login
+2. **relationship**: an enum representing the kind of relationship: `FRIEND` or `FOLLOWER`
+3. **login**: the login of the other user in relationship
 
 ```java
-public class AbstractUserLine {
+public class UserKey {
+
+    @Column
+    @Order(1)
+    private String userLogin;
+
+    @Column
+    @Order(2)
+    private Relationship relationship;
+
+    @Column
+    @Order(3)
+    private String login;
+}
+
+public static enum Relationship
+{
+        FRIEND, FOLLOWER;
+}
+```
+
+ The `UserRelation` entity is designed as:
+
+```java
+@Entity
+@Table(name = "user_relation")
+public class UserRelation {
 
     @EmbeddedId
     protected UserKey id;
@@ -106,58 +136,12 @@ public class AbstractUserLine {
     @JoinColumn
     @ManyToMany
     protected User user;
-
-    public UserKey getId() {
-        return id;
-    }
-
-    public void setId(UserKey id) {
-        this.id = id;
-    }
-
-    public User getUser() {
-        return user;
-    }
-
-    public void setUser(User friend) {
-        this.user = friend;
-    }
-}
-
-@Entity
-@Table(name = "friends")
-public class FriendLine extends AbstractUserLine {
-
-    public FriendLine() {
-    }
-
-    public FriendLine(String userLogin, User friend) {
-        this.id = new UserKey(userLogin, friend.getLogin());
-        this.user = friend;
-    }
-}
-
-@Entity
-@Table(name = "followers")
-public class FollowerLine extends AbstractUserLine {
-
-    public FollowerLine() {
-    }
-
-    public FollowerLine(String userLogin, User follower) {
-        this.id = new UserKey(userLogin, follower.getLogin());
-        this.user = follower;
-    }
-
 }
 ```
 
-The `FriendLine` and `FollowerLine` entities are clustered. The embedded id `UserKey` class has 2 components:
+As value, we have a `@JoinColumn` to an `User` entity. Denormalization is not an option here because `User` entity is mutable (user details can change)
 
-1. **userLogin** : login of current user
-2. **login** : login of his friend/follower
-
-As value, we have a `@JoinColumn` to an `User` entity
+ Additionally we add a `FollowerLoginLine` which is a **value-less** clusterd entity to only index user followers login without pulling the whole `User` entity as join column.
 
 ```java
 @Entity
@@ -166,180 +150,92 @@ public class FollowerLoginLine {
 
     @EmbeddedId
     private UserKey id;
-
-    public FollowerLoginLine() {
-    }
-
-    public FollowerLoginLine(String userLogin, User follower) {
-        this.id = new UserKey(userLogin, follower.getLogin());
-    }
-
-    public UserKey getId() {
-        return id;
-    }
-
-    public void setId(UserKey id) {
-        this.id = id;
-    }  
 }
 ```
-The `FollowerLoginLine` entity has the same embedded id but is **value-less**. Indeed we only need to store follower login and it is part of the compound primary key.
 
- This entity is useful when we do not want to fetch the entire `User` entity, just the login of the followers. It saves us one multi-get slice query.
+
 
 <br/>
-## Tweetline Entities
+## Modeling tweet lines
 
- We need entities to index tweets for _userline_, _timeline_, _favoriteline_ and _mentionline_.
+ We need an entity `TweetLine` to index tweets for _userline_, _timeline_, _favoriteline_ , _mentionline_ and _tagline_.
 
- The compound primary key for all those lines are:
+ The compound primary key `TweetKey` for all those lines have the following components:
 
- 1. **userLogin**: login of the current user. This is the partition key
- 2. **tweetId** : id of the tweet, clustering key
+ 1. **loginOrTag**: partition key representing login of the current user for tweet lines and tag value for tagline
+ 2. **type** : enum representing the type of line. Possible values are `USERLINE`, `TIMELINE`, `FAVORITELINE`, `MENTIONLINE` and `TAGLINE`
+ 3. **tweetId**: self-explanatory
 
-The value for those entities is the `TweetModel`
+```java
+public class TweetKey {
 
-```java 
-public class AbstractTweetLine {
+    @Column
+    @Order(1)
+    private String loginOrTag;
+
+    @Column
+    @Order(2)
+    private LineType type;
+
+    @Column
+    @Order(3)
+    private UUID tweetId;
+}
+
+public static enum LineType
+{
+    USERLINE, TIMELINE, FAVORITELINE, MENTIONLINE, TAGLINE;
+}
+
+@Entity
+@Table(name = "tweet_line")
+public class TweetLine {
 
     @EmbeddedId
     protected TweetKey id;
 
     @Column
     protected TweetModel tweetModel;
-
-    public TweetKey getId() {
-        return id;
-    }
-
-    public void setId(TweetKey id) {
-        this.id = id;
-    }
-
-    public TweetModel getTweetModel() {
-        return tweetModel;
-    }
-
-    public void setTweetModel(TweetModel tweetModel) {
-        this.tweetModel = tweetModel;
-    }
-}
-
-@Entity
-@Table(name = "userline")
-public class UserLine extends AbstractTweetLine {
-
-    public UserLine() {
-    }
-
-    public UserLine(String login, TweetModel tweetModel) {
-        this.id = new TweetKey(login, tweetModel.getId());
-        this.tweetModel = tweetModel;
-    }
-
-}
-
-@Entity
-@Table(name = "timeline")
-public class TimeLine extends AbstractTweetLine {
-
-    public TimeLine() {
-    }
-
-    public TimeLine(String login, TweetModel tweetModel) {
-        this.id = new TweetKey(login, tweetModel.getId());
-        this.tweetModel = tweetModel;
-    }
-}
-
-@Entity
-@Table(name = "favoriteline")
-public class FavoriteLine extends AbstractTweetLine {
-
-    public FavoriteLine() {
-    }
-
-    public FavoriteLine(String login, TweetModel tweetModel) {
-        this.id = new TweetKey(login, tweetModel.getId());
-        this.tweetModel = tweetModel;
-    }
-
-}
-
-@Entity
-@Table(name = "mentionline")
-public class MentionLine extends AbstractTweetLine {
-
-    public MentionLine() {
-    }
-
-    public MentionLine(String login, TweetModel tweetModel) {
-        this.id = new TweetKey(login, tweetModel.getId());
-        this.tweetModel = tweetModel;
-    }
-
 }
 ```
 
- For the _tagline_, the entity is slighly different because the partition key for compoud primary key is the **tag** value and not **userId**.
-
-```java
-@Entity
-@Table(name = "tagline")
-public class TagLine {
-
-    @EmbeddedId
-    private TagKey id;
-
-    @Column
-    private TweetModel tweetModel;
-
-    public TagLine() {
-    }
-
-    public TagLine(String tag, TweetModel tweetModel) {
-        this.id = new TagKey(tag, tweetModel.getId());
-        this.tweetModel = tweetModel;
-    }
-
-    public TagKey getId() {
-        return id;
-    }
-
-    public void setId(TagKey id) {
-        this.id = id;
-    }
-
-    public TweetModel getTweetModel() {
-        return tweetModel;
-    }
-
-    public void setTweetModel(TweetModel tweetModel) {
-        this.tweetModel = tweetModel;
-    }
-}
-
-public class TagKey {
-
-    @Column
-    @Order(1)
-    private String tag;
-
-    @Column
-    @Order(2)
-    private UUID tweetId;
-}
-```
+The value for the `TweetLine`entity is the `TweetModel` POJO.
 
 <br/>
-
-## TweetLineIndex Entities
+## Modeling tweet indexes
 
  Since we duplicate the `TweetModel` into each tweet line (_userline_, _timeline_, _favoriteline_, _mentionline_ & _tagline_) we need a way to find them back for tweet deletion.
 
  What we need is an inverse index which tells us **in which line a tweet has been spread**.
 
- The AbstractTweetLineIndex entity is designed for that purpose. It is a **value-less** clustered entity whose compound primary key `TweetIndexKey` components are:
+ The `TweetIndex` entity is designed for that purpose. It is a **value-less** clustered entity whose compound primary key `TweetIndexKey` components are:
 
- 1. **tweetId**: the id of the tweet that has been spread
- 2. **
+ 1. **tweetId**: partition key representing the id of the tweet that has been spread
+ 2. **type**: enum representing the type of the line the tweet has been spread to
+ 3. **loginOrTag**: representing an user login for all tweet lines and tag name for tagline
+
+```java
+public class TweetIndexKey {
+
+    @Column
+    @Order(1)
+    private UUID tweetId;
+
+    @Column
+    @Order(2)
+    private LineType type;
+
+    @Column
+    @Order(3)
+    private String loginOrTag;
+}
+
+@Entity
+@Table(name = "tweet_index")
+public class TweetIndex {
+
+    @EmbeddedId
+    private TweetIndexKey id;
+}
+```
+
