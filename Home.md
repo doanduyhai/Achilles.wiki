@@ -12,7 +12,7 @@
  - Join columns with cascading support
  - Support for counters
  - Support for custom consistency levels
- - Boost performance with batch mode
+ - Batch mode  for atomic commits (atomicity only available for **CQL** impl)
 
 
 # Installation #
@@ -24,7 +24,7 @@
 	<dependency>	
 		<groupId>info.archinnov</groupId>
 		<artifactId>achilles-cql</artifactId>
-		<version>2.0.1</version>
+		<version>2.0.2</version>
 	</dependency>  
  
   For **Thrift** version:
@@ -32,7 +32,7 @@
 	<dependency>	
 		<groupId>info.archinnov</groupId>
 		<artifactId>achilles-thrift</artifactId>
-		<version>2.0.1</version>
+		<version>2.0.2</version>
 	</dependency> 
 
  
