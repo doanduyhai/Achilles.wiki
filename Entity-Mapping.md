@@ -338,7 +338,7 @@ create column family TimeLineEntity
 <br/>
 ## Value-less Entity
 
- **Achilles** does support entity with only `@Id`/`@EmbeddedId` fields. They are called **value-less** entities. A common use case for value-less entitie is an entity for indexing data.
+ **Achilles** does support entity with only `@Id`/`@EmbeddedId` fields. They are called **value-less** entities. A common use case for value-less entitie is indexing data.
 
 
 
