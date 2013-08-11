@@ -55,46 +55,16 @@ public class User {
 
     private long mentionsCount;
 
-    @Column(table = "timeline")
-    private WideMap<UUID, Tweet> timeline;
-
-    @Column(table = "userline")
-    private WideMap<UUID, Tweet> userline;
-
-    @Column(table = "favoriteline")
-    private WideMap<UUID, Tweet> favoriteline;
-
-    @Column(table = "mentionline")
-    private WideMap<UUID, Tweet> mentionline;
-
-    @JoinColumn(table = "friends")
-    @ManyToMany
-    private WideMap<String, User> friends;
-
-    @JoinColumn(table = "followers")
-    @ManyToMany
-    private WideMap<String, User> followers;
     ...
 }
 ```
 
- The user entity exposes 3 counters:
+ The user entity exposes 4 counters:
 
  * **tweetsCounter**: number of tweets created by the user
  * **friendsCounter**: number of people the user is following
  * **followersCounter**: number of people following the user
  * **mentionsCounter**: number of tweet in which the user is mentioned (good popularity indicator)
-
-And several wide maps:
-
- * **timeline**: user timeline
- * **userline**: list of tweets created by the user
- * **favoriteline**: list of user' favorite tweets
- * **mentionline**: list of tweets in which the user has been mentioned
- * **friends**: list of people the user is following
- * **followers**: list of people following the user
-
-> The wide maps for lines has the **Tweet** POJO as value. As you can notice, the **Tweet** object is duplicated in several lines. Indeed, the choice of denormalizing and duplicating data has a big impact on read performance.
 
 
 There are also 4 primitive long fields to carry the counter values for serialization back to the front-end because the **Counter** type is a proxy.
@@ -103,8 +73,8 @@ There are also 4 primitive long fields to carry the counter values for serializa
 ## Tweet Index
 ```java
 @Entity
-@Table(name = "tweet_index")
-public class TweetIndex {
+@Table(name = "tweet")
+public class Tweet {
 
     @Id
     private UUID id;
@@ -113,23 +83,115 @@ public class TweetIndex {
     private Counter favoritesCount;
 
     @Column
-    private Tweet tweet;
-
-    @ManyToMany
-    @Column(table = "tweet_user_timeline_index")
-    private WideMap<String, String> timelineUsers;
-
-    @ManyToMany
-    @Column(table = "tweet_user_favoriteline_index")
-    private WideMap<String, String> favoritelineUsers;
-
-    @Column(table = "tweet_user_mentionline_index")
-    private WideMap<String, String> mentionlineUsers;
-
-    @Column(table = "tweet_tag_index")
-    private WideMap<String, String> tags;
-    ...
+    private TweetModel tweet;
+   
 }
 ```
 
- The **TweetIndex**, as mentioned by its name, keeps an index on which line the tweet has been duplicated to remove when the original tweet is deleted.
+ The **Tweet** entity exposes the `TweetModel` as a POJO and a dedicated counter `favoriteCount`.
+
+<br/>
+## Userline Entities
+
+ To persist user friends and followers, we need clustered entities with an underlying wide row structure in **Cassandra**. 
+
+ All userline entities extends the `AbstractUserLine` entity:
+
+```java
+public class AbstractUserLine {
+
+    @EmbeddedId
+    protected UserKey id;
+
+    @JoinColumn
+    @ManyToMany
+    protected User user;
+
+    public UserKey getId() {
+        return id;
+    }
+
+    public void setId(UserKey id) {
+        this.id = id;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User friend) {
+        this.user = friend;
+    }
+}
+
+@Entity
+@Table(name = "friends")
+public class FriendLine extends AbstractUserLine {
+
+    public FriendLine() {
+    }
+
+    public FriendLine(String userLogin, User friend) {
+        this.id = new UserKey(userLogin, friend.getLogin());
+        this.user = friend;
+    }
+}
+
+@Entity
+@Table(name = "followers")
+public class FollowerLine extends AbstractUserLine {
+
+    public FollowerLine() {
+    }
+
+    public FollowerLine(String userLogin, User follower) {
+        this.id = new UserKey(userLogin, follower.getLogin());
+        this.user = follower;
+    }
+
+}
+
+@Entity
+@Table(name = "followers_login")
+public class FollowerLoginLine {
+
+    @EmbeddedId
+    private UserKey id;
+
+    @Column
+    private String follower;
+
+    public FollowerLoginLine() {
+    }
+
+    public FollowerLoginLine(String userLogin, User follower) {
+        this.id = new UserKey(userLogin, follower.getLogin());
+        this.follower = follower.getLogin();
+    }
+
+    public UserKey getId() {
+        return id;
+    }
+
+    public void setId(UserKey id) {
+        this.id = id;
+    }
+
+    public String getFollower() {
+        return follower;
+    }
+
+    public void setFollower(String follower) {
+        this.follower = follower;
+    }
+}
+``` 
+The `FriendLine` and `FollowerLine` entities are clustered. The embedded id `UserKey` class has 2 components:
+
+1. **userLogin** : login of current user
+2. **login** : login of his friend/follower
+
+As value, we have a `@JoinColumn` to an `User` entity
+
+The `FollowerLoginLine` entity has the same embedded id but as value has a `String` type instead of `User` type. This entity is useful when we do not want to fetch the entire `User` entity, just the login of the followers. It saves us one multi-get slice query.
+
