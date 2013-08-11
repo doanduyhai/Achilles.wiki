@@ -23,7 +23,6 @@
     * [Entity Mapping] (https://github.com/doanduyhai/Achilles/wiki/Entity Mapping)
         * [Common rules] (https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#common-rules)
         * [Collection & Map support] (https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#collection-and-map-support)
-        * [WideMap type] (https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#widemap-type)
         * [Counter type] (https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#counter-type)
         * [Consistency Level] (https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#consistency-level)
         * [Clustered Entity] (https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#clustered-entity)
