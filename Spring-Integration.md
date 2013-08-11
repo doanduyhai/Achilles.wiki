@@ -7,8 +7,7 @@ For XML config lovers, **Achilles** exposes a `CQLEntityManagerFactoryBean` and 
 
 ```xml
 
-<bean id="achillesEntityManagerFactoryBean" class="info.archinnov.achilles.integration.spring.CQLEntityManagerFactoryBean"
-	init-method="initialize">
+<bean id="achillesEntityManagerFactoryBean" class="info.archinnov.achilles.integration.spring.CQLEntityManagerFactoryBean">
 	<property name="entityPackages" value="com.mypackage.entity"/>
 
 	<property name="contactPoints" value="localhost"/>
@@ -44,8 +43,7 @@ For XML config lovers, **Achilles** exposes a `CQLEntityManagerFactoryBean` and 
 </map>
 
 <!-- Configuration with HECTOR cluster and keyspace -->
-<bean id="achillesEntityManagerFactoryBean" class="info.archinnov.achilles.integration.spring.ThriftEntityManagerFactoryBean"
-	init-method="initialize">
+<bean id="achillesEntityManagerFactoryBean" class="info.archinnov.achilles.integration.spring.ThriftEntityManagerFactoryBean">
 	<property name="entityPackages" value="com.mypackage.entity"/>
 
 	<property name="keyspace" ref="cassandraKeyspace"/>
@@ -65,8 +63,7 @@ For XML config lovers, **Achilles** exposes a `CQLEntityManagerFactoryBean` and 
 </bean>
 
 <!-- Configuration with host and cluster/keyspace name -->
-<bean id="achillesEntityManagerFactoryBean" class="info.archinnov.achilles.integration.spring.ThriftEntityManagerFactoryBean"
-	init-method="initialize">
+<bean id="achillesEntityManagerFactoryBean" class="info.archinnov.achilles.integration.spring.ThriftEntityManagerFactoryBean">
 	<property name="entityPackages" value="com.mypackage.entity"/>
 
 	<property name="cassandraHost" value="localhost:9160"/>
