@@ -14,15 +14,11 @@
 	
 2. Will **Achilles** support CQL3 ?
 
-	Yes, in a very near future
-	
-	There will be a CQL3EntityManager, with most of the features of ThriftEntityManager. 
-	There will still be some features mismatching because of the difference between the 
-	Thrift and CQL3 protocole but most of the core features will be there
+	Done
 
 3. Will there be any support for secondary index ?
 
-	The feature is in the pipe, though having less priority than the CQL3EntityManager 		 	  	
+	Yes in a near future 		 	  	
 
 4.  Any support for property indexing & text search ?
 
