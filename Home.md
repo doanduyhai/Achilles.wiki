@@ -11,7 +11,7 @@
  - Dirty check for simple and collection/map type properties
  - Lazy loading 
  - Collections and map support
- - Support for Clustered entities in Thrift & CQL
+ - Support for clustered entities in Thrift & CQL
  - Join columns with cascading support
  - Support for counters
  - Support for custom consistency levels
@@ -54,6 +54,10 @@
 
  To boostrap quickly with **Achilles**, you can check the **[5 minutes tutorial]**
 
+# Quick Reference
+
+ To be productive quickly with **Achilles**. Most of useful examples are given in the **[Quick Reference]**
+
 # Advanced tutorial
 
  To get a deeper look on how you can use **Achilles Thrift version**, check out the **[Twitter Demo]** application and read the **[Advanced Tutorial]** section
@@ -68,6 +72,7 @@ http://www.apache.org/licenses/LICENSE-2.0
 Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.
 
 [5 minutes Tutorial]: https://github.com/doanduyhai/Achilles/wiki/5-minutes-Tutorial
+[Quick Reference]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference
 [Twitter Demo]: https://github.com/doanduyhai/Achilles-Twitter-Demo
 [Advanced Tutorial]: https://github.com/doanduyhai/Achilles/wiki/Advanced-Tutorial:-Twitter-Demo
 [Datastax Java Driver]: https://github.com/datastax/java-driver
