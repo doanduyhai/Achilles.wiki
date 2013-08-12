@@ -2,6 +2,8 @@
 
 * [5 minutes tutorial] (https://github.com/doanduyhai/Achilles/wiki/5-minutes-Tutorial)
 
+* [Quick Reference] (https://github.com/doanduyhai/Achilles/wiki/Quick-Reference) 
+
 * [Advanced Tutorial: Twitter Demo] (https://github.com/doanduyhai/Achilles/wiki/Advanced-Tutorial:-Twitter-Demo)
 
 * **Bootstraping Achilles**
@@ -15,8 +17,6 @@
     * **Spring Integration**
         * [XML Config] (https://github.com/doanduyhai/Achilles/wiki/Spring-Integration#xml-config)
         * [Java Config] (https://github.com/doanduyhai/Achilles/wiki/Spring-Integration#java-config)
-<br/><br/>
-* [Quick Reference] (https://github.com/doanduyhai/Achilles/wiki/Quick-Reference) 
 <br/><br/>
 * **Entity Mapping** 
     * [Standard JPA Annotation] (https://github.com/doanduyhai/Achilles/wiki/Standard-JPA-Annotations)
