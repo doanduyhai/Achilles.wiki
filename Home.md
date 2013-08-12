@@ -35,15 +35,7 @@
 		<version>2.0.3</version>
 	</dependency> 
 
- 
- The framework has been released on **Sonatype OSS** repository so make sure you have the following
- entry in your **pom.xml**:
- 
- 	<repository>
-		<id>Sonatype</id>
-		<name>oss.sonatype.org</name>
-		<url>http://oss.sonatype.org</url>
-	</repository>
+
  
  For now, **Achilles** depends on the following libraries:
  
