@@ -16,6 +16,8 @@
         * [XML Config] (https://github.com/doanduyhai/Achilles/wiki/Spring-Integration#xml-config)
         * [Java Config] (https://github.com/doanduyhai/Achilles/wiki/Spring-Integration#java-config)
 <br/><br/>
+* **[Quick Reference]** (https://github.com/doanduyhai/Achilles/wiki/Quick-Reference) 
+<br/><br/>
 * **Entity Mapping** 
     * [Standard JPA Annotation] (https://github.com/doanduyhai/Achilles/wiki/Standard-JPA-Annotations)
     * [Achilles Custom Annotations] (https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Annotations)
