@@ -11,7 +11,6 @@ This application is a Twitter clone back-end and offers a restful API. You need 
     3. **[Modeling User Relationships]**
     4. **[Modeling Tweet Lines]**
     5. **[Modeling Tweet Reverse Indexes]**
-[Functional Features]: https:/
 3. **[Functional Features]**
     1. **[Posting a tweet]**
     2. **[Spreading tags and mentions]**
