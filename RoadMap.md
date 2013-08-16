@@ -19,8 +19,10 @@ Next features in the pipe:
 
 5. Add support for bean validation (JSR-303). A bean validator is just a special entity interceptor on `@PrePersist` and `@PreUpdate` events
 
-6. Add support for secondary index with new annotation `@Index`
+6. Add Named queries and named variables for binding
 
-7. Provide asynchronous executions for all operations with the CQL implementation
+7. Add support for secondary index with new annotation `@Index`
 
-8. Add support for Cassandra notifications when available in java driver core
+8. Provide asynchronous executions for all operations with the CQL implementation
+
+9. Add support for Cassandra notifications when available in java driver core
