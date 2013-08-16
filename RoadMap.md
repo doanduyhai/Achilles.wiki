@@ -2,7 +2,7 @@ Next features in the pipe:
 
 1. Group TTL, ConsistencyLevel and Timestamp in an `Option` object to be passed to `persist()` and `merge()`, reducing method signature. Also provide an `OptionBuilder` 
 
-2. Improve `initialize()` method to populate target object with a `CounterImpl` instance. Usefull for JSON serialization when used in conjunction with `unwrap()`
+2. Improve `initialize()` method to populate target object with a `CounterImpl` instance. Useful for JSON serialization when used in conjunction with `unwrap()`
 
 3. Allow inheritance entity mapping
 
