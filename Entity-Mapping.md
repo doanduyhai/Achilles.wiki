@@ -294,7 +294,7 @@ public class TimelineEntity {
 	@Column
 	private String> tweetContent;
 
-	private static class CompoundKey 
+	public static class CompoundKey 
 	{
 		@Order(1)
 		private Long userId;
