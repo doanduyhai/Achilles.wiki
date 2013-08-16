@@ -4,7 +4,9 @@ Next features in the pipe:
 
 2. Improve `initialize()` method to populate target object with a `CounterImpl` instance. Usefull for JSON serialization when used in conjunction with `unwrap()`
 
-3. Add support for interceptors upon events:
+3. Allow inheritance entity mapping
+
+4. Add support for interceptors upon events:
     * PrePersist 
     * PostPersist
     * PreUpdate 
@@ -15,10 +17,10 @@ Next features in the pipe:
 
  Interceptors can be declared using dedicated JPA annotations @EntityListeners. Internal callbacks can use corresponding JPA annotations (`@PrePersist`,`@PostPersist`...)
 
-4. Add support for bean validation (JSR-303). A bean validator is just a special entity interceptor on `@PrePersist` and `@PreUpdate` events
+5. Add support for bean validation (JSR-303). A bean validator is just a special entity interceptor on `@PrePersist` and `@PreUpdate` events
 
-5. Add support for secondary index with new annotation `@Index`
+6. Add support for secondary index with new annotation `@Index`
 
-6. Provide asynchronous executions for all operations with the CQL implementation
+7. Provide asynchronous executions for all operations with the CQL implementation
 
-7. Add support for Cassandra notifications when available in java driver core
+8. Add support for Cassandra notifications when available in java driver core
