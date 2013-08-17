@@ -19,7 +19,7 @@ Next features in the pipe:
 
 5. Add support for bean validation (JSR-303). A bean validator is just a special entity interceptor on `@PrePersist` and `@PreUpdate` events
 
-6. Add Named queries and named variables for binding
+6. Add Named queries and named variables for binding. Add `@Query` syntax on repository interfaces to define query methods à-la Spring Data (http://static.springsource.org/spring-data/data-jpa/docs/current/reference/html/jpa.repositories.html#jpa.named-parameters)
 
 7. Add support for secondary index with new annotation `@Index`
 
