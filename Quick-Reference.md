@@ -65,7 +65,7 @@ Warning! Theorically nothing prevents you from persisting twice different users 
 	em.merge(user);
 ```
 
- Unlike `find()`, `getReference()` does not hit the database. **Achilles** simply instanciates a new `User` instance, set the primary key and returns a proxified version of the entity to you. Upon call to `merge()`, **Achilles** updates the firstname.
+ Unlike `find()`, `getReference()` does not hit the database. **Achilles** simply instanciates a new `User` object, sets the primary key and returns a proxified version of the entity to you. Upon call to `merge()`, **Achilles** updates the firstname.
 
  If you are sure that you entity does exist in Cassandra, prefer `getReference()` to `find()`
 
