@@ -41,7 +41,7 @@ Warning! Theorically nothing prevents you from persisting twice different users 
 
  **Achilles** `persist()` doest not work like an upsert. 
 
- The CQL implementation achieves it by a single INSERT statement, null values from the entity will be translated into column removal by the Cassandra engine. The Thrift implementation removse first the whole row before inserting new data, which is slightly less performant
+ The CQL implementation achieves it by a single INSERT statement, null values from the entity will be translated into column removal by the Cassandra engine. The Thrift implementation removes first the whole row before inserting new data, which is less performant.
 
 <br/>
 ## Updating an entity
