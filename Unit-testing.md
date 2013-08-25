@@ -52,7 +52,8 @@ public class MyTest
 {
 
 	@Rule
-	public AchillesCQLResource resource = new AchillesCQLResource ("com.project.entity",Steps.BOTH, "table1","anotherTable");
+	public AchillesCQLResource resource = new AchillesCQLResource
+	("com.project.entity",Steps.BOTH, "table1","anotherTable");
 
 	private CQLEntityManager em = resource.getEm();
 
