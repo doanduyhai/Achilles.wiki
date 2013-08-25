@@ -70,12 +70,12 @@ public class MyTest
  In the log file, if the logger `ACHILLES_DML_STATEMENT` is activated, we can see:
 
 <pre>
-DEBUG [20:29:05,294][] ACHILLES_DML_STATEMENT@:truncateTable Simple query : [truncate table1] with CONSISTENCY LEVEL [ALL] 
+DEBUG ACHILLES_DML_STATEMENT@:truncateTable Simple query : [truncate table1] with CONSISTENCY LEVEL [ALL] 
 
-DEBUG [20:29:05,176][] ACHILLES_DML_STATEMENT@:logDMLStatement Prepared statement : [INSERT INTO table1(id,age_in_years,name,label,preferences) VALUES (?,?,?,?,?);] with CONSISTENCY LEVEL [ONE] 
-DEBUG [20:29:05,193][] ACHILLES_DML_STATEMENT@:logDMLStatement Prepared statement : [UPDATE achilles_counter_table SET counter_value = counter_value + ? WHERE fqcn = ? AND primary_key = ? AND property_name = ?] with CONSISTENCY LEVEL [ONE] 
+DEBUG ACHILLES_DML_STATEMENT@:logDMLStatement Prepared statement : [INSERT INTO table1(id,age_in_years,name,label,preferences) VALUES (?,?,?,?,?);] with CONSISTENCY LEVEL [ONE] 
+DEBUG ACHILLES_DML_STATEMENT@:logDMLStatement Prepared statement : [UPDATE achilles_counter_table SET counter_value = counter_value + ? WHERE fqcn = ? AND primary_key = ? AND property_name = ?] with CONSISTENCY LEVEL [ONE] 
 
-DEBUG [20:29:05,294][] ACHILLES_DML_STATEMENT@:truncateTable Simple query : [truncate table1] with CONSISTENCY LEVEL [ALL]
+DEBUG ACHILLES_DML_STATEMENT@:truncateTable Simple query : [truncate table1] with CONSISTENCY LEVEL [ALL]
 </pre>
 
 Please notice the `truncate table1` query issued **before** and **after** the test for clean up.
