@@ -76,7 +76,7 @@ DEBUG [20:29:05,176][] ACHILLES_DML_STATEMENT@:logDMLStatement Prepared statemen
 DEBUG [20:29:05,193][] ACHILLES_DML_STATEMENT@:logDMLStatement Prepared statement : [UPDATE achilles_counter_table SET counter_value = counter_value + ? WHERE fqcn = ? AND primary_key = ? AND property_name = ?] with CONSISTENCY LEVEL [ONE] 
 
 DEBUG [20:29:05,294][] ACHILLES_DML_STATEMENT@:truncateTable Simple query : [truncate table1] with CONSISTENCY LEVEL [ALL]
+</pre>
 
 Please notice the `truncate table1` query issued **before** and **after** the test for clean up.
 
-</pre>
