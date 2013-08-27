@@ -1,6 +1,6 @@
 Next features in the pipe:
 
-1. Allow reverse ordering for clustering components, probably introducing an extra attribute on hte `@Order` annotation
+1. Allow reverse ordering for clustering components, probably introducing an extra attribute on the `@Order` annotation
 
 2. Allow inheritance entity mapping
 
