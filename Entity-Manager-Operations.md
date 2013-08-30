@@ -168,5 +168,5 @@ object. A common pattern is to call `initialize(proxy)` first before unproxying.
 
 `Session getNativeSession()`: **CQL3** specific method which returns the underlying Java Driver core Session object
 
-[Options]: https://github.com/doanduyhai/Achilles/wiki/Working-with-proxified-entities
+[Options]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#options
 [Working with proxified entities]: https://github.com/doanduyhai/Achilles/wiki/Working-with-proxified-entities
