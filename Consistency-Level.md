@@ -7,23 +7,24 @@ Consistency levels can be defined statically with entity mapping using the **@Co
 
 ### On EntityManager
 
-For each JPA operations on the EntityManager, **Achilles** extends it to support tunable consistency level at runtime:
+For each JPA operations on the EntityManager, **Achilles** extends it to support options at runtime:
 
 ```java
-public <T> T find(Class<T> entityClass, Object primaryKey, ConsistencyLevel readLevel);
+public <T> T find(Class<T> entityClass, Object primaryKey, Options options);
 
-public <T> T getReference(Class<T> entityClass, Object primaryKey, ConsistencyLevel readLevel);
+public <T> T getReference(Class<T> entityClass, Object primaryKey, Options options);
 
-public void persist(Object entity, ConsistencyLevel writeLevel);
+public void persist(Object entity, Options options);
 
-public <T> T merge(T entity, ConsistencyLevel writeLevel);
+public <T> T merge(T entity, Options options);
 
-public void refresh(Object entity, ConsistencyLevel readLevel);
+public void refresh(Object entity, Options options);
 
-public void remove(Object entity, ConsistencyLevel writeLevel);
-
-
+public void remove(Object entity, Options options);
 ```
+
+ For more details, please refer to **[Options]**
+
 <br/>
 ### On Counter type
 
@@ -92,5 +93,6 @@ It is possible to start a batch with a custom write consistency level using the 
 	</body>
 </table>
 
+[Options]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#options
 [Achilles Custom annotations]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Annotations
 [Batch Mode]: https://github.com/doanduyhai/Achilles/wiki/Batch-Mode
