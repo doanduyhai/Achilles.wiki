@@ -195,7 +195,7 @@ Removing all timeline tweets
 		...
 	}
 ```
- Please note that the **Typed Query** returned _managed_ instanced of the entities. Thus the **primary key or compound primary keys should be present in the query string**.
+ Please note that the **Typed Query** returned _managed_ instanced of the entities. Thus the **primary key/compound primary keys/select * should be present in the query string**.
 
 ### Raw typed query
 ```java
@@ -224,24 +224,24 @@ public class User
 
 **Write consistency**
 ```java
-	em.persist(new User(10L,"John","DOE"), ConsistencyLevel.QUORUM);
+	em.persist(new User(10L,"John","DOE"), OptionsBuilder.withConsistency(ConsistencyLevel.QUORUM));
 ```
 
 or
 
 ```java
-	em.merge(new User(10L,"John","DOE"),ConsistencyLevel.QUORUM);
+	em.merge(new User(10L,"John","DOE"),OptionsBuilder.withConsistency(ConsistencyLevel.QUORUM));
 ```
 <br/>
 **Read consistency**
 ```java
-	User user = em.find(User.class,10L,ConsistencyLevel.ALL);
+	User user = em.find(User.class,10L,OptionsBuilder.withConsistency(ConsistencyLevel.ALL));
 ```
 
 or
 
 ```java
-	User user = em.getReference(User.class,10L,ConsistencyLevel.ALL);
+	User user = em.getReference(User.class,10L,OptionsBuilder.withConsistency(ConsistencyLevel.ALL));
 ```
 
 > The default consistency level is ONE when not set
@@ -250,41 +250,74 @@ or
 ## Working with TTL
 ### Setting TTL on an entity
 ```java
-	em.persist(new User(10L,"John","DOE"), 150); // Expire in 150 secs
+	em.persist(new User(10L,"John","DOE"), OptionsBuilder.withTtl(150)); // Expire in 150 secs
 ```
 
 or
 
 ```java
-	em.merge(new User(10L,"John","DOE"),150); // Expire in 150 secs
+	em.merge(new User(10L,"John","DOE"),OptionsBuilder.withTtl(150)); // Expire in 150 secs
 ```
 
 ### Setting TTL on individual field
 ```java
-	User user = em.getReference(User.class,10L,ConsistencyLevel.ALL);
-	user.setFirstname("temporary firstname",150);
+	User user = em.getReference(User.class,10L);
+	user.setFirstname("temporary firstname");
 
 	/* Firstname value will expire in 150 secs, 
 	 * leaving the user with only userId and
 	 * lastname
 	 */	
-	em.merge(user,150);
+	em.merge(user,OptionsBuilder.withTtl(150));
 ```
 
 Please notice the usage of `getReference()` to save a read from Cassandra
 
-### TTL and ConsistencyLevel
-Of course it is possible to specify the TTL value and consistency level at the same time:
+<br/>
+## Working with Timestamp
+### Setting Timestamp on an entity
+```java
+	// Set timestamp value on the all fields of User entity
+	em.persist(new User(10L,"John","DOE"), OptionsBuilder.withTimestamp(1357949499999L)); 
+```
+
+or
 
 ```java
-	em.persist(new User(10L,"John","DOE"), 150, ConsistencyLevel.ALL); 
+	// Set timestamp value on the all fields of User entity
+	em.merge(new User(10L,"John","DOE"),OptionsBuilder.withTimestamp(1357949499999L));
+```
+
+### Setting Timestamp on individual field
+```java
+	User user = em.getReference(User.class,10L);
+	user.setFirstname("temporary firstname");
+
+	/* Only firstname value will have timestamp set 
+	 * to 1357949499999L
+	 */	
+	em.merge(user,OptionsBuilder.withTimestamp(1357949499999L));
+```
+<br/>
+## Setting multiple options
+Of course it is possible to specify the TTL value, timestamp and/or consistency level at the same time:
+
+```java
+	em.persist(new User(10L,"John","DOE"), OptionsBuilder
+                .withConsistency(ALL)
+                .ttl(10)
+                .timestamp(1357949499999L)); 
 ```
 or
 
 ```java
-	em.merge(new User(10L,"John","DOE"), 150, ConsistencyLevel.ALL); 
+	em.merge(new User(10L,"John","DOE"), OptionsBuilder
+                .withConsistency(ALL)
+                .ttl(10)
+                .timestamp(1357949499999L)); 
 ```
 
+For more details, please check **[OptionsBuilder]**
 
 <br/>
 ## Using counter type
@@ -331,4 +364,4 @@ or
 
  The `unwrap()` method also accept `List` or `Set` of entities as argument
 
-
+[OptionsBuilder] : http://www.google.com
