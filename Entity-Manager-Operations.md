@@ -3,11 +3,8 @@ Below is a list of operations supported by **Achilles** EntityManager:
 ### Persist transient entity
 `persist(Object entity)` : Persist an entity.
 
-`persist(Object entity, ConsistencyLevel writeLevel)` : persist an entity with the given **consistency level**. All join entities with **CascadeType.PERSIST/CascadeType.ALL** will be persisted with the same consistency level
+`persist(Object entity, Options options)` : persist an entity with the given **options**. All join entities with **CascadeType.PERSIST/CascadeType.ALL** will be persisted with the same consistency level (if present). If present, TTL and Timestamp values will **not** be cascaded. More details on **[Options]**
 
-`persist(Object entity, int ttl)` : persist an entity with the given **time to live**. **This time to live only applies to the current entity**.All join entities with **CascadeType.PERSIST/CascadeType.ALL** will be persisted normally
-
-`persist(Object entity, int ttl, ConsistencyLevel writeLevel)` : persist an entity with the given **time to live** and **consistency level**. **This time to live only applies to the current entity**. All join entities with **CascadeType.PERSIST/CascadeType.ALL** will be persisted with the given **consistency level** but without the **time to live** 
 
 > Remark: If you persist twice two instances of the same entity class and same primary key, all previous values will be removed or replaced by new ones. Example is better than words
 
@@ -39,8 +36,10 @@ em.persist(new UserEntity(10L,"jdoe"));
 
 `find(Class<T> clazz,Object primaryKey)`: find an entity by its primary key. Quite straightforward. The returned entity is in *managed* state
 
-`find(Class<T> clazz,Object primaryKey, ConsistencyLevel readLevel)`: find an entity by its primary key using the given **consistency level**
+`find(Class<T> clazz,Object primaryKey, Options options)`: find an entity by its primary key using the given **options**. Only Consistency level is used. TTL and timestamp values are ignored if set. More details on **[Options]**
 
+<br/>
+<br/>
 `T getReference(Class<T> entityClass, Object primaryKey)`: 
 
 1. Create a new instance of type T
@@ -55,7 +54,7 @@ Basically, calling `getReference()` will not hit the database thus there is **no
 there will be an unnecessary read from **Cassandra** to load eager fields first
 - Access **Counter** proxy fields. In this case you don't need loading eager fields of the entities
 
-`T getReference(Class<T> entityClass, Object primaryKey, ConsistencyLevel readLevel)`: same as _T getReference(Class<T> entityClass, Object primaryKey)_ but using the given **consistency level**.
+`T getReference(Class<T> entityClass, Object primaryKey, Options options)`: same as _T getReference(Class<T> entityClass, Object primaryKey)_ but using the given **options**. Only Consistency level is used. TTL and timestamp values are ignored if set. More details on **[Options]**
 
 <br/>
 ### Merge modifications
@@ -78,16 +77,12 @@ Example:
 > **Calling `merge()` after setting a property of an entity to `null` will trigger removal of this entity from Cassandra**
 
 <br/>
-`T merge(T entity, ConsistencyLevel writeLevel)`: same as _T merge(T entity)_ but using the given **consistency level**.
+`T merge(T entity, Options options)`: same as _T merge(T entity)_ but using the given **options**. All join entities with **CascadeType.PERSIST/CascadeType.ALL** will be merged with the same consistency level (if present). If present, TTL and Timestamp values will be applied only to **dirty** fields and will **not** be cascaded to join entities. More details on **[Options]**
 
-`T merge(T entity, int ttl)`: same as _T merge(T entity)_ but using the given **time to live**.
 
-> Only dirty fields will be persisted with the given **time to live**. Non-dirty fields are unchanged.
-The **time to live** is **not cascaded to join entities**
+One common use case of this operation is to assign one particular field of an entity a TTL or timestamp.
 
-One common use case of this operation is to assign one particular field of an entity a ttl.
-
-In the below example, we want to add a ttl to the `firstname` property of an user
+In the below example, we want to add a TTL to the `firstname` property of an user
 
 Example:
 ```java
@@ -101,7 +96,7 @@ Example:
     user.setFirstname(user.getFirstname());
 
     // Apply change to firstname with ttl = 2 secs
-    User mergedUser = em.merge(user,2);
+    User mergedUser = em.merge(user,OptionsBuilder.withTtl(2));
 
     // Wait 3 secs
     Thread.sleep(3000);
@@ -113,17 +108,18 @@ Example:
     assertTrue(mergedUser.getFirstname() == null);
 ```
 
-`T merge(T entity, int ttl, ConsistenceyLevel writeLevel)`: same as _T merge(T entity)_ but using the given **time to live** and **writeLevel**
 
 <br/>
 ### Removing entities
 `remove(T entity)`: remove a *managed* entity. All counters values related to this entity are also removed. If the entity is *transient*, the methods will raise an **IllegalStateException**.
 
-`remove(T entity, ConsistencyLevel writeLevel)`: same as _remove(T entity)_ but using the given **consistency level**.
+`remove(T entity, Options options)`: same as _remove(T entity)_ but using the given **options**. Only Consistency level is used. TTL and timestamp values are ignored if set. More details on **[Options]**
 
+<br/>
+<br/>
 `removeById(T entity, Object primaryKey)`: remove an entity by its primary key. This method proves to be quite convenient because you need not load the entity before removing it as with `remove()`
 
-`removeById(T entity, Object primaryKey, ConsistencyLevel writeLevel)`: same as _removeByUd(T entity,Object primaryKey)_ but using the given **writeLevel**.
+`removeById(T entity, Object primaryKey, Options options)`: same as _removeByUd(T entity,Object primaryKey)_ but using the given **options**.
 
 <br/>
 ### Refreshing managed entities
@@ -133,7 +129,7 @@ Example:
 
 
 <br/>
-`refresh(Object entity, ConsistencyLevel readLevel)`: same as _refresh(Object entity)_ but using the given **consistency level**.
+`refresh(Object entity, Options options)`: same as _refresh(Object entity)_ but using the given **options**.
 
 <br/>
 ### Initialization and unwrapping
@@ -170,5 +166,7 @@ object. A common pattern is to call `initialize(proxy)` first before unproxying.
 ### Misc
 `Object getDelegate()`: simply return the current EntityManager instance.
 
+`Session getNativeSession()`: **CQL3** specific method which returns the underlying Java Driver core Session object
 
+[Options]: https://github.com/doanduyhai/Achilles/wiki/Working-with-proxified-entities
 [Working with proxified entities]: https://github.com/doanduyhai/Achilles/wiki/Working-with-proxified-entities
