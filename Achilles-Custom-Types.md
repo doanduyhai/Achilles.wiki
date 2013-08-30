@@ -87,5 +87,87 @@ public class UserEntity
  em.persist(new UserEntity(10L,....,CounterBuilder.incr(100L));
 ```
 
+<br/>
+#### Options
+
+ An `Options` is just a holder object for Cassandra specific TTL, Timestampand and Consistency level parameters
+
+```java
+public class Options {
+
+    ConsistencyLevel consistency;
+
+    Integer ttl;
+
+    Long timestamp;
+
+    public Optional<ConsistencyLevel> getConsistencyLevel() {
+        return Optional.fromNullable(consistency);
+    }
+
+    public Optional<Integer> getTtl() {
+        return Optional.fromNullable(ttl);
+    }
+
+    public Optional<Long> getTimestamp() {
+        return Optional.fromNullable(timestamp);
+    }
+}
+```
+ 
+ Options are used in conjunction with common Entity Manager operations `persist()`, `merge()`, `find()`, `getReference()` and `remove()`.
+
+ Normally you cannot instantiate an `Options` object yourself, you need to use the `OptionsBuilder` instead, check below.
+
+<br/>
+#### OptionsBuilder
+
+ Main builder to create `Options`.
+
+ The exposed methods are:
+
+```java
+Options options;
+// Consistency, TTL and timstamp
+options = OptionsBuilder.withConsistency(ALL)
+                .ttl(10)
+                .timestamp(100L);
+
+// Consistency and TTL only
+options = OptionsBuilder.withConsistency(ALL)
+                .ttl(10);
+
+// Consistency and Timestamp only
+options = OptionsBuilder.withConsistency(ALL)
+                .timestamp(100L);
+
+//TTL, Consistency and Timestamp
+options = OptionsBuilder.withTtl(11)
+                .consistency(ANY)
+                .timestamp(111L);
+
+// TTL and Consistency only
+options = OptionsBuilder.withTtl(11)
+                .consistency(ANY);
+
+// TTL and Timestamp only
+options = OptionsBuilder.withTtl(11)
+                .timestamp(111L);
+
+// Timestamp, Consistency and TTL 
+options = OptionsBuilder.withTimestamp(122L)
+                .consistency(ONE)
+                .ttl(12);
+
+// Timestamp and Consistency only
+options = OptionsBuilder.withTimestamp(122L)
+                .consistency(ONE);
+
+// Timestamp and TTL only
+options = OptionsBuilder.withTimestamp(122L)
+                .ttl(12);
+```
+
+
 [Consistency Level]: https://github.com/doanduyhai/Achilles/wiki/Consistency-Level
 [Counter type]:https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#counter-type
