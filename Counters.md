@@ -128,7 +128,6 @@ public class RatingEntity {
 }
 
 // Increment the stock for itemId 10 of 5 units
-
 StockEntity stock = em.find(StockEntity.class,10L);
 stock.getStockCount().incr(5L);
 
