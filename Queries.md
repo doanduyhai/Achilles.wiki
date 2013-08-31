@@ -223,10 +223,13 @@ Example:
  5. `dateOf(column_name)`: date value of the given **column_name** column as `Date` type. The **column_name** type must be defined as `timeuuid` in Cassandra
  6. `unixTimestampOf(column_name)`: unix timestamp of the given **column_name** column as `Long` type. The **column_name** type must be defined as `timeuuid` in Cassandra
 
+<br/>
 > **All above functions cannot be applied on primary key/compound primary key column(s)**
 
+<br/>
 For each of the above function, the returned column name for native query is:
 
+<center>
 <table border="1">
 	<thead>
 		<tr>
@@ -261,7 +264,9 @@ For each of the above function, the returned column name for native query is:
 		</tr>   
 	</tbody>
 </table>
+</center>
 
+<br/>
  Example:
 ```java
 

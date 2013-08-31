@@ -54,6 +54,8 @@
         * [Clustering components ordering rules] (https://github.com/doanduyhai/Achilles/wiki/Queries#clustering-components-ordering-rules)
         * [Known limitations] (https://github.com/doanduyhai/Achilles/wiki/Queries#known-limitations)
     * [Native Query] (https://github.com/doanduyhai/Achilles/wiki/Queries#native-query)
+        * [Usage] (https://github.com/doanduyhai/Achilles/wiki/Queries#usage)
+        * [CQL3 Functions Mapping] (https://github.com/doanduyhai/Achilles/wiki/Queries#mapping-of-cql3-functions)
     * [Typed Query] (https://github.com/doanduyhai/Achilles/wiki/Queries#typed-query)
         * [Normal] (https://github.com/doanduyhai/Achilles/wiki/Queries#normal-typed-query)
         * [Raw] (https://github.com/doanduyhai/Achilles/wiki/Queries#raw-typed-query)
