@@ -7,7 +7,8 @@ For XML config lovers, **Achilles** exposes a `CQLEntityManagerFactoryBean` and 
 
 ```xml
 
-<bean id="achillesEntityManagerFactoryBean" class="info.archinnov.achilles.integration.spring.CQLEntityManagerFactoryBean">
+<bean id="achillesEntityManagerFactoryBean" 
+	class="info.archinnov.achilles.integration.spring.CQLEntityManagerFactoryBean">
 	<property name="entityPackages" value="com.mypackage.entity"/>
 
 	<property name="contactPoints" value="localhost"/>
