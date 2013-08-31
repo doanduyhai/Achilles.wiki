@@ -132,7 +132,7 @@ StockEntity stock = em.find(StockEntity.class,10L);
 stock.getStockCount().incr(5L);
 
 // Add a new like on this item
-RatingEntity rating = em.find(RatingEntity.class,10L);
+RatingEntity rating = em.find(RatingEntity.class,23L);
 rating.getLikesCount().incr();
 
 ```
@@ -141,6 +141,29 @@ rating.getLikesCount().incr();
 
  Assuming that the initial value is 0 for both counters, below is the representation of the _stockCount_ and _likesCount_ counters in **Cassandra** storage engine:
 
+<br/>
+**CQL implementation (composite column name)** 
+<table border="1">
+	<thead>
+		<tr>
+			<th>Partition key (row key)</th>
+			<th>Colum name/Value</th>
+		</tr>
+	</thead>
+	<tbody>
+		<tr>
+			<td>"com.achilles.entity.StockEntity"</td>
+			<td align="center">"10":"stockCount"/5</td>
+		</tr>
+		<tr>		
+			<td>"com.achilles.entity.RatingEntity"</td>
+			<td align="center">"23":"likesCount"/1</td>
+		</tr>
+	</tbody>
+</table>
+
+<br/>
+**Thrift implementation (composite partition key)**
 <table border="1">
 	<thead>
 		<tr>
@@ -154,7 +177,7 @@ rating.getLikesCount().incr();
 			<td align="center">"stockCount"/5</td>
 		</tr>
 		<tr>		
-			<td>"com.achilles.entity.RatingEntity:10"</td>
+			<td>"com.achilles.entity.RatingEntity:23"</td>
 			<td align="center">"likesCount"/1</td>
 		</tr>
 	</tbody>
@@ -184,7 +207,7 @@ public class TweetCountersEntity {
 
 	...
 
-	public static class CounterKey()
+	public static class CounterKey
 	{
 		@Order(1)
 		private Long userId;
@@ -200,7 +223,7 @@ TweetCountersEntity  userlineCounter = em.find(TweetCountersEntity.class,new Cou
  
 
 // Increment the tweet count for the timeline of 2 units
-timelineCounter.getValue().incr(2L);
+timelineCounter.getValue().incr(13L);
 
 // Increment the tweet count for the user tweet of 2 units
 userlineCounter.getValue().incr(2L);
@@ -220,7 +243,7 @@ userlineCounter.getValue().incr(2L);
 	<tbody>
 		<tr>
 			<td>10</td>
-			<td align="center">"TIMELINE"/2</td>
+			<td align="center">"TIMELINE"/13</td>
 			<td align="center">"USERLINE"/2</td>
 		</tr>
 	</tbody>
