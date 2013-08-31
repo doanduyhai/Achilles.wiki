@@ -9,7 +9,7 @@ Sometimes it is more convenient to pile up all modifications and send them in on
 
 public void startBatch();
 
-public void startBatch(ConsistencyLevel readLevel, ConsistencyLevel writeLevel);
+public void startBatch(ConsistencyLevel consistencyLevel);
 
 public void endBatch();
 
@@ -17,7 +17,7 @@ public void cleanBatch();
 ```
 
 * `startBatch()`: start a new batch session
-* `startBatch(ConsistencyLevel readLevel, ConsistencyLevel writeLevel)`: start a new batch session with custom consistency levels
+* `startBatch(ConsistencyLevel consistencyLevel)`: start a new batch session with custom consistency read/write level
 * `endBatch()`: end an existing batch session and flush the pending mutation to **Cassandra**
 * `cleanBatch()`: clean all pending mutations for the current batch session and reset the state
 
@@ -26,7 +26,7 @@ public void cleanBatch();
 
  The batch session is managed by a _batch flushing context_ in **Achilles**. Unlike an _immediate flushing context_, the latter builds up modifications and only flush them to **Cassandra** when `endBatch()` is invoked.
 
- Insert and update operations are added to a mutator by **Achilles** and saved in a temporary map inside the _batch flushing context_. 
+ Insert and update operations are saved in a temporary map inside the _batch flushing context_. 
 
 
  For **CQL**, **Achilles** piles up all statements (prepared or simple queries) in a list and execute them using CQL3 native batch mode. Not much to say. For **Thrift** there is one mutator object per column family. At flush time, all the mutator are sent to **Cassandra** and the mutator map is cleared.
@@ -34,7 +34,7 @@ public void cleanBatch();
 - The **BatchingEntityManager** is statefull and not thread-safe by design because of the _batch flushing context_. 
 - A **BatchingEntityManager** instance can be obtained by invoking `createBatchingEntityManager()` on the **EntityManagerFactory** 
 - Any **BatchingEntityManager** instance should be discarded right after the end of the batch.
-- Any _managed_ entity and **Counter** proxies created by a **BatchingEntityManager** is bound to the _batch flushing context_ and should be discarded at the end of the batch
+- Any _managed_ entity and **Counter** proxy created by a **BatchingEntityManager** is bound to the _batch flushing context_ and should be discarded at the end of the batch
 
 <br/>
 ## Usage 
@@ -110,17 +110,17 @@ batchEm.endBatch();
 // Spawn net batchEm instance
 CQLBatchingEntityManager batchEm = entityManagerFactory.createBatchingEntityManager();
 
-// Start batch with custom consistency levels
-batchEm.startBatch(ConsistencyLevel.ONE,ConsistencyLevel.QUORUM);
+// Start batch with consistency level QUORUM
+batchEm.startBatch(ConsistencyLevel.QUORUM);
 
 ```
 
- In the above example, all read operation will be done with consistency **ONE** and write operations with consistency **QUORUM**.
+ In the above example, all operation will be done with consistency **QUORUM**.
 
  If a batch session is started with custom consistency levels:
 
  * Invoking common operations like `persist()`, `merge()` ... with custom consistency levels on the batchEm instance will raise an **AchillesException**
- * Invoking **Counter** operations with custom consistency levels on proxies created by the batchEm instance is allowed though
+ * Invoking **Counter** operations with custom consistency levels on proxies created by the batchEm instance is allowed though and will override the consistency level defined by the batch
 
 
 <br/>
