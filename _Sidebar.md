@@ -69,6 +69,13 @@
     * [Runtime setting] (https://github.com/doanduyhai/Achilles/wiki/Consistency-Level#runtime-setting)
     * [Settings priority] (https://github.com/doanduyhai/Achilles/wiki/Consistency-Level#settings-priority)
 <br/><br/>
+* **TTL & Timestamp**
+    * [Setting TTL on entity] (https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#setting-ttl-on-an-entity)
+    * [Setting TTL on field] (https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#setting-ttl-on-individual-field)
+    * [Setting Timestamp on entity] (https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#setting-timestamp-on-an-entity)
+    * [Setting Timestamp on field] (https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#setting-timestamp-on-individual-field)
+    * [Setting multiple options] (https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#setting-multiple-options)
+<br/><br/>
 * **Batch Mode**
     * [Batch mutations] (https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#batch-mutations)
     * [Implementation details] (https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#implementation-details)
