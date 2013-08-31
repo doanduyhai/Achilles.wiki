@@ -246,6 +246,8 @@ or
 
 > The default consistency level is ONE when not set
 
+Check **[OptionsBuilder]** for more details on available settings.
+
 <br/>
 ## Working with TTL
 ### Setting TTL on an entity
@@ -273,6 +275,8 @@ or
 
 Please notice the usage of `getReference()` to save a read from Cassandra
 
+Check **[OptionsBuilder]** for more details on available settings.
+
 <br/>
 ## Working with Timestamp
 ### Setting Timestamp on an entity
@@ -298,6 +302,9 @@ or
 	 */	
 	em.merge(user,OptionsBuilder.withTimestamp(1357949499999L));
 ```
+
+Check **[OptionsBuilder]** for more details on available settings.
+
 <br/>
 ## Setting multiple options
 Of course it is possible to specify the TTL value, timestamp and/or consistency level at the same time:
@@ -317,7 +324,7 @@ or
                 .timestamp(1357949499999L)); 
 ```
 
-For more details, please check **[OptionsBuilder]**
+Check **[OptionsBuilder]** for more details on available settings.
 
 <br/>
 ## Using counter type
@@ -364,4 +371,4 @@ For more details, please check **[OptionsBuilder]**
 
  The `unwrap()` method also accept `List` or `Set` of entities as argument
 
-[OptionsBuilder] : http://www.google.com
+[OptionsBuilder]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#optionsbuilder
