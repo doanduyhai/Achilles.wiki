@@ -42,7 +42,7 @@
  
  For now, **Achilles** depends on the following libraries:
  
- 1. cassandra 1.2.4
+ 1. cassandra 1.2.8
  2. cassandra-driver-core 1.0.2 for the **CQL** version
  3. hector-core 1.1-2 for the **Thrift** version
  3. CGLIB nodep 2.2.2 for proxy building
