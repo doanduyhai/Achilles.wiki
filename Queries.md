@@ -183,6 +183,8 @@ For example:
 <br/>
 ## Native Query
 
+### Usage
+
  It is possible to execute native CQL3 queries. The query execution is simply delegated by **Achilles** to the underlying Java driver and the returned rows are mapped into `List<Map<String,Object>>`.
 
 * Each element of the list represent one CQL3 row.
@@ -209,6 +211,75 @@ Example:
 ```
 
 
+<br/>
+### Mapping of CQL3 functions
+
+ In CQL3, in the `SELECT` clause it is possible to use native functions. These are:
+
+ 1. `count(*)` or `count(1)`: counting the number of rows matching the selection predicate
+ 2. `ttl(column_name)`: time-to-live value of a given **column_name**. Value returned as `Long` type
+ 3. `writetime(column_name)`: timestamp value of a given **column_name**. Value returned as `Long` type
+ 4. `now()`: return current timestamp as version 1 `UUID` type
+ 5. `dateOf(column_name)`: date value of the given **column_name** column as `Date` type. The **column_name** type must be defined as `timeuuid` in Cassandra
+ 6. `unixTimestampOf(column_name)`: unix timestamp of the given **column_name** column as `Long` type. The **column_name** type must be defined as `timeuuid` in Cassandra
+
+> **All above functions cannot be applied on primary key/compound primary key column(s)**
+
+For each of the above function, the returned column name for native query is:
+
+<table border="1">
+	<thead>
+		<tr>
+			<th>CQL3 function</th>
+			<th>Returned column name</th>
+		</tr>
+	</thead>
+	<tbody>
+		<tr>
+			<td>`count(*)` or `count(1)`</td>
+			<td>count</td>
+		</tr>
+		<tr>
+			<td>`ttl(column_name)`</td>
+			<td>ttl(column_name)</td>
+		</tr>
+		<tr>
+			<td>`writetime(column_name)`</td>
+			<td>writetime(column_name)</td>
+		</tr>
+		<tr>
+			<td>`now()`</td>
+			<td>now()</td>
+		</tr>
+		<tr>
+			<td>`dateOf(column_name)`</td>
+			<td>dateOf(column_name)</td>
+		</tr>
+		<tr>
+			<td>`unixTimestampOf(column_name)`</td>
+			<td>unixTimestampOf(column_name)</td>
+		</tr>   
+	</tbody>
+</table>
+
+ Example:
+```java
+
+Long id = RandomUtils.nextLong();
+UUID date = UUIDGen.getTimeUUID();
+
+session.execute("CREATE TABLE test_functions(id bigint PRIMARY KEY,date timeuuid)");
+        session.execute("INSERT INTO test_functions(id,date) VALUES(" + id + "," + date + ")");
+
+Map<String, Object> result = em.nativeQuery(
+        "SELECT now(),dateOf(date),unixTimestampOf(date) FROM test_functions WHERE id="+ id).first();
+
+session.execute("DROP TABLE test_functions");
+
+assertThat(result.get("now()")).isNotNull().isInstanceOf(UUID.class);
+assertThat(result.get("dateOf(date)")).isNotNull().isInstanceOf(Date.class);
+assertThat(result.get("unixTimestampOf(date)")).isNotNull().isInstanceOf(Long.class);
+```
 
 <br/>
 ## Typed Query
