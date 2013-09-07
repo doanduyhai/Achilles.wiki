@@ -173,7 +173,7 @@ public class Timeline
 	}
 
 	@CompoundKey
-	private static class TweetKey 
+	public static class TweetKey 
 	{
 		//Partition key
 		@Column @Order(1)
