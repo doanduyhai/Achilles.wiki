@@ -259,13 +259,15 @@ Check **[OptionsBuilder]** for more details on available settings.
 ## Working with TTL
 ### Setting TTL on an entity
 ```java
-	em.persist(new User(10L,"John","DOE"), OptionsBuilder.withTtl(150)); // Expire in 150 secs
+	em.persist(new User(10L,"John","DOE"),
+		OptionsBuilder.withTtl(150)); // Expire in 150 secs
 ```
 
 or
 
 ```java
-	em.merge(new User(10L,"John","DOE"),OptionsBuilder.withTtl(150)); // Expire in 150 secs
+	em.merge(new User(10L,"John","DOE"),
+		OptionsBuilder.withTtl(150)); // Expire in 150 secs
 ```
 
 ### Setting TTL on individual field
@@ -289,14 +291,16 @@ Check **[OptionsBuilder]** for more details on available settings.
 ### Setting Timestamp on an entity
 ```java
 	// Set timestamp value on the all fields of User entity
-	em.persist(new User(10L,"John","DOE"), OptionsBuilder.withTimestamp(1357949499999L)); 
+	em.persist(new User(10L,"John","DOE"), 
+			OptionsBuilder.withTimestamp(1357949499999L)); 
 ```
 
 or
 
 ```java
 	// Set timestamp value on the all fields of User entity
-	em.merge(new User(10L,"John","DOE"),OptionsBuilder.withTimestamp(1357949499999L));
+	em.merge(new User(10L,"John","DOE"),
+			OptionsBuilder.withTimestamp(1357949499999L));
 ```
 
 ### Setting Timestamp on individual field
