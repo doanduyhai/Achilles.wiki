@@ -175,7 +175,7 @@ Removing all timeline tweets
 ### Native query
 ```java
 	List<Map<String,Object>> rows = em.nativeQuery(
-	"SELECT firstname,lastname FROM user LIMIT 100");
+					"SELECT firstname,lastname FROM user LIMIT 100");
 	
 	for(Map<String,Object> row : rows)
 	{
@@ -190,7 +190,7 @@ Removing all timeline tweets
 ### Typed query
 ```java
 	List<User> users = em.typedQuery(User.class,
-	"SELECT userId,firstname,lastname FROM user LIMIT 100");
+				"SELECT userId,firstname,lastname FROM user LIMIT 100");
 	
 	for(User user : user)
 	{
@@ -202,7 +202,7 @@ Removing all timeline tweets
 ### Raw typed query
 ```java
 	List<User> users = em.typedQuery(User.class,
-	"SELECT firstname,lastname FROM user LIMIT 100");
+					"SELECT firstname,lastname FROM user LIMIT 100");
 	
 	for(User user : user)
 	{
@@ -227,24 +227,28 @@ public class User
 
 **Write consistency**
 ```java
-	em.persist(new User(10L,"John","DOE"), OptionsBuilder.withConsistency(ConsistencyLevel.QUORUM));
+	em.persist(new User(10L,"John","DOE"), 
+		OptionsBuilder.withConsistency(ConsistencyLevel.QUORUM));
 ```
 
 or
 
 ```java
-	em.merge(new User(10L,"John","DOE"),OptionsBuilder.withConsistency(ConsistencyLevel.QUORUM));
+	em.merge(new User(10L,"John","DOE"),
+		OptionsBuilder.withConsistency(ConsistencyLevel.QUORUM));
 ```
 <br/>
 **Read consistency**
 ```java
-	User user = em.find(User.class,10L,OptionsBuilder.withConsistency(ConsistencyLevel.ALL));
+	User user = em.find(User.class,10L,
+		OptionsBuilder.withConsistency(ConsistencyLevel.ALL));
 ```
 
 or
 
 ```java
-	User user = em.getReference(User.class,10L,OptionsBuilder.withConsistency(ConsistencyLevel.ALL));
+	User user = em.getReference(User.class,10L,
+		OptionsBuilder.withConsistency(ConsistencyLevel.ALL));
 ```
 
 > The default consistency level is ONE when not set
