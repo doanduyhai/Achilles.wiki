@@ -174,7 +174,8 @@ Removing all timeline tweets
 ## Querying Cassandra
 ### Native query
 ```java
-	List<Map<String,Object>> rows = em.nativeQuery("SELECT firstname,lastname FROM user LIMIT 100");
+	List<Map<String,Object>> rows = em.nativeQuery(
+	"SELECT firstname,lastname FROM user LIMIT 100");
 	
 	for(Map<String,Object> row : rows)
 	{
@@ -188,7 +189,8 @@ Removing all timeline tweets
 
 ### Typed query
 ```java
-	List<User> users = em.typedQuery(User.class,"SELECT userId,firstname,lastname FROM user LIMIT 100");
+	List<User> users = em.typedQuery(User.class,
+	"SELECT userId,firstname,lastname FROM user LIMIT 100");
 	
 	for(User user : user)
 	{
@@ -199,7 +201,8 @@ Removing all timeline tweets
 
 ### Raw typed query
 ```java
-	List<User> users = em.typedQuery(User.class,"SELECT firstname,lastname FROM user LIMIT 100");
+	List<User> users = em.typedQuery(User.class,
+	"SELECT firstname,lastname FROM user LIMIT 100");
 	
 	for(User user : user)
 	{
