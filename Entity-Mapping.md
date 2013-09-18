@@ -207,9 +207,9 @@ In this case **Achilles** will simply ignore them
 <br/><br/>
 ## Collection and Map support
 
- For collection and maps, **Achilles** relies on Composite types to support them with the Thrift version. 
+ For collection and maps, **Achilles** relies on Composite types to support them with the **Thrift** version. 
 
- With CQL3, collection and maps are supported natively so there is nothing special to do for **Achilles**
+ With **CQL3**, collection and maps are supported natively so there is nothing special to do for **Achilles**
 
 Example:
 
@@ -326,6 +326,11 @@ CREATE TABLE TimeLineEntity (
 
 )
 </pre>
+
+> The field annotated with `@Order(1)` is the **partition key**. Remaining fields annotated with `@Order(n)` where n>=2 are **clustering components**.
+
+> The `@Order(n)` index *n* is 1-based (starts at 1) and not 0-based
+
 > Please notice that column names are **case-insensitive** in CQL3
 
 <br/>
