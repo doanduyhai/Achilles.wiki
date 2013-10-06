@@ -5,14 +5,13 @@
 
 # Presentation #
 
- Achilles is an open source Entity Manager for Apache Cassandra. Among all the features:
+ Achilles is an open source Persistence Manager for Apache Cassandra. Among all the features:
 
  - 2 implementations: **Thrift** & **CQL3** 
  - Dirty check for simple and collection/map type properties
  - Lazy loading 
  - Collections and map support
  - Support for clustered entities in Thrift & CQL
- - Join columns with cascading support
  - Advanced queries (slice, native or typed) in CQL3
  - Support for counters
  - Support for runtime setting of consistency level, ttl and timestamp
@@ -28,7 +27,7 @@
 	<dependency>	
 		<groupId>info.archinnov</groupId>
 		<artifactId>achilles-cql</artifactId>
-		<version>2.0.6</version>
+		<version>2.0.7</version>
 	</dependency>  
  
   For **Thrift** version:
@@ -36,7 +35,7 @@
 	<dependency>	
 		<groupId>info.archinnov</groupId>
 		<artifactId>achilles-thrift</artifactId>
-		<version>2.0.6</version>
+		<version>2.0.7</version>
 	</dependency> 
 
 

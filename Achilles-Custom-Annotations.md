@@ -5,7 +5,6 @@
   
  A *lazy* Collection or Map field will be loaded entirely when the getter is invoked.
  
- It does not make sense to put a **@Lazy** annotation on a **@JoinColumn** since the latter is lazy by definition. However doing so will not raise error, it will be silently ignored by **Achilles**
 
 <br/>
 #### @Order
@@ -41,6 +40,45 @@ public class MyEntity
  For more detail on this annotation and its usage, please refer to **[Clustered Entity]**
 
 <br/>
+#### @PartitionKey
+
+This annotation indicates which component is part of the partition key for a compound primary key.
+
+If you have a simple partition key, this annotation is optional. By default the component having `@Order(1)` is considered by **Achilles** as default partition key. If you have a composite partition key with many components, add this annotation on each of them.
+
+```java
+@Entity
+public class MyEntity 
+{
+	@EmbeddedId
+	private CompoundKey id;
+	
+	...
+		
+	private static class CompoundKey 
+	{
+		@PartitionKey
+		@Order(1)
+		private Long id;
+
+		@PartitionKey
+		@Order(2)
+		private String type;
+
+		@Order(3)
+		private UUID date;
+		...
+	}
+	...
+}
+```
+<br/> 
+
+ In the above example, `id` and `type` are part of the composite partition key. `date` is the clustering key.
+
+> Remark: all fields annotated with `@PartitionKey` should be consecutive with respect to their ordering. Failing this condition will raise an exception during **Achilles** bootstrap
+
+<br/>
 #### @Consistency
 
  This annotation can be used on an entity or a **Counter** field 
@@ -51,7 +89,7 @@ public class MyEntity
 
 ```java
 @Entity
-@Consistency(read=ConsistencyLevel.ONE,write=ConsistencyLevel.ALL)
+@Consistency(read=ConsistencyLevel.ONE,write=ConsistencyLevel.QUORUM)
 public class MyBean 
 {
 	@Id
@@ -66,3 +104,28 @@ public class MyBean
 
 }
 ```
+<br/>
+#### @TimeUUID
+
+This annotation tells **Achilles** to map a Java `UUID` field to **Cassandra** `timeuuid` type.
+
+ Example:
+
+```java
+@Entity
+@Consistency(read=ConsistencyLevel.ONE,write=ConsistencyLevel.QUORUM)
+public class MyBean 
+{
+	@Id
+	private Long id;
+	
+  @TimeUUID
+  @Column 
+  private UUID date;
+	...
+```
+
+This is especially useful in **CQL3** to map to `timeuuid` type so you can use **[Timeuuid functions]** like `dateOf()`/`now()`/`minTimeuuid()`/`maxTimeuuid()` or `unixTimestampOf()` on native queries
+
+[Clustered Entity]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#clustered-entity
+[Timeuuid functions]: http://www.datastax.com/documentation/cql/3.0/webhelp/index.html#cql/cql_reference/cql_data_types_c.html#reference_ds_axc_xk5_yj

@@ -46,22 +46,17 @@ If none is provided, **Achilles** will use a default Jackson **ObjectMapper** wi
     "columnFamily2" -> "EACH_QUORUM"
     ...
 
-##### Join consistency
-
-
-* **achilles.consistency.join.check** (OPTIONAL): whether check for join entity in Cassandra before inserting a join primary key. Default = `false`
-
- Namely, before inserting a join primary key for a join entity, **Achilles** will read from Cassandra to ensure that this join entity does exist.
-
-
->**Warning**: enable this option guarantees stronger data consistency but with the expense of **read-before-write** for each join entity insertion
-
 ## CQL parameters
 ##### Cluster and Keyspace
 
-* **achilles.cassandra.connection.contactPoints** (MANDATORY): comma separated list of contact points/hosts of the cluster 
-* **achilles.cassandra.connection.port** (MANDATORY): port for native protocole. **Default = 9042** 
-* **achilles.cassandra.keyspace.name** (MANDATORY): keyspace name
+* **achilles.cassandra.connection.contactPoints**: comma separated list of contact points/hosts of the cluster 
+* **achilles.cassandra.connection.port**: port for native protocole. **Default = 9042** 
+* **achilles.cassandra.keyspace.name**: keyspace name
+
+* **achilles.cassandra.cluster**: pre-built java driver core `Cluster` object
+* **achilles.cassandra.native.session**: pre-built java driver core `Session` object
+
+Either **achilles.cassandra.cluster/achilles.cassandra.native.session** or **achilles.cassandra.connection.contactPoints/achilles.cassandra.connection.port/achilles.cassandra.keyspace.name** parameters should be provided 
 
 ##### Compression
 
@@ -112,7 +107,7 @@ Either **achilles.cassandra.keyspace** or **achilles.cassandra.keyspace.name** p
 # Configuration
 ## CQL
 
- To configure **Achilles** with the above parameters, you need to provide a Map(String,Object) of key/value as constructor argument to the `CQLEntityManagerFactory` class.
+ To configure **Achilles** with the above parameters, you need to provide a Map(String,Object) of key/value as constructor argument to the `CQLPersistenceManagerFactory` class.
 
 Example:
 
@@ -124,14 +119,13 @@ Example:
 	configMap.put("achilles.cassandra.connection.port",9042);
 	configMap.put("achilles.cassandra.keyspace.name","Test Keyspace");
 	configMap.put("achilles.ddl.force.column.family.creation",true);
-	configMap.put("achilles.consistency.join.check",false);
 
-	CQLEntityManagerFactory entityManagerFactory = new CQLEntityManagerFactory (configMap);
+	CQLPersistenceManagerFactory pmf = new CQLPersistenceManagerFactory (configMap);
 ```
  For **Spring** users:
 ```xml
-<bean id="achillesEntityManagerFactory" 
- 	class="info.archinnov.achilles.integration.spring.CQLEntityManagerFactoryBean"
+<bean id="achillesPersistenceManagerFactory" 
+ 	class="info.archinnov.achilles.integration.spring.CQLPersistenceManagerFactoryBean"
 	init-method="initialize">
 	<property name="entityPackages" value="my.package1,my.package2"/>
 	<property name="contactPoints" value="localhost"/>
@@ -141,7 +135,6 @@ Example:
 	<property name="consistencyLevelReadDefault" value="ONE"/>
 	<property name="consistencyLevelWriteDefault" value="ONE"/>
 	<property name="forceColumnFamilyCreation" value="true" />
-	<property name="ensureJoinConsistency" value="false" />
 </bean>	
 ```
 
@@ -156,14 +149,13 @@ Example:
 	configMap.put("achilles.cassandra.cluster.name","Test Cluster");
 	configMap.put("achilles.cassandra.keyspace.name","Test Keyspace");
 	configMap.put("achilles.ddl.force.column.family.creation",true);
-	configMap.put("achilles.consistency.join.check",false);
 
-	ThriftEntityManagerFactory entityManagerFactory = new ThriftEntityManagerFactoryImpl(configMap);
+	ThriftPersistenceManagerFactory pmf = new ThriftPersistenceManagerFactoryImpl(configMap);
 ```
  For **Spring** users:
 ```xml
-<bean id="achillesEntityManagerFactory" 
-	class="info.archinnov.achilles.integration.spring.ThriftEntityManagerFactoryBean"
+<bean id="achillesPersistenceManagerFactory" 
+	class="info.archinnov.achilles.integration.spring.ThriftPersistenceManagerFactoryBean"
 	init-method="initialize">
 	<property name="entityPackages" value="my.package1,my.package2"/>
 	<property name="cassandraHost" value="localhost:9160"/>
@@ -173,6 +165,5 @@ Example:
 	<property name="consistencyLevelReadDefault" value="ONE"/>
 	<property name="consistencyLevelWriteDefault" value="ONE"/>
 	<property name="forceColumnFamilyCreation" value="true" />
-	<property name="ensureJoinConsistency" value="false" />
 </bean>	
 ```

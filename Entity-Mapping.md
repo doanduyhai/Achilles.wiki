@@ -1,15 +1,15 @@
- For bean mapping, only **field-based access type** is supported by **Achilles**. Furthermore, there is no default mapping for fields. If you want a field to be mapped, you must annotate it with *@Column* or *@JoinColumn*. All fields that are not annotated by either annotationsis considered transient by **Achilles**
+ For bean mapping, only **field-based access type** is supported by **Achilles**. Furthermore, there is no default mapping for fields. If you want a field to be mapped, you must annotate it with `@Column`/`@Id`/`@EmbeddedId`. All fields that are not annotated by either annotations is considered transient by **Achilles**
 <br/>
 ## Common rules
 
  **Achilles** maps an entity into a **Cassandra** column family/table. Each row represents an instance of the entity and each column represents a field.
 
- For clustered entities, each tuple of (partition key,clustereting keys ...) represent a logical row although it translates into distinct columns by the underlying storage engine.
+ For clustered entities, each tuple of (partition key, clustereting keys ...) represent a logical row although it translates into distinct columns by the underlying storage engine.
   
 ### Entity matching
 * **Achilles** entities must conform to _JavaBean convention_ with respect to accessors.
-* A java bean is candidate to be an **Achilles** entity if it is annotated with **@Entity/@Table** or both
-* All entities must have at least one field annotated with **@Id** or **@EmbeddedId**. This represents the entity primary key and maps to **Cassandra** partition key/compound key
+* A Java bean is candidate to be an **Achilles** entity if it is annotated with `@Entity`/`@Table` or both
+* All entities must have at least one field annotated with `@Id` or `@EmbeddedId`. This represents the entity primary key and maps to **Cassandra** partition key/compound primary key
 
 <br/>
 ### Table name/Column family name
@@ -25,30 +25,30 @@ Examples:
 
 ```java
 @Entity
-public class MyBean
+public class MyEntity
 {
 	@Id
 	private Long id;
 	...
 } 
 ```
-Inferred table/column family name = **MyBean**
+Inferred table/column family name = **MyEntity**
 
 ```java
 @Entity
-@Table(name = "another_bean")
-public class AnotherBean 
+@Table(name = "another_entity")
+public class AnotherEntity 
 {
 	@Id
 	private Long id;
 	...
 } 
 ```
-Inferred table/column family name = **another_bean**
+Inferred table/column family name = **another_entity**
 <br/>
 ### Field mapping
 
-* A field is managed by **Achilles** if it is annotated with **@Column/@JoinColumn**
+* A field is managed by **Achilles** if it is annotated with `@Column`/`@Id`/`@EmbeddedId`
 * Below is the mapping between Java types and **Cassandra** serializers by **Achilles**:
 <table border="1">
 	<thead>
@@ -134,7 +134,9 @@ Any object that does not belong to supported native types will be serialized as 
 ##### Column name
 
 * By default, the column name in **Cassandra** is the same as the entity field name.
-* The column name in **Cassandra** can be overriden by providing the _name_ attribute on the **@Column/@JoinColumn** annotation
+* The column name in **Cassandra** can be overridden by providing the _name_ attribute on the **@Column** annotation. 
+
+> On `@Id/@EmbeddedId` fiels, you can override the column name by adding a `@Column` annotation.
 
 Examples:
 
@@ -159,8 +161,8 @@ Column name in **Cassandra** = **age_in_year**
 <br/>
 ##### Lazy/Eager loading
 
-* By default, all fields are fetched eargerly by **Achilles** 
-* To enable lazy loading, you can annotated a field with the **@Lazy** annotation. This annotation is custom and not a JPA standard one
+* By default, all fields are fetched eagerly by **Achilles** 
+* To enable lazy loading, you can annotated a field with the **@Lazy** annotation.
 
 Example:
 
@@ -174,31 +176,6 @@ Example:
  The domain model will be loaded by **Achilles** only upon getter invocation
 
 <br/><br/>
-##### Join columns
-
-* All fields annotated with **@JoinColumn** are join columns. Join columns are lazy by nature. It is not possible to force **Achilles** to load them eagerly
-* Jpa annotations **@OneToOne/@OneToMany/@ManyToOne/@ManyToMany** are optional on join columns. When present, only the _cascade_ attribute is taken into account.
-* **Achilles** performs no consistency check on the semantic of **@OneToOne/@OneToMany/@ManyToOne/@ManyToMany** annotations. They are only used to fet the cascade type
-* JPA cascade types supported **Achilles** :
-   1. CascadeType.PERSIST
-   2. CascadeType.MERGE
-   3. CascadeType.REFRESH
-   4. CascadeType.ALL   
-* CascadeType.REMOVE is not supported as per design. See **[Join columns]** for the rationale   
-
-Example:
-```java
-	...
-	@OneToOne(cascade= CascadeType.PERSIST)
-	@JoinColumn
-	private List<UserEntity> friends;
-	...
-```
- The above _friends_ field is a join column and is fetched lazily by **Achilles**. 
-
-> Please note that the **@OneToOne** semantic is wrong since the field is of collection type. Correct JPA annotation would be **@OneToMany** or **@ManyToMany**. However this annotation is perfectly fine for **Achilles** since only the _cascade_ attribute matters
-
-<br/>
 ### Un-mapped fields
 
  It is possible to have values stored in **Cassandra** that is not mapped to any field/property of the entity.
@@ -216,7 +193,7 @@ Example:
 ```java
 	...
 	@Column
-	private List<String> adresses;
+	private List<String> addresses;
 	...
 ```
 <br/>
@@ -247,15 +224,16 @@ For more details, see **[Counters]**
 ## Consistency Level
 
 * Consistency levels can be defined on the entity or a field using the **@Consistency** annotation
-* Consistency levels defined on the entity apply to all fields except join columns and fields of **Counter** types
-* Only **Counter** fields accept custom consistency levels
+* Consistency levels defined on the entity apply to all fields 
+* Consistency levels can be overriden on **Counter** fields and only those fields
+* Consistency levels can be overriden at runtime
 
 Example:
 
 ```java
 @Entity
 @Table(name="user_tweets")
-@Consistency(read = QUORUM, write = ALL)
+@Consistency(read = QUORUM, write = QUORUM)
 public class UseEntity {
 
 	@Id
@@ -272,7 +250,7 @@ public class UseEntity {
 ```
  In the above example:
 
- * the entity is read using **QUORUM** and persisted with **ALL** consistency levels
+ * the entity is read using **QUORUM** and persisted with **QUORUM** consistency levels
  * the _tweetCount_ counter is read and persisted using **ONE** consistencyconsistency levels
 
 <br/>
@@ -280,7 +258,7 @@ public class UseEntity {
 
  Apart from classic entity mapping, **Achilless** does also support **Cassandra** wide row structures. For this you need to define a clustered entity.
 
- A **clustered entity** is an entity having an `@EmbeddedId` field representing a compound primary key. The embeddedId class should exposes at least 2 fields annotated with the `@Order` annotation, defining the respective clustering components and partition key.  
+ A **clustered entity** is an entity having an `@EmbeddedId` field representing a compound primary key. The `@EmbeddedId` class should exposes at least 2 fields annotated with the `@Order` annotation, defining the respective clustering components and partition key.  
 
 
 Example:
@@ -327,7 +305,7 @@ CREATE TABLE TimeLineEntity (
 )
 </pre>
 
-> The field annotated with `@Order(1)` is the **partition key**. Remaining fields annotated with `@Order(n)` where n>=2 are **clustering components**.
+> The field annotated with `@Order(1)` is the **partition key** by default. You need not add any `@PartitionKey` annotation on it. Remaining fields annotated with `@Order(n)` are **clustering components**.
 
 > The `@Order(n)` index *n* is 1-based (starts at 1) and not 0-based
 
@@ -342,13 +320,75 @@ create column family TimeLineEntity
 	and default_validation_class = UTF8Type
 </pre>
 
-> For the **Thrift** implementation, clustered entities cannot have more that one column except primary/compoud primary key(s). **CQL** does not suffers such limitation because clustered entities are supported natively
+> For the **Thrift** implementation, clustered entities cannot have more that one column except primary/compound primary key(s). **CQL** does not suffers such limitation because clustered entities are supported natively
+
+
+<br/><br/>
+## Composite Partition Key
+It is possible to define composite partition key with **Achilles**. First you need to define a compound primary key class with `@EmbeddedId`, then use the `@PartitionKey` annotation on each component which is part of the composite partition key.
+
+> It is possible to define a composite partition key on normal or clustered entity
+
+<br/>
+**Non clustered entity with composite partition key**
+```java
+@Entity
+public class EntityWithCompositePartitionKey {
+
+	@EmbeddedId
+	private CompoundKey id;
+
+	...
+
+	public static class CompoundKey 
+	{
+		@PartitionKey
+		@Order(1)
+		private Long id;
+
+		@PartitionKey
+		@Order(2)
+		private String type;
+	}
+}
+```
+<br/>
+**Clustered entity with composite partition key**
+
+```java
+@Entity
+public class EntityWithCompositePartitionKey {
+
+	@EmbeddedId
+	private CompoundKey id;
+
+	...
+
+	public static class CompoundKey 
+	{
+		@PartitionKey
+		@Order(1)
+		private Long id;
+
+		@PartitionKey
+		@Order(2)
+		private String type;
+
+		@Order(3)
+		private UUID date; // this is the clustering component
+	}
+}
+```
 
 <br/>
 ## Value-less Entity
 
- **Achilles** does support entity with only `@Id`/`@EmbeddedId` fields. They are called **value-less** entities. A common use case for value-less entitie is indexing data.
+ **Achilles** does support entity with only `@Id`/`@EmbeddedId` fields. They are called **value-less** entities. A common use case for value-less entities is indexing data.
 
+<br/>
+## Time UUID
+
+To map a Java `UUID` type to **Cassandra** `timeuuid` type, you need to add the `@TimeUUID` annotation on the target field.
 
 [Slice Queries]: https://github.com/doanduyhai/Achilles/wiki/Queries#slice-query
 [Join columns]: https://github.com/doanduyhai/Achilles/wiki/Join-Columns-&-Cascading

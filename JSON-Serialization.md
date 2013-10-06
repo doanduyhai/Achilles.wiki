@@ -16,7 +16,7 @@ Internally, **Achilles** stores data in JSON format using the **Jackson Mapper**
 <br/> 
 ## Custom Object Mapper
 
-It is possible to inject a pre-configured **Jackson Object Mapper** as configuration parameter to bootstrap the `ThriftEntityManagerFactory` class using the _**"achilles.json.object.mapper"**_ parameter.
+It is possible to inject a pre-configured **Jackson Object Mapper** as configuration parameter to bootstrap the `PersistenceManagerFactory` class using the _**"achilles.json.object.mapper"**_ parameter.
 
 ```java
 Map<String,Object> configMap = new HashMap<String,Object>();
@@ -24,7 +24,7 @@ configMap.put("achilles.json.object.mapper", preConfiguredObjectMapper);
 
 ...
 
-ThriftEntityManagerFactory emf = new ThriftEntityManagerFactory(configMap);
+CQLPersistenceManagerFactory emf = new CQLPersistenceManagerFactory(configMap);
 ```
 
 <br/> 
@@ -43,7 +43,7 @@ configMap.put("achilles.json.object.mapper.factory", customObjectMapperFactoryIm
 
 ...
 
-ThriftEntityManagerFactory emf = new ThriftEntityManagerFactory(configMap);
+CQLPersistenceManagerFactory emf = new CQLPersistenceManagerFactory(configMap);
 ```
 
 > When both _**"achilles.json.object.mapper.factory"**_ and _**"achilles.json.object.mapper"**_ params are provided for configuration, **Achilles** will ignore the _**"achilles.json.object.mapper"**_ param and only use the _**"achilles.json.object.mapper.factory"**_ one

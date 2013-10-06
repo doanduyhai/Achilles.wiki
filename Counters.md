@@ -46,7 +46,7 @@ public class UserEntity {
 
 //Usage
 ...
-UserEntity user = em.find(UserEntity.class,10L);
+UserEntity user = manager.find(UserEntity.class,10L);
 
 Counter tweetsCount = user.getTweetCounts();
 
@@ -66,14 +66,14 @@ Long currentTweetsCount = tweetsCount.get();
 ### Simple counters mapping
 
 ##### CQL
-For simple counters, **Achilles** creates an unique counter table named **achilles_counter_table** (or **achillesCounterCF** for the **Thrift** version) to store them whatever the entity they belong to. The structure of this table is:
+For simple counters, **Achilles** creates an unique counter table named **achilles_counter_table** (or **achillesCounterCF** for the **Thrift** version) to store counter values. The structure of this table is:
 <pre>
 CREATE TABLE achilles_counter_table (
 	fqcn text,
 	primary key text,
 	property_name text,
 	counter_value counter,
-	PRIMARY KEY (fqcn,primary_key,property_name)
+	PRIMARY KEY ((fqcn,primary_key),property_name)
 )
 </pre>
 
@@ -82,6 +82,7 @@ The compound primary key has 3 components:
 * the first component is the fully qualified class name (FQCN) of the entity
 * the second component is the primary key of the entity, serialized with **Jackson** mapper to **String** type 
 * the third component is the property name of the counter field in the entity. Thus for a same entity instance, **Achilles** can store many distinct counters
+* the partition key is a composite with the **fqcn** and entity **primary key** serialized in **JSON**
 
 
 ##### Thrift
@@ -92,9 +93,9 @@ For **Thrift** implementation, the column family design is:
  2. Comparator of type **Composite(UTF8Type)** 
  3. Validation class of type **CounterType** 
 
-The partition key is a composite with **fqcn** and **primary key** in JSON format as components.
+The partition key is a composite with **fqcn** and **primary key** in **JSON** format as components.
 
-The column comparator has only one String component and stores the "**field name**" of the counter field in the entity.
+The column comparator has only one String component and stores the **field name** of the counter field in the entity.
 
 The validation class is of course the native **CounterType**
 
@@ -128,21 +129,20 @@ public class RatingEntity {
 }
 
 // Increment the stock for itemId 10 of 5 units
-StockEntity stock = em.find(StockEntity.class,10L);
+StockEntity stock = manager.find(StockEntity.class,10L);
 stock.getStockCount().incr(5L);
 
 // Add a new like on this item
-RatingEntity rating = em.find(RatingEntity.class,23L);
+RatingEntity rating = manager.find(RatingEntity.class,23L);
 rating.getLikesCount().incr();
 
 ```
 
- The above examples introduces 2 entities, one representing the stock state for an item and the other representing the popularity of this item.
+ The above examples introduces 2 entities, one representing the stock state for an item and the other representing the popularity of this itmanager.
 
  Assuming that the initial value is 0 for both counters, below is the representation of the _stockCount_ and _likesCount_ counters in **Cassandra** storage engine:
 
 <br/>
-**CQL implementation (composite column name)** 
 <table border="1">
 	<thead>
 		<tr>
@@ -152,32 +152,11 @@ rating.getLikesCount().incr();
 	</thead>
 	<tbody>
 		<tr>
-			<td>"com.achilles.entity.StockEntity"</td>
-			<td align="center">"10":"stockCount"/5</td>
-		</tr>
-		<tr>		
-			<td>"com.achilles.entity.RatingEntity"</td>
-			<td align="center">"23":"likesCount"/1</td>
-		</tr>
-	</tbody>
-</table>
-
-<br/>
-**Thrift implementation (composite partition key)**
-<table border="1">
-	<thead>
-		<tr>
-			<th>Partition key (row key)</th>
-			<th>Colum name/Value</th>
-		</tr>
-	</thead>
-	<tbody>
-		<tr>
-			<td>"com.achilles.entity.StockEntity:10"</td>
+			<td>"com.achilles.entity.StockEntity":"10"</td>
 			<td align="center">"stockCount"/5</td>
 		</tr>
 		<tr>		
-			<td>"com.achilles.entity.RatingEntity:23"</td>
+			<td>"com.achilles.entity.RatingEntity":"23"</td>
 			<td align="center">"likesCount"/1</td>
 		</tr>
 	</tbody>
@@ -218,8 +197,8 @@ public class TweetCountersEntity {
 }
 
 // Usage
-TweetCountersEntity  timelineCounter = em.find(TweetCountersEntity.class,new CounterKey(10L,"TIMELINE"));
-TweetCountersEntity  userlineCounter = em.find(TweetCountersEntity.class,new CounterKey(10L,"USERLINE"));
+TweetCountersEntity  timelineCounter = manager.find(TweetCountersEntity.class,new CounterKey(10L,"TIMELINE"));
+TweetCountersEntity  userlineCounter = manager.find(TweetCountersEntity.class,new CounterKey(10L,"USERLINE"));
  
 
 // Increment the tweet count for the timeline of 2 units
@@ -255,15 +234,17 @@ userlineCounter.getValue().incr(2L);
 <br/>
 ## Immediate flushing
 
- Since distributed counters have been created to have real time update on counters values across many nodes, there is no sense in delaying the flushing of counter values. With this in mind, all operations on counter type will be flushed immediatly to **Cassandra** by **Achilles**, even in Batch mode.
+ Since distributed counters have been created to have real-time update on counters values across many nodes, there is no sense in delaying the flushing of counter values. With this in mind, all operations on counter type will be flushed immediately to **Cassandra** by **Achilles**, even in **[Batch mode]**.
 
 <br/>
 ## Technical limitation
 
- The techincal limitations on **Counter** type are bound to their current implementation in **Cassandra**, namely:
+ The technical limitations on **Counter** type are bound to their current implementation in **Cassandra**, namely:
 
- * it is not possible to set a TTL on a counter value, because counter type has no tombstone
+ * it is not possible to set a **[TTL]** on a counter value, because counter type has no tombstone
  * it is not possible to set a counter value to an arbitrary value. Only increment and decrement operations are allowed
- * it is not possible to **delete/reset** a counter value. It is possible only to remove the entire counter column. Even doing so, you may get value if you performs a read immediatly after the removal
+ * it is not possible to **delete/reset** a counter value. However, it is possible to remove the entire counter column, though it is not really recommended. While removing a counter column, you may get non null value if you performs a read immediately after the removal
 
+[Batch mode]: https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#batch-mutations
+[TTL]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#setting-ttl-on-an-entity
 [Counter Builder]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#counterbuilder

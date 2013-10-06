@@ -1,6 +1,7 @@
 ### Bootstrap #
 
- First of all you need to initialize the **CQLEntityManagerFactory** (or **ThriftEntityManagerFactory**).
+ First of all you need to initialize the **CQLPersistenceManagerFactory** (or **ThriftPersistenceManagerFactory**).
+
 ```java
 Map<String,Object> configMap = new HashMap<String,Object>();
 	
@@ -10,18 +11,17 @@ configMap.put("achilles.cassandra.connection.port","9041");
 configMap.put("achilles.cassandra.keyspace.name","Test Keyspace");
 configMap.put("achilles.ddl.force.column.family.creation",true);
 
-CQLEntityManagerFactory entityManagerFactory = new CQLEntityManagerFactory(configMap);
+CQLPersistenceManagerFactory persistenceManagerFactory = new CQLPersistenceManagerFactory(configMap);
 ```
- 
 
  The *"achilles.ddl.force.column.family.creation"* parameter instructs **Achilles** to force the column families creation if they do not exist or not. 
 
- This flag should be set to **true** most of the time because **Achilles** creates its own column family structure for persistence and it is very unlikely that your existing column families are compatible with **Achilles** structure (but it can be in some cases, check **[DDL Scripts Generation]**)
+ This flag should be set to **false** most of the time when going to Prod. Set it to **true** during development phase  because **Achilles** creates its own column family structure for persistence and it is very unlikely that your existing column families are compatible with **Achilles** structure (but it can be in some cases, check **[DDL Scripts Generation]**)
 
 
  For **Spring** users:
 ```xml
-<bean id="achillesEntityManagerFactory" class="info.archinnov.achilles.integration.spring.CQLEntityManagerFactoryBean"
+<bean id="achillesPersistenceManagerFactory" class="info.archinnov.achilles.integration.spring.CQLPersistenceManagerFactoryBean"
 	init-method="initialize">
 	<property name="entityPackages" value="my.package1,my.package2"/>
 	<property name="contactPoints" value="localhost"/>
@@ -32,18 +32,19 @@ CQLEntityManagerFactory entityManagerFactory = new CQLEntityManagerFactory(confi
 ```
  For complete configuration of the factory bean, please refer to **[Spring Integration]**
 
- Once the factory bean is defined, you can just inject the EntityManager into any of your service
+ Once the factory bean is defined, you can just inject the PersistenceManager into any of your service
 
 ```java
 
 	@Inject
-	private CQLEntityManager em;
+	private CQLPersistenceManager manager;
 	...
 ```
 
 ### Bean Mapping #
 
  Let's create an **User** bean in JPA style
+
 ```java
 import javax.persistence.Column;
 import javax.persistence.Id;
@@ -126,18 +127,18 @@ preferences.put(3,"Paris");
 user.setPreferences(preferences);
 
 // Save user
-em.persist(user);
+manager.persist(user);
 ```
  Then we can find it by id:
 
 ```java
-User foundUser = em.find(User.class,1L);
+User foundUser = manager.find(User.class,1L);
 	
 // Now add some new tags
 foundUser.getFavoriteTags().add("achilles"); 
 	
 // Save it
-foundUser = em.merge(foundUser);
+foundUser = manager.merge(foundUser);
 
 assertEquals("achilles",foundUser.getFavoriteTags().get(3));
 ```
@@ -172,10 +173,10 @@ public class Timeline
 		this.tweet = tweet;
 	}
 
-	@CompoundKey
+
 	public static class TweetKey 
 	{
-		//Partition key
+		@PartitionKey // optional annotation. 
 		@Column @Order(1)
 		private Long userId;
 
@@ -207,12 +208,12 @@ Tweet tweet1 = new Tweet(), tweet2 = new Tweet(),
 	
 	
 // Insert tweets
-em.persist(new Timeline(userid,tweet1));
-em.persist(new Timeline(userid,tweet2));
-em.persist(new Timeline(userid,tweet3));
+manager.persist(new Timeline(userid,tweet1));
+manager.persist(new Timeline(userid,tweet2));
+manager.persist(new Timeline(userid,tweet3));
 	
 // Insert with TTL
-em.persist(new Timeline(userid,tweet4),150);
+manager.persist(new Timeline(userid,tweet4),OptionsBuilder.withTtl(150));
 
 ...
 ...
@@ -222,7 +223,7 @@ em.persist(new Timeline(userid,tweet4),150);
  
 ```java
 // Should return tweet2 & tweet3
-List<Timeline> foundRange = em.sliceQuery(Timeline.class)
+List<Timeline> foundRange = manager.sliceQuery(Timeline.class)
 	.partitionKey(userId)
 	.fromClustering(uuid2)
 	.toClustering(uuid4)

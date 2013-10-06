@@ -4,8 +4,6 @@ Next features in the pipe are :
 
 * Add support for secondary index with new annotation `@Index`
 
-* Add support for **composite partition key**
-
 * Add support for parameterized CQL3 query coming with Java driver 2.0
 
 * Add support for interceptors upon events:
@@ -23,8 +21,12 @@ Next features in the pipe are :
 
 * Add Named queries and named variables for binding. Add `@Query` syntax on repository interfaces to define query methods à-la Spring Data (http://static.springsource.org/spring-data/data-jpa/docs/current/reference/html/jpa.repositories.html#jpa.named-parameters)
 
-* Allow inheritance entity mapping
+* Allow inheritance entity mapping with discriminator column
 
 * Provide asynchronous executions for all operations with the CQL implementation
 
-* Add support for Cassandra notifications when available in java driver core
+* Implement lightweight transactions using Options
+
+* Allow list of partition keys in slice queries (to be translate into `IN(?)` clause in **CQL3**
+
+* Add support for Cassandra notifications when available in Java driver core

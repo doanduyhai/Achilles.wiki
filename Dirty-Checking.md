@@ -1,14 +1,14 @@
  Dirty check is performed only on *managed* entities and on all fields that are not of **Counter** type. It includes of course collections and map fields.
  
- Internally, **Achilles** intercepts all setter invocations upon mapped fields of *managed* entities and flag them as dirty. At flush time , when calling `merge()`, all dirty fields are persisted in **Cassandra**. This is done by using batch insert. All the changes will be sent at once to **Cassandra**. 
+ Internally, **Achilles** intercepts all setter invocations upon mapped fields of *managed* entities and flag them as dirty. At flush time , when calling `merge()`, all dirty fields are persisted in **Cassandra**. This is done by using mutator in **Thrift** and atomic batch in **CQL3** (with **Achilles** 3.0 to come). All the changes will be sent at once to **Cassandra**. 
 
-> **As a consequence of this design, internal calls inside an entity cannot be intercepted and will escape dirty check mecanism. It is thus recommended to change state of the entities using accessors**
+> **As a consequence of this design, internal calls inside an entity cannot be intercepted and will escape dirty check mechanism. It is thus recommended to change state of the entities using accessors**
  
  However, since there is a default limit of *15Mb* in a single message payload ( _thrift\_transport\_size\_in\_mb_ property in **cassandra.yaml**) for **Thrift** implementation, we strongly recommend not to have too many elements in dirty collections/maps or too big POJO as field.
 
  For **CQL**, there is no _known_ limitation at the moment (to be precise there is no documentation on this limitation right now, maybe in the native protocol specs). 
  
- **Achilles** extends collections and maps dirty check support to the _iterator, entrySet, entryIterator, keySet, listIterator_ and _valueCollections_ returned by them.
+ **Achilles** extends collections and maps dirty check support to the _iterator, entrySet, entryIterator, keySet, listIterator_ and _valueCollections_ returned by the persistence manager. Every time you get any of the above type on a managed entity, **Achilles** will create an appropriate wrapper to track dirtiness.
  
  Below is a matrix of types and operations supported by dirty check:
  
@@ -241,7 +241,7 @@
 
 <br/>
 	
- Indeed it is technically possible to only flush elements of the collection/map marked as dirty but requires so many work that it does not worth it and the gain in bandwith is not significant, especially when we consider that collections or maps contains less than 1000 elements ad recommended above.
+ Indeed it is technically possible to only flush elements of the collection/map marked as dirty but requires so many work that it does not worth it and the gain in bandwidth is not significant, especially when we consider that collections or maps contains less than 1000 elements ad recommended above.
  
   Example with **ListIterator**:
 ```java
@@ -254,5 +254,5 @@ iter.next();
 iter.set("achilles");
 	
 // Remove all existing favorite tags and persist the new ones
-em.merge(user);
+manager.merge(user);
 ```

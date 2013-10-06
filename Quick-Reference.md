@@ -24,33 +24,35 @@ public class User
 }
 ```
 
+ For all following example, the `manager` represents an instance of `CQLPersistenceManager` or `ThriftPersistenceManager`
+
 <br/>
 ## Persisting a transient entity
 
 ```java
-	em.persist(new User(10L,"John","DOE"));
+	manager.persist(new User(10L,"John","DOE"));
 ```
 
 or
 
 ```java
-	em.merge(new User(10L,"John","DOE"));
+	manager.merge(new User(10L,"John","DOE"));
 ```
 
-Warning! Theorically nothing prevents you from persisting twice different users with the same primary key. In this case, **all data from previous user will be wiped out and data from new user inserted**.
+Warning! Theoretically nothing prevents you from persisting twice different users with the same primary key. In this case, **all data from previous user will be wiped out and data from new user inserted**.
 
  **Achilles** `persist()` doest not work like an upsert. 
 
- The CQL implementation achieves it by a single INSERT statement, null values from the entity will be translated into column removal by the Cassandra engine. The Thrift implementation removes first the whole row before inserting new data, which is less performant.
+ The CQL implementation achieves it by a single INSERT statement, null values from the entity will be translated into column removal by the Cassandra engine. The Thrift implementation removes first the whole row before inserting new data, which is less efficient.
 
 <br/>
 ## Updating an entity
 ### Updating a managed entity
 
 ```java
-	User user = em.find(User.class,10L);
+	User user = manager.find(User.class,10L);
 	user.setFirstname("Jonathan");
-	em.merge(user);
+	manager.merge(user);
 ```
  
  The drawback of the above update is the need to load the entity before updating it (the dreadful **read-before-write** pattern). However it has the benefit to guarantee you that **the entity you are updating does really exist**.
@@ -60,9 +62,9 @@ Warning! Theorically nothing prevents you from persisting twice different users 
 ### Direct update
 
 ```java
-	User user = em.getReference(User.class,10L);
+	User user = manager.getReference(User.class,10L);
 	user.setFirstname("Jonathan");
-	em.merge(user);
+	manager.merge(user);
 ```
 
  Unlike `find()`, `getReference()` does not hit the database. **Achilles** simply instanciates a new `User` object, sets the primary key and returns a proxified version of the entity to you. Upon call to `merge()`, **Achilles** updates the firstname.
@@ -73,12 +75,12 @@ Warning! Theorically nothing prevents you from persisting twice different users 
 ## Removing an entity
 ### Removing a managed entity
 ```java
-	User user = em.find(User.class,10L);
-	em.remove(user);
+	User user = manager.find(User.class,10L);
+	manager.remove(user);
 ```
 ### Direct removal
 ```java
-	em.removeById(User.class,10L);
+	manager.removeById(User.class,10L);
 ```
 
 <br/>
@@ -117,7 +119,7 @@ public class TweetLine
  Get the last 10 tweets from timeline, starting from tweet with lastUUID
 
 ```java
-List<TweetLine> tweets = em.sliceQuery(TweetLine.class)
+List<TweetLine> tweets = manager.sliceQuery(TweetLine.class)
 			.partitionKey(10L)
 			.fromClusterings(LineType.TIMELINE,lastUUID)
 			.toClusterings(LineType.TIMELINE)
@@ -130,7 +132,7 @@ List<TweetLine> tweets = em.sliceQuery(TweetLine.class)
  Same as above but using `TweetKey` instead of clustering components
 
 ```java
-List<TweetLine> tweets = em.sliceQuery(TweetLine.class)
+List<TweetLine> tweets = manager.sliceQuery(TweetLine.class)
 			.fromEmbededId(new TweetKey(10L,LineType.TIMELINE,lastUUID))
 			.toClusterings(new TweetKey(10L,LineType.TIMELINE))
 			.orderind(OrderingMode.DESCENDING)
@@ -142,7 +144,7 @@ List<TweetLine> tweets = em.sliceQuery(TweetLine.class)
 
  Fetch all timeline tweets by batch of 100 tweets
 ```java
-Iterator<TweetLine> iterator = em.sliceQuery(TweetLine.class)
+Iterator<TweetLine> iterator = manager.sliceQuery(TweetLine.class)
 			.partitionKey(10L)
 			.fromClusterings(LineType.TIMELINE,lastUUID)
 			.toClusterings(LineType.TIMELINE)
@@ -160,7 +162,7 @@ while(iterator.hasNext())
 
 Removing all timeline tweets
 ```java
-	em.sliceQuery(TweetLine.class)
+	manager.sliceQuery(TweetLine.class)
 		.partitionKey(10L)
 		.fromClusterings(LineType.TIMELINE)
 		.toClusterings(LineType.TIMELINE)
@@ -174,7 +176,7 @@ Removing all timeline tweets
 ## Querying Cassandra
 ### Native query
 ```java
-	List<Map<String,Object>> rows = em.nativeQuery(
+	List<Map<String,Object>> rows = manager.nativeQuery(
 					"SELECT firstname,lastname FROM user LIMIT 100");
 	
 	for(Map<String,Object> row : rows)
@@ -189,7 +191,7 @@ Removing all timeline tweets
 
 ### Typed query
 ```java
-	List<User> users = em.typedQuery(User.class,
+	List<User> users = manager.typedQuery(User.class,
 				"SELECT userId,firstname,lastname FROM user LIMIT 100");
 	
 	for(User user : user)
@@ -201,7 +203,7 @@ Removing all timeline tweets
 
 ### Raw typed query
 ```java
-	List<User> users = em.typedQuery(User.class,
+	List<User> users = manager.rawTypedQuery(User.class,
 					"SELECT firstname,lastname FROM user LIMIT 100");
 	
 	for(User user : user)
@@ -227,28 +229,28 @@ public class User
 
 **Write consistency**
 ```java
-	em.persist(new User(10L,"John","DOE"), 
+	manager.persist(new User(10L,"John","DOE"), 
 		OptionsBuilder.withConsistency(ConsistencyLevel.QUORUM));
 ```
 
 or
 
 ```java
-	em.merge(new User(10L,"John","DOE"),
+	manager.merge(new User(10L,"John","DOE"),
 		OptionsBuilder.withConsistency(ConsistencyLevel.QUORUM));
 ```
 <br/>
 **Read consistency**
 ```java
-	User user = em.find(User.class,10L,
-		OptionsBuilder.withConsistency(ConsistencyLevel.ALL));
+	User user = manager.find(User.class,10L,
+		OptionsBuilder.withConsistency(ConsistencyLevel.QUORUM));
 ```
 
 or
 
 ```java
-	User user = em.getReference(User.class,10L,
-		OptionsBuilder.withConsistency(ConsistencyLevel.ALL));
+	User user = manager.getReference(User.class,10L,
+		OptionsBuilder.withConsistency(ConsistencyLevel.QUORUM));
 ```
 
 > The default consistency level is ONE when not set
@@ -259,27 +261,27 @@ Check **[OptionsBuilder]** for more details on available settings.
 ## Working with TTL
 ### Setting TTL on an entity
 ```java
-	em.persist(new User(10L,"John","DOE"),
+	manager.persist(new User(10L,"John","DOE"),
 		OptionsBuilder.withTtl(150)); // Expire in 150 secs
 ```
 
 or
 
 ```java
-	em.merge(new User(10L,"John","DOE"),
+	manager.merge(new User(10L,"John","DOE"),
 		OptionsBuilder.withTtl(150)); // Expire in 150 secs
 ```
 
 ### Setting TTL on individual field
 ```java
-	User user = em.getReference(User.class,10L);
+	User user = manager.getReference(User.class,10L);
 	user.setFirstname("temporary firstname");
 
 	/* Firstname value will expire in 150 secs, 
 	 * leaving the user with only userId and
 	 * lastname
 	 */	
-	em.merge(user,OptionsBuilder.withTtl(150));
+	manager.merge(user,OptionsBuilder.withTtl(150));
 ```
 
 Please notice the usage of `getReference()` to save a read from Cassandra
@@ -291,7 +293,7 @@ Check **[OptionsBuilder]** for more details on available settings.
 ### Setting Timestamp on an entity
 ```java
 	// Set timestamp value on the all fields of User entity
-	em.persist(new User(10L,"John","DOE"), 
+	manager.persist(new User(10L,"John","DOE"), 
 			OptionsBuilder.withTimestamp(1357949499999L)); 
 ```
 
@@ -299,19 +301,19 @@ or
 
 ```java
 	// Set timestamp value on the all fields of User entity
-	em.merge(new User(10L,"John","DOE"),
+	manager.merge(new User(10L,"John","DOE"),
 			OptionsBuilder.withTimestamp(1357949499999L));
 ```
 
 ### Setting Timestamp on individual field
 ```java
-	User user = em.getReference(User.class,10L);
+	User user = manager.getReference(User.class,10L);
 	user.setFirstname("temporary firstname");
 
 	/* Only firstname value will have timestamp set 
 	 * to 1357949499999L
 	 */	
-	em.merge(user,OptionsBuilder.withTimestamp(1357949499999L));
+	manager.merge(user,OptionsBuilder.withTimestamp(1357949499999L));
 ```
 
 Check **[OptionsBuilder]** for more details on available settings.
@@ -321,16 +323,16 @@ Check **[OptionsBuilder]** for more details on available settings.
 Of course it is possible to specify the TTL value, timestamp and/or consistency level at the same time:
 
 ```java
-	em.persist(new User(10L,"John","DOE"), OptionsBuilder
-                .withConsistency(ALL)
+	manager.persist(new User(10L,"John","DOE"), OptionsBuilder
+                .withConsistency(QUORUM)
                 .ttl(10)
                 .timestamp(1357949499999L)); 
 ```
 or
 
 ```java
-	em.merge(new User(10L,"John","DOE"), OptionsBuilder
-                .withConsistency(ALL)
+	manager.merge(new User(10L,"John","DOE"), OptionsBuilder
+                .withConsistency(QUORUM)
                 .ttl(10)
                 .timestamp(1357949499999L)); 
 ```
@@ -343,12 +345,12 @@ Check **[OptionsBuilder]** for more details on available settings.
 
 ```java
 	// Creating new user John DOE with 13 tweets
-	em.persist(new User(10L,"John","DOE",CounterBuilder.incr(13L)));
+	manager.persist(new User(10L,"John","DOE",CounterBuilder.incr(13L)));
 ```
 
-### Updating counter value from managedd entity
+### Updating counter value from managed entity
 ```java
-	User user = em.find(User.class,10L);
+	User user = manager.find(User.class,10L);
 
 	// Increment tweet count by 2
 	user.getTweetCount().incr(2L);
@@ -356,7 +358,7 @@ Check **[OptionsBuilder]** for more details on available settings.
 
 ### Direct update of counter value
 ```java
-	User user = em.getReference(User.class,10L);
+	User user = manager.getReference(User.class,10L);
 
 	// Increment tweet count by 2
 	user.getTweetCount().incr(2L);
@@ -365,19 +367,19 @@ Check **[OptionsBuilder]** for more details on available settings.
 
 ### Updating counter value with Consistency Level
 ```java
-	User user = em.getReference(User.class,10L);
+	User user = manager.getReference(User.class,10L);
 
-	// Increment tweet count by 2 with consistency ALL
-	user.getTweetCount().incr(2L,ConsistencyLevel.ALL);
+	// Increment tweet count by 2 with consistency QUORUM
+	user.getTweetCount().incr(2L,ConsistencyLevel.QUORUM);
 ```
 
 <br/>
 ## Unwrapping entities
 ```java
-	User user = em.find(User.class,10L);
+	User user = manager.find(User.class,10L);
 
 	// Transient instance of User entity
-	User transient = em.unwrap(user);
+	User transient = manager.unwrap(user);
 ```
 
  The `unwrap()` method also accept `List` or `Set` of entities as argument

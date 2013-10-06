@@ -11,7 +11,7 @@ Example of entity:
 
 ```java
 @Entity
-public class CompleteBean
+public class UserEntity
 {
 
     @Id
@@ -37,42 +37,31 @@ public class CompleteBean
     @Column
     private Map<Integer, String> preferences;
 
-    @ManyToOne(cascade = CascadeType.ALL)
-    @JoinColumn
-    private Tweet welcomeTweet;
-
     @Column
     private Counter version;
-
-    @OneToMany(cascade = CascadeType.ALL)
-    @JoinColumn
-    private List<Tweet> favoriteTweets;
-
 }
 ```
 
 ### CQL
 <pre>
-CREATE TABLE CompleteBean(
+CREATE TABLE UserEntity(
 	age_in_years bigint,
 	name text,
-	welcomeTweet uuid,
 	label text,
 	id bigint,
-	favoriteTweets list<uuid>,
 	friends list<text>,
 	followers set<text>,
 	preferences map<int,text>,
 	PRIMARY KEY(id)
-) WITH COMMENT = 'Create table for entity "info.archinnov.achilles.test.integration.entity.CompleteBean"' 
+) WITH COMMENT = 'Create table for entity "info.archinnov.achilles.test.integration.entity.UserEntity"' 
 </pre>
 
 ### Thrift
 
 <pre> 
-create column family CompleteBean
+create column family UserEntity
 	with key_validation_class = LongType
 	and comparator = 'CompositeType(BytesType,UTF8Type,Int32Type)'
 	and default_validation_class = UTF8Type
-	and comment = 'Column family for entity info.archinnov.achilles.test.integration.entity.CompleteBean'
+	and comment = 'Column family for entity info.archinnov.achilles.test.integration.entity.UserEntity'
 </pre>			

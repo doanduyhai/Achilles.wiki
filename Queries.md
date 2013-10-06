@@ -3,7 +3,7 @@
 ### Presentation
  Slice queries in **Achilles** are designed to work along side with **[Clustered Entity]**.
 
- You can retrieve a clustered entity calling the `find()` method on an `EntityManager`, providing the compound primary key.
+ You can retrieve a clustered entity calling the `find()` method on an `PersistenceManager`, providing the compound primary key.
 
  You can also retrieve a list of clustered entities using the **Slice Query Builder**. Example
 
@@ -15,7 +15,7 @@
 // 4. excluding start clustering component (100)
 // 5. limiting the returned values to maximum 50 entities/rows
 
-List<ClusteredEntity> entities = em.sliceQuery(ClusteredEntity.class)
+List<ClusteredEntity> entities = manager.sliceQuery(ClusteredEntity.class)
                 .partitionKey(10L)
                 .fromClusterings(100)
                 .toClusterings(25)
@@ -32,7 +32,7 @@ List<ClusteredEntity> entities = em.sliceQuery(ClusteredEntity.class)
 3. Remove a range of clustered entities
 
 
- * All slice queries always start with a partition key. 
+ * All slice queries always start with a partition key/partition key components. 
  * Clustering keys are optional and can be skipped. 
  * Default ordering is ASCENDING
  * Default bounding mode is INCLUSIVE BOUNDS
@@ -46,7 +46,7 @@ Below are different **methods trees** for slice query builder
 
 ```java
 sliceQuery(ClusteredEntity.class).
-partitionKey(Object pk)
+partitionKey(Object...partitionComponents)
       fromClusterings(Object...clusterings) ||  toClusterings(Object...clusterings)
             toClusterings(Object...clusterings) ||  fromClusterings(Object...clusterings)
             ordering(OrderingMode ordering) ||
@@ -83,7 +83,7 @@ partitionKey(Object pk)
  **Query by partition key only**
 ```java
 sliceQuery(ClusteredEntity.class).
-partitionKey(Object pk) 
+partitionKey(Object...partitionComponents) 
       consistencyLevel(ConsistencyLevel consistencyLevel) ||
       get() ||
       get(int n) ||
@@ -194,9 +194,9 @@ For example:
 Example:
 
 ```java
-        String nativeQuery = "SELECT name,age_in_years FROM CompleteBean WHERE id IN(10,11)";
+        String nativeQuery = "SELECT name,age_in_years FROM UserEntity WHERE id IN(10,11)";
 
-        List<Map<String, Object>> actual = em.nativeQuery(nativeQuery).get();
+        List<Map<String, Object>> actual = manager.nativeQuery(nativeQuery).get();
 
         assertThat(actual).hasSize(2);
 
@@ -276,7 +276,7 @@ UUID date = UUIDGen.getTimeUUID();
 session.execute("CREATE TABLE test_functions(id bigint PRIMARY KEY,date timeuuid)");
         session.execute("INSERT INTO test_functions(id,date) VALUES(" + id + "," + date + ")");
 
-Map<String, Object> result = em.nativeQuery(
+Map<String, Object> result = manager.nativeQuery(
         "SELECT now(),dateOf(date),unixTimestampOf(date) FROM test_functions WHERE id="+ id).first();
 
 session.execute("DROP TABLE test_functions");
@@ -295,13 +295,13 @@ assertThat(result.get("unixTimestampOf(date)")).isNotNull().isInstanceOf(Long.cl
 
 ```java
 
-        String queryString = "SELECT * FROM CompleteBean LIMIT 3";
-        List<CompleteBean> actual = em.typedQuery(CompleteBean.class, queryString).get();
+        String queryString = "SELECT * FROM MyEntity LIMIT 3";
+        List<MyEntity> actual = manager.typedQuery(MyEntity.class, queryString).get();
 
 ```
  **Achilles** is acting as a super data mapper for native CQL3 queries. 
 
-> Please note that the returned entities are in _managed_ state, meaning that you can invoke `merge()`, `remove()` or `refresh()` on them. All eager fields that are normally fetch using `find()` may not be present. Only fields matching declared columns in the request are hydrated into the entities
+> Please note that the returned entities are in _managed_ state, meaning that you can invoke `merge()`, `remove()` or `refresh()` on thmanager. All eager fields that are normally fetch using `find()` may not be present. Only fields matching declared columns in the request are hydrated into the entities
 
  There is a mandatory requirement though on typed queries compared to native queries: **the primary key or all components of compound primary key of the entity should be present in the projection clause of the query**. This requirement is necessary because returned entities are _managed_ by **Achilles**, thus needing the primary key to be present.
 
@@ -313,8 +313,8 @@ assertThat(result.get("unixTimestampOf(date)")).isNotNull().isInstanceOf(Long.cl
 
 ```java
 
-        String queryString = "SELECT * FROM CompleteBean LIMIT 3";
-        List<CompleteBean> actual = em.rawTypedQuery(CompleteBean.class, queryString).get();
+        String queryString = "SELECT * FROM MyEntity LIMIT 3";
+        List<MyEntity> actual = manager.rawTypedQuery(MyEntity.class, queryString).get();
 
 ```
 

@@ -1,27 +1,39 @@
 **Achilles** provides some end points to integrate easily with Spring.
 
 ## XML Config
-For XML config lovers, **Achilles** exposes a `CQLEntityManagerFactoryBean` and `ThriftEntityManagerFactoryBean`. To use them, just declare the factory in your XML config file:
+For XML config lovers, **Achilles** exposes a `CQLPersistenceManagerFactoryBean` and `ThriftPersistenceManagerFactoryBean`. To use them, just declare the factory in your XML config file:
 
 ### CQL
 
 ```xml
-
-<bean id="achillesEntityManagerFactoryBean" 
-	class="info.archinnov.achilles.integration.spring.CQLEntityManagerFactoryBean">
+<!-- Configuration with contactPoints,port and keyspace -->
+<bean id="achillesPersistenceManagerFactoryBean" 	
+class="info.archinnov.achilles.integration.spring.CQLPersistenceManagerFactoryBean">
 	<property name="entityPackages" value="com.mypackage.entity"/>
 
 	<property name="contactPoints" value="localhost"/>
 	<property name="port" value="9042"/>
+	<property name="keyspaceName" value="my_keyspace"/>
 
 	<property name="consistencyLevelReadDefault" value="ONE"/>
 	<property name="consistencyLevelWriteDefault" value="QUORUM"/>
 
-	<property name="forceColumnFamilyCreation" value="true" />
-	<property name="ensureJoinConsistency" value="false" />
 	...
 </bean>
 
+<!-- Configuration with cluster and session -->
+<bean id="achillesPersistenceManagerFactoryBean" 	
+class="info.archinnov.achilles.integration.spring.CQLPersistenceManagerFactoryBean">
+	<property name="entityPackages" value="com.mypackage.entity"/>
+
+	<property name="cluster" ref="cluster"/>
+	<property name="session" ref="session"/>
+
+	<property name="consistencyLevelReadDefault" value="ONE"/>
+	<property name="consistencyLevelWriteDefault" value="QUORUM"/>
+
+	...
+</bean>
 ```
 
 ### Thrift
@@ -44,7 +56,7 @@ For XML config lovers, **Achilles** exposes a `CQLEntityManagerFactoryBean` and 
 </map>
 
 <!-- Configuration with HECTOR cluster and keyspace -->
-<bean id="achillesEntityManagerFactoryBean" class="info.archinnov.achilles.integration.spring.ThriftEntityManagerFactoryBean">
+<bean id="achillesPersistenceManagerFactoryBean" class="info.archinnov.achilles.integration.spring.ThriftPersistenceManagerFactoryBean">
 	<property name="entityPackages" value="com.mypackage.entity"/>
 
 	<property name="keyspace" ref="cassandraKeyspace"/>
@@ -58,13 +70,11 @@ For XML config lovers, **Achilles** exposes a `CQLEntityManagerFactoryBean` and 
 	<property name="consistencyLevelReadMap" value="readConsistencyMap"/>
 	<property name="consistencyLevelWriteMap" value="writeConsistencyMap"/>
 
-	<property name="forceColumnFamilyCreation" value="true" />
-	<property name="ensureJoinConsistency" value="false" />
 	...
 </bean>
 
 <!-- Configuration with host and cluster/keyspace name -->
-<bean id="achillesEntityManagerFactoryBean" class="info.archinnov.achilles.integration.spring.ThriftEntityManagerFactoryBean">
+<bean id="achillesPersistenceManagerFactoryBean" class="info.archinnov.achilles.integration.spring.ThriftPersistenceManagerFactoryBean">
 	<property name="entityPackages" value="com.mypackage.entity"/>
 
 	<property name="cassandraHost" value="localhost:9160"/>
@@ -79,18 +89,16 @@ For XML config lovers, **Achilles** exposes a `CQLEntityManagerFactoryBean` and 
 	<property name="consistencyLevelReadMap" value="readConsistencyMap"/>
 	<property name="consistencyLevelWriteMap" value="writeConsistencyMap"/>
 
-	<property name="forceColumnFamilyCreation" value="true" />
-	<property name="ensureJoinConsistency" value="false" />
 	...
 </bean>
 ```
 
 ## Java Config
 
- For those who configure their beans through Java code, you need to configure the `CQLEntityManager` or `ThriftEntityManager` manually. Sample configuration files are provided: 
+ For those who configure their beans through Java code, you need to configure the `CQLPersistenceManager` or `ThriftPersistenceManager` manually. Sample configuration files are provided: 
 
-* `info.archinnov.achilles.integration.spring.CQLEntityManagerJavaConfigSample`
-* `info.archinnov.achilles.integration.spring.ThriftEntityManagerJavaConfigSample`
+* `info.archinnov.achilles.integration.spring.CQLPersistenceManagerJavaConfigSample`
+* `info.archinnov.achilles.integration.spring.ThriftPersistenceManagerJavaConfigSample`
 
 ### CQL
 
@@ -99,7 +107,7 @@ import static info.archinnov.achilles.configuration.CQLConfigurationParameters.*
 import static info.archinnov.achilles.configuration.ConfigurationParameters.*;
 ...
 @Configuration
-public class CQLEntityManagerJavaConfigSample
+public class CQLPersistenceManagerJavaConfigSample
 {
 
     @Value("#{cassandraProperties['achilles.entity.packages']}")
@@ -159,22 +167,19 @@ public class CQLEntityManagerJavaConfigSample
     @Value("#{cassandraProperties['achilles.ddl.force.column.family.creation']}")
     private String forceColumnFamilyCreation;
 
-    @Value("#{cassandraProperties['achilles.consistency.join.check']}")
-    private String ensureJoinConsistency;
-
-    private CQLEntityManagerFactory emf;
+    private CQLPersistenceManagerFactory pmf;
 
     @PostConstruct
     public void initialize()
     {
         Map<String, Object> configMap = extractConfigParams();
-        emf = new CQLEntityManagerFactory(configMap);
+        pmf = new CQLPersistenceManagerFactory(configMap);
     }
 
     @Bean
-    public CQLEntityManager getEntityManager()
+    public CQLPersistenceManager getPersistenceManager()
     {
-        return emf.createEntityManager();
+        return pmf.createPersistenceManager();
     }
 
     private Map<String, Object> extractConfigParams()
@@ -217,8 +222,6 @@ achilles.consistency.write.default = QUORUM
 # DDL 
 achilles.ddl.force.column.family.creation = true
 
-# Join consistency
-achilles.consistency.join.check = false
 ```
 
 
@@ -229,7 +232,7 @@ import static info.archinnov.achilles.configuration.ConfigurationParameters.*;
 ...
 
 @Configuration
-public class ThriftEntityManagerJavaConfigSample
+public class ThriftPersistenceManagerJavaConfigSample
 {
 	@Value("#{cassandraProperties['achilles.entity.packages']}")
 	private String entityPackages;
@@ -258,22 +261,19 @@ public class ThriftEntityManagerJavaConfigSample
 	@Value("#{cassandraProperties['achilles.ddl.force.column.family.creation']}")
 	private String forceColumnFamilyCreation;
 
-	@Value("#{cassandraProperties['achilles.consistency.join.check']}")
-	private String ensureJoinConsistency;
-
-	private ThriftEntityManagerFactory emf;
+	private ThriftPersistenceManagerFactory pmf;
 
 	@PostConstruct
 	public void initialize()
 	{
 		Map<String, Object> configMap = extractConfigParams();
-		emf = new ThriftEntityManagerFactory(configMap);
+		pmf = new ThriftPersistenceManagerFactory(configMap);
 	}
 
 	@Bean
-	public ThriftEntityManager getEntityManager()
+	public ThriftPersistenceManager getPersistenceManager()
 	{
-		return (ThriftEntityManager) emf.createEntityManager();
+		return pmf.createPersistenceManager();
 	}
 
 	private Map<String, Object> extractConfigParams()
@@ -303,33 +303,31 @@ achilles.consistency.write.map = columnFamily1:QUORUM,columnFamily2:ALL
 # DDL 
 achilles.ddl.force.column.family.creation = true
 
-# Join consistency
-achilles.consistency.join.check = false
 ```
 
- In the above configuration class, a new `ThriftEntityManager` is created upon each invocation of `getEntityManager()`. If you want to return the same instance reach time (Singleton), tune a little bit the configuration class:
+ In the above configuration class, a new `ThriftPersistenceManager` is created upon each invocation of `getPersistenceManager()`. If you want to return the same instance reach time (Singleton), tune a little bit the configuration class:
 
 ```java
 @Configuration
-public class ThriftEntityManagerJavaConfigSample
+public class ThriftPersistenceManagerJavaConfigSample
 {
 	...
-	private ThriftEntityManagerFactory emf;
-	private ThriftEntityManager em;
+	private ThriftPersistenceManagerFactory pmf;
+	private ThriftPersistenceManager manager;
 
 
 	@PostConstruct
 	public void initialize()
 	{
 		Map<String, Object> configMap = extractConfigParams();
-		emf = new ThriftEntityManagerFactory(configMap);
-		em = (ThriftEntityManager) emf.createEntityManager();
+		pmf = new ThriftPersistenceManagerFactory(configMap);
+		manager = (ThriftPersistenceManager) pmf.createPersistenceManager();
 	}
 
 	@Bean
-	public ThriftEntityManager getEntityManager()
+	public ThriftPersistenceManager getPersistenceManager()
 	{
-		return em;
+		return manager;
 	}
 }
 ```
@@ -341,7 +339,7 @@ public class ThriftEntityManagerJavaConfigSample
 public class MyService {
 
 	@Inject
-	private CQLEntityManager em;
+	private CQLPersistenceManager manager;
 	
 	...
 }

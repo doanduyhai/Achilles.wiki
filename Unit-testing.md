@@ -13,9 +13,9 @@ public class AchillesCQLResource
 
 	public Session getNativeSession();
 
-	public CQLEntityManagerFactory getFactory();
+	public CQLPersistenceManagerFactory getPersistenceManagerFactory();
 
-	public CQLEntityManager getEm();
+	public CQLPersistenceManager getPersistenceManager();
 } 
 
 public class AchillesThriftResource
@@ -28,16 +28,18 @@ public class AchillesThriftResource
 
 	public Keyspace getKeyspace();
 
-	public ThriftEntityManagerFactory getFactory();
+	public ThriftPersistenceManagerFactory getPersistenceManagerFactory();
 
-	public ThriftEntityManager getEm();
+	public ThriftPersistenceManager getPersistenceManager();
 }
 ```
 
-As exposed above, there is a one test resource for each implementation (CQL/Thrift). The constructor accepts:
+As exposed above, there is a one test resource for each implementation (CQL3/Thrift). The constructor accepts:
 
 1. **entityPackages**: list of packages, separated by comma, for entity discovery.
     Example: `com.myproject.entity,com.myproject.core.entity`
+
+> this parameter is not mandatory for **CQL3** implementation. You can bootstrap **Achilles** without any mapped entity and use it as a plain data mapper for your native CQL3 queries
 
 2. **cleanUpSteps**: enum class indicating when tables truncate should be performed. 3 possible values `BEFORE_TEST`,`AFTER_TEST`,`BOTH`. Default value = `BOTH`
 
@@ -55,13 +57,13 @@ public class MyTest
 	public AchillesCQLResource resource = new AchillesCQLResource
 	("com.project.entity",Steps.BOTH, "table1","anotherTable");
 
-	private CQLEntityManager em = resource.getEm();
+	private CQLPersistenceManager manager = resource.getPersistenceManager();
 
 	@Test
-	public void should_do_something() throws Exception
+	public void should_test_something() throws Exception
 	{
 		...
-		em.persist(myEntity);
+		manager.persist(myEntity);
 		...
 	}
 }
@@ -70,13 +72,13 @@ public class MyTest
  In the log file, if the logger `ACHILLES_DML_STATEMENT` is activated, we can see:
 
 <pre>
-DEBUG ACHILLES_DML_STATEMENT@:truncateTable Simple query : [truncate table1] with CONSISTENCY LEVEL [ALL] 
+DEBUG ACHILLES_DML_STATEMENT@:truncateTable Simple query : [TRUNCATE table1] with CONSISTENCY LEVEL [ALL] 
 
 DEBUG ACHILLES_DML_STATEMENT@:logDMLStatement Prepared statement : [INSERT INTO table1(id,age_in_years,name,label,preferences) VALUES (?,?,?,?,?);] with CONSISTENCY LEVEL [ONE] 
 DEBUG ACHILLES_DML_STATEMENT@:logDMLStatement Prepared statement : [UPDATE achilles_counter_table SET counter_value = counter_value + ? WHERE fqcn = ? AND primary_key = ? AND property_name = ?] with CONSISTENCY LEVEL [ONE] 
 
-DEBUG ACHILLES_DML_STATEMENT@:truncateTable Simple query : [truncate table1] with CONSISTENCY LEVEL [ALL]
+DEBUG ACHILLES_DML_STATEMENT@:truncateTable Simple query : [TRUNCATE table1] with CONSISTENCY LEVEL [ALL]
 </pre>
 
-Please notice the `truncate table1` query issued **before** and **after** the test for clean up.
+Please notice the `TRUNCATE table1` query issued **before** and **after** the test for clean up.
 

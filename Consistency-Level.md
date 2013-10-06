@@ -5,9 +5,9 @@ Consistency levels can be defined statically with entity mapping using the **@Co
 <br/>
 ## Runtime setting
 
-### On EntityManager
+### On PersistenceManager
 
-For each JPA operations on the EntityManager, **Achilles** extends it to support options at runtime:
+For each operations on the PersistenceManager, **Achilles** extends it to support options at runtime:
 
 ```java
 public <T> T find(Class<T> entityClass, Object primaryKey, Options options);
@@ -49,7 +49,7 @@ public void decr(Long decrement, ConsistencyLevel writeLevel);
 <br/>
 ### On Batch level
 
-It is possible to start a batch with a custom write consistency level using the **`startBatch(ConsistencyLevel readLevel,ConsistencyLevel writeLevel)`** method. Check **[Batch Mode]** for more details.
+It is possible to start a batch with a custom write consistency level using the **`startBatch(ConsistencyLevel consistencyLevel)`** method. Check **[Batch Mode]** for more details.
 
 <br/>
 ## Settings priority
@@ -82,8 +82,8 @@ It is possible to start a batch with a custom write consistency level using the 
 		</tr>
 		<tr>
 			<td>Higher</td>
-			<td>Defined by <strong>EntityManager</strong>/by <strong>BatchMode</strong></td>
-			<td>Defined by <strong>EntityManager</strong>/by <strong>BatchMode</strong></td>
+			<td>Defined by <strong>PersistenceManager</strong>/by <strong>BatchMode</strong></td>
+			<td>Defined by <strong>PersistenceManager</strong>/by <strong>BatchMode</strong></td>
 		</tr>
 		<tr>
 			<td>Highest</td>

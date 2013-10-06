@@ -1,9 +1,9 @@
-Below is a list of operations supported by **Achilles** EntityManager:
+Below is a list of operations supported by **Achilles** PersistenceManager:
 
 ### Persist transient entity
 `persist(Object entity)` : Persist an entity.
 
-`persist(Object entity, Options options)` : persist an entity with the given **options**. All join entities with **CascadeType.PERSIST/CascadeType.ALL** will be persisted with the same consistency level (if present). If present, TTL and Timestamp values will **not** be cascaded. More details on **[Options]**
+`persist(Object entity, Options options)` : persist an entity with the given **options**. More details on **[Options]**
 
 
 > Remark: If you persist twice two instances of the same entity class and same primary key, all previous values will be removed or replaced by new ones. Example is better than words
@@ -25,11 +25,11 @@ public class UserEntity
     }
 }    
 
-em.persist(new UserEntity(10L,"jdoe","John","Doe",32));
-em.persist(new UserEntity(10L,"jdoe"));
+manager.persist(new UserEntity(10L,"jdoe","John","Doe",32));
+manager.persist(new UserEntity(10L,"jdoe"));
 ```
 
- After the second `em.persist()`, the `UserEntity` table will contain only 2 values : `userId` and `login`. Setting a value to **null** is equivalent to removing the corresponding column in Cassandra.
+ After the second `manager.persist()`, the `UserEntity` table will contain only 2 values : `userId` and `login`. Setting a value to **null** is equivalent to removing the corresponding column in Cassandra.
 
 <br/>
 ### Find entities & Get Reference on entities
@@ -60,14 +60,14 @@ there will be an unnecessary read from **Cassandra** to load eager fields first
 ### Merge modifications
 `T merge(T entity)`: merge the state of a *managed* entity. Flush the changes to **Cassandra** and return a new *managed* entity. The returned entity is in *managed* state.
 
-> **Achilles** implementation of *merge()* deviates a little bit from the JPA specs. The specs say that the entity  passed as argument of *merge()* becomes detached. With **Achilles**, the entity passed as argument remains in *managed* state and is returned by the *merge()* operation.
+> **Achilles** implementation of *merge()* is a little bit different from the JPA version. The JPA version makes the entity passed as argument of *merge()*  detached. With **Achilles**, the entity passed as argument remains in *managed* state and is returned by the *merge()* operation.
  
 Example:
 ```java
-    User user = em.find(User.class,1L);
+    User user = manager.find(User.class,1L);
     user.setFirstname("DuyHai");
 
-    User mergedUser = em.merge(user);
+    User mergedUser = manager.merge(user);
 
     // mergedUser and user are the same object
     assertTrue(mergedUser.equals(user));
@@ -77,8 +77,7 @@ Example:
 > **Calling `merge()` after setting a property of an entity to `null` will trigger removal of this entity from Cassandra**
 
 <br/>
-`T merge(T entity, Options options)`: same as _T merge(T entity)_ but using the given **options**. All join entities with **CascadeType.PERSIST/CascadeType.ALL** will be merged with the same consistency level (if present). If present, TTL and Timestamp values will be applied only to **dirty** fields and will **not** be cascaded to join entities. More details on **[Options]**
-
+`T merge(T entity, Options options)`: same as _T merge(T entity)_ but using the given **options**. More details on **[Options]**
 
 One common use case of this operation is to assign one particular field of an entity a TTL or timestamp.
 
@@ -90,19 +89,19 @@ Example:
     user.setLastname("DOAN");
     user.setFirstname("DuyHai");
 
-    user = em.merge(user);
+    user = manager.merge(user);
 
     // Make firstname dirty by setting the same value
     user.setFirstname(user.getFirstname());
 
     // Apply change to firstname with ttl = 2 secs
-    User mergedUser = em.merge(user,OptionsBuilder.withTtl(2));
+    User mergedUser = manager.merge(user,OptionsBuilder.withTtl(2));
 
     // Wait 3 secs
     Thread.sleep(3000);
 
     // Reload user state from Cassandra
-    em.refresh(mergedUser);
+    manager.refresh(mergedUser);
 
     // The firstname property now is null because it has expired due to 2secs ttl
     assertTrue(mergedUser.getFirstname() == null);
@@ -138,9 +137,6 @@ Example:
 <br/>
 `void initialize(Object entity)`: this operation is **Achilles** specific. It initializes all lazy associations for the provided entity (except **WideMap/Counter** fields of course). The entity should be in *managed* mode otherwise an **IllegalStateException** will be thrown.
 
-> **Achilles** does not recursively fetch lazy associations on join entities to avoid fetching
- all the database. If your need to initialize join entities, you should do it manually
-
 <br/>
 `void initialize(List<Object> entities)`: same as _initialize(Object entity)_ but for a list of *managed* entities
 
@@ -164,7 +160,7 @@ object. A common pattern is to call `initialize(proxy)` first before unproxying.
 
 <br/>
 ### Misc
-`Object getDelegate()`: simply return the current EntityManager instance.
+`Object getDelegate()`: simply return the current PersistenceManager instance.
 
 `Session getNativeSession()`: **CQL3** specific method which returns the underlying Java Driver core Session object
 

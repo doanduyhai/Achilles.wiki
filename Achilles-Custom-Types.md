@@ -1,4 +1,4 @@
-To support all **Cassandra** specific but powerfull features such as tunable consistency levels or counters, **Achilles** introduces custom Java types:
+To support all **Cassandra** specific but powerful features such as tunable consistency levels or counters, **Achilles** introduces custom Java types:
 
 <br/>
 #### ConsistencyLevel
@@ -84,7 +84,7 @@ public class UserEntity
 }
 
  // Creating a new user with initial popularity value set to 100
- em.persist(new UserEntity(10L,....,CounterBuilder.incr(100L));
+ manager.persist(new UserEntity(10L,....,CounterBuilder.incr(100L));
 ```
 
 <br/>
@@ -115,7 +115,7 @@ public class Options {
 }
 ```
  
- Options are used in conjunction with common Entity Manager operations `persist()`, `merge()`, `find()`, `getReference()` and `remove()`.
+ Options are used in conjunction with common Persistence Manager operations `persist()`, `merge()`, `find()`, `getReference()` and `remove()`.
 
  Normally you cannot instantiate an `Options` object yourself, you need to use the `OptionsBuilder` instead, check below.
 
@@ -129,16 +129,16 @@ public class Options {
 ```java
 Options options;
 // Consistency, TTL and timstamp
-options = OptionsBuilder.withConsistency(ALL)
+options = OptionsBuilder.withConsistency(QUORUM)
                 .ttl(10)
                 .timestamp(100L);
 
 // Consistency and TTL only
-options = OptionsBuilder.withConsistency(ALL)
+options = OptionsBuilder.withConsistency(QUORUM)
                 .ttl(10);
 
 // Consistency and Timestamp only
-options = OptionsBuilder.withConsistency(ALL)
+options = OptionsBuilder.withConsistency(QUORUM)
                 .timestamp(100L);
 
 //TTL, Consistency and Timestamp
