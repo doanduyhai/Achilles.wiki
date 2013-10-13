@@ -1,32 +1,9 @@
- Below is the procedure to install and use the Chrome Postman REST Client extension to interact with the demo
+Below is the procedure to use the HTML client for the Achilles Twitter Demo
 
-### Installing the client
+### Running the client
  
- First you need to have a recent Google Chrome browser. Then install the **[Postman REST Client]** add-on, it's free.
+You need to start the back-end first with `mvn jetty:run`. Then open your favorite browser (should be a recent one, FireFox, Chrome, Safari, or IE 9 should be fine) and go to http://localhost:8080/achillesTwitter/index.html
 
-### Importing scripts
-
- All REST requests have been prepared before hand and saved as scripts. They are saved under the **Postman_Client_Scripts** folder in the demo source:
-
-* **AchillesDemo-environment.json**: script to load environment and variable. It define the variable **{{url}}** which default to _http://localhost:8080_. You need to import it ( _Manage environments/Import_ )
-* **AchillesDemo_Users.json**: predefined collection of requests to interact with users, namely:
-    * create user
-    * follow/stop following an user
-    * get information on an user
-    * list user friends
-    * list user followers
-* **AchillesDemo_Tweets.json**: predefined collection of requests to interact with tweets, namely:
-    * post a tweet
-    * display a tweet
-    * add/remove a tweet to/from favorite list
-    * delete a tweet
-* **AchillesDemo_Lines.json**: predefined collection of requests to interact with lines, namely:
-    * list an user timeline
-    * list all user tweets
-    * list an user mentionline
-    * list all tweets for a given tag
-
-You can import all the scripts for scenarios in _Collections/Import collection_
 ### Playing scenarios
 
  The scenarios are there to illustrate the features of the twitter demo back-end and also serves as functional validation tests.
@@ -52,7 +29,7 @@ Scenario 2:
 
 Scenario 3:
  * **Richard** starts following **Helen**
- * **Helen** posts _tweet5_ : " _#Achilles_ is to _#Cassandra_ as _#Hibernate_ is to #SQL"
+ * **Helen** posts _tweet5_ : " _#Achilles_ is to _#Cassandra_ as _#ORM_ is to #SQL"
  * **Richard** should see _tweet5_ in his timeline
  * _tweet5_ should be visible in the _#Achilles_, _#Cassandra_, _#Hibernate_ and _#SQL_ taglines
  * **Helen** tweets count and followers count should be 1
@@ -96,10 +73,3 @@ Scenario 9:
  * **Helen** and **Richard** mention line should be now empty
  * **John** tweets count should be decremented 
  
-
-
- 
-
-
-
-[Postman REST Client]: https://chrome.google.com/webstore/detail/postman-rest-client/fdmmgilgnpjigdojojpjoooidkmcomcm

@@ -19,8 +19,7 @@
         * [Java Config] (https://github.com/doanduyhai/Achilles/wiki/Spring-Integration#java-config)
 <br/><br/>
 * **Entity Mapping** 
-    * [Compatible JPA Annotations] (https://github.com/doanduyhai/Achilles/wiki/Compatible-JPA-Annotations)
-    * [Achilles Custom Annotations] (https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Annotations)
+    * [Achilles Annotations] (https://github.com/doanduyhai/Achilles/wiki/Achilles-Annotations)
     * [Achilles Custom Types] (https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types)
     * [Entity Mapping] (https://github.com/doanduyhai/Achilles/wiki/Entity Mapping)
         * [Common rules] (https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#common-rules)

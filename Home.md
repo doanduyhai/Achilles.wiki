@@ -30,6 +30,9 @@
 		<version>2.0.7</version>
 	</dependency>  
  
+
+> **Warning!!! The Thrift version is experimental and will be dropped in the next major release. Please migrate to CQL3**
+
   For **Thrift** version:
  
 	<dependency>	
@@ -46,8 +49,7 @@
  2. cassandra-driver-core 1.0.2 for the **CQL** version
  3. hector-core 1.1-4 for the **Thrift** version
  3. CGLIB nodep 2.2.2 for proxy building
- 4. hibernate-jpa-2.0-api 1.0.1.Final (no reference jar for JPA 2, only vendor specific ones are available)
- 5. Jackson asl, mapper & xc 1.9.3 
+ 4. Jackson asl, mapper & xc 1.9.3 
    
   
 # 5 minutes tutorial

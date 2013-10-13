@@ -7,10 +7,6 @@ For TDD lovers, **Achilles** comes along with a **JUnit** rule to start an embed
 ```java
 public class AchillesCQLResource
 {
-	public AchillesCQLResource(String entityPackages, String... tables){...}
-
-	public AchillesCQLResource(String entityPackages, Steps cleanUpSteps, String... tables){...}
-
 	public Session getNativeSession();
 
 	public CQLPersistenceManagerFactory getPersistenceManagerFactory();
@@ -20,10 +16,6 @@ public class AchillesCQLResource
 
 public class AchillesThriftResource
 {
-	public AchillesThriftResource(String entityPackages, String... tables){...}
-
-	public AchillesThriftResource(String entityPackages, Steps cleanUpSteps, String... tables){...}
-
 	public Cluster getCluster();
 
 	public Keyspace getKeyspace();
@@ -34,16 +26,25 @@ public class AchillesThriftResource
 }
 ```
 
-As exposed above, there is a one test resource for each implementation (CQL3/Thrift). The constructor accepts:
+As exposed above, there is one test resource for each implementation (CQL3/Thrift). 
 
-1. **entityPackages**: list of packages, separated by comma, for entity discovery.
+To obtain a resource, you should use the dedicated builder:
+`AchillesCQLResourceBuilder` or `AchillesThriftResourceBuilder`. The builders exposes the following methods
+
+
+
+1. `withEntityPackage(entityPackages)`: provide a list of packages, separated by comma, for entity discovery.
     Example: `com.myproject.entity,com.myproject.core.entity`
 
-> this parameter is not mandatory for **CQL3** implementation. You can bootstrap **Achilles** without any mapped entity and use it as a plain data mapper for your native CQL3 queries
+2. `noEntityPackages()`: for **CQL3** only. It is not mandatory for **CQL3** implementation. You can bootstrap **Achilles** without any mapped entity and use it as a plain data mapper for your native CQL3 queries
 
-2. **cleanUpSteps**: enum class indicating when tables truncate should be performed. 3 possible values `BEFORE_TEST`,`AFTER_TEST`,`BOTH`. Default value = `BOTH`
+3. `tablesToTruncate(String...tables)`: list all tables to be truncated before or/and after each test
 
-3. **tables**: list of tables/column families to be truncated before/after each test
+4. `truncateBeforeTest()`: self-explanatory
+
+5. `truncateAfterTest()`: self-explanatory
+
+6. `truncateBeforeAndAfterTest()`: self-explanatory. **DEFAULT** value
 
 <br/>
 ### Usage 
@@ -54,8 +55,8 @@ public class MyTest
 {
 
 	@Rule
-	public AchillesCQLResource resource = new AchillesCQLResource
-	("com.project.entity",Steps.BOTH, "table1","anotherTable");
+	public AchillesCQLResource resource = AchillesCQLResourceBuilder.withEntityPackages
+	("com.project.entity").tablesToTruncate("table1","anotherTable").build();
 
 	private CQLPersistenceManager manager = resource.getPersistenceManager();
 

@@ -1,3 +1,55 @@
+ For bean mapping, only **field-based access type** is supported by **Achilles**. Furthermore, there is no default mapping for fields. If you want a field to be mapped, you must annotate it with `@Column`/`@Id`/`@EmbeddedId`. All fields that are not annotated by either annotations are considered transient by **Achilles**
+ 
+ Below is a list of all **Achilles** annotations. 
+
+<br/> 
+#### @Entity
+
+ Indicates that an entity is candidate for persistence. By default **Achilles** creates a table whose name is the **short class name** of the entity. If you want to specify a specific table name, set the `table` attribute.
+ 
+ Example:
+```java
+@Entity(table="users")
+public class User 
+{
+	...
+	...
+}
+```
+
+<br/>
+>	**Please note that Cassandra limits the column family name to 48 characters max.**
+
+<br/>	
+#### @Id
+
+Indicates a field to be mapped as the primary key for the entity. The primary key can be of any type, even a plain POJO. When the `name` attribute of `@Id` is given, the field will be mapped to this name. Otherwise the field name will be used.
+
+ For non **[Clustered Entity]**, the primary key also corresponds to partition key.
+
+<br/>   
+#### @EmbeddedId
+
+Indicates a field to be mapped as a compound primary key for an **clustered** entity. A valid compound primary key should be a POJO having at least 2 fields representing primary key components. When the `name` attribute of `@EmbeddedId` is given, the field will be mapped to this name. Otherwise the field name will be used.
+
+ The first component is the partition key, the remaining components are the clustering keys.
+
+ For more details, see **[Clustered Entity]** 
+
+<br/>
+#### @Column
+
+Indicates a field to be mapped by **Achilles**. When the *name* attribute of *@Column* is given, the field
+ will be mapped to this name. Otherwise the field name will be used.
+
+ Example:
+
+```java
+@Column(name = "age_in_years")
+private Long age; 
+```
+
+<br/>
 #### @Lazy
 
  When put on a **@Column** field, this annotation makes it lazy. When an entity is loaded by **Achilles**, only eager fields are loaded. Lazy fields will be loaded at runtime when the getter is invoked.

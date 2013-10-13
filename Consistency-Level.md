@@ -1,6 +1,6 @@
 ## Static definition
 
-Consistency levels can be defined statically with entity mapping using the **@Consistency** annotation. Please refer to **[Achilles Custom annotations]** for more details.
+Consistency levels can be defined statically with entity mapping using the **@Consistency** annotation. Please refer to **[Achilles Annotations]** for more details.
 
 <br/>
 ## Runtime setting
@@ -94,5 +94,5 @@ It is possible to start a batch with a custom write consistency level using the 
 </table>
 
 [Options]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#options
-[Achilles Custom annotations]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Annotations
+[Achilles Annotations]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Annotations
 [Batch Mode]: https://github.com/doanduyhai/Achilles/wiki/Batch-Mode

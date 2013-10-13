@@ -38,22 +38,14 @@ public class User {
     @Column
     private Counter tweetsCounter;
 
-    private long tweetsCount;
-
     @Column
     private Counter friendsCounter;
-
-    private long friendsCount;
 
     @Column
     private Counter followersCounter;
 
-    private long followersCount;
-
     @Column
     private Counter mentionsCounter;
-
-    private long mentionsCount;
 
     ...
 }
@@ -66,9 +58,6 @@ public class User {
  * **followersCounter**: number of people following the user
  * **mentionsCounter**: number of tweet in which the user is mentioned (good popularity indicator)
 
-
-There are also 4 primitive long fields to carry the counter values for serialization back to the front-end because the **Counter** type is a proxy.
- 
  
 ## Modeling Tweets
 ```java
@@ -133,13 +122,12 @@ public class UserRelation {
     @EmbeddedId
     protected UserKey id;
 
-    @JoinColumn
-    @ManyToMany
+    @Column
     protected User user;
 }
 ```
 
-As value, we have a `@JoinColumn` to an `User` entity. Denormalization is not an option here because `User` entity is mutable (user details can change)
+As value, we have an `User` entity. It will be serialized and stored as JSON in **Cassandra**
 
  Additionally we add a `FollowerLoginLine` which is a **value-less** clusterd entity to only index user followers login without pulling the whole `User` entity as join column.
 

@@ -11,9 +11,16 @@
  
  `WITH REPLICATION = {'class':'SimpleStrategy', 'replication_factor':1};` 
  
-### Running the demo
+### Running the demo back-end
 
 * Checkout the source code of the demo with `git clone https://github.com/doanduyhai/Achilles-Twitter-Demo.git`
 * Go to the demo folder and run it with `mvn jetty:run`
+
+### HTML client
+
+* Open your browser at http://localhost:8080/achillesTwitter/index.html
+* Navigate through each scenario
+* If needed, click on **"Reset Database"** on the top right corner to reset the database content and restart from Scenario1
+
 
 [here]: http://cassandra.apache.org/download/
