@@ -39,7 +39,7 @@ Indicates a field to be mapped as a compound primary key for an **clustered** en
 <br/>
 #### @Column
 
-Indicates a field to be mapped by **Achilles**. When the *name* attribute of *@Column* is given, the field
+Indicates a field to be mapped by **Achilles**. When the `name` attribute of `@Column` is given, the field
  will be mapped to this name. Otherwise the field name will be used.
 
  Example:
