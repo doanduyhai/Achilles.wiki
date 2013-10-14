@@ -4,7 +4,7 @@
 
 ### Keyspace creation
 
-* Connect to the server using the **cassandra-cli** client
+* Connect to the server using the **cqlsh** client
 * Create the **achilles** keyspace with the following command: 
  
  `CREATE KEYSPACE achilles`
@@ -18,7 +18,7 @@
 
 ### HTML client
 
-* Open your browser at http://localhost:8080/achillesTwitter/index.html
+* Open your browser at `http://localhost:8080/achillesTwitter/index.html`
 * Navigate through each scenario
 * If needed, click on **"Reset Database"** on the top right corner to reset the database content and restart from Scenario1
 

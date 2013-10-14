@@ -2,7 +2,7 @@ Below is the procedure to use the HTML client for the Achilles Twitter Demo
 
 ### Running the client
  
-You need to start the back-end first with `mvn jetty:run`. Then open your favorite browser (should be a recent one, FireFox, Chrome, Safari, or IE 9 should be fine) and go to http://localhost:8080/achillesTwitter/index.html
+You need to start the back-end first with `mvn jetty:run`. Then open your favorite browser (should be a recent one, FireFox, Chrome, Safari, or IE 9 should be fine) and go to `http://localhost:8080/achillesTwitter/index.html`
 
 ### Playing scenarios
 
