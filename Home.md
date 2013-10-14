@@ -27,7 +27,7 @@
 	<dependency>	
 		<groupId>info.archinnov</groupId>
 		<artifactId>achilles-cql</artifactId>
-		<version>2.0.7</version>
+		<version>2.0.8</version>
 	</dependency>  
  
 
@@ -38,7 +38,7 @@
 	<dependency>	
 		<groupId>info.archinnov</groupId>
 		<artifactId>achilles-thrift</artifactId>
-		<version>2.0.7</version>
+		<version>2.0.8</version>
 	</dependency> 
 
 
