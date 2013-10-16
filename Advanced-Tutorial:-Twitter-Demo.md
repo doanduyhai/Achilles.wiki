@@ -25,7 +25,7 @@ This application is a Twitter clone back-end and offers a restful API. An HTML c
     2. **[Playing scenarios]**
 
 
-[Twitter Demo]: :qhttp://doanduyhai.github.io/Achilles-Twitter-Demo/
+[Twitter Demo]: http://doanduyhai.github.io/Achilles-Twitter-Demo/
 [Clustered Entity]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#clustered-entity
 [Value-less Entity]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#value-less-entity
 [Counters]: https://github.com/doanduyhai/Achilles/wiki/Counters
