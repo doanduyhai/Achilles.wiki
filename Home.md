@@ -76,6 +76,6 @@ Unless required by applicable law or agreed to in writing, software distributed 
 
 [5 minutes Tutorial]: https://github.com/doanduyhai/Achilles/wiki/5-minutes-Tutorial
 [Quick Reference]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference
-[Twitter Demo]: https://github.com/doanduyhai/Achilles-Twitter-Demo
+[Twitter Demo]: http://http://doanduyhai.github.io/Achilles-Twitter-Demo/
 [Advanced Tutorial]: https://github.com/doanduyhai/Achilles/wiki/Advanced-Tutorial:-Twitter-Demo
 [Datastax Java Driver]: https://github.com/datastax/java-driver
