@@ -51,12 +51,13 @@ If none is provided, **Achilles** will use a default Jackson **ObjectMapper** wi
 
 * **achilles.cassandra.connection.contactPoints**: comma separated list of contact points/hosts of the cluster 
 * **achilles.cassandra.connection.port**: port for native protocole. **Default = 9042** 
-* **achilles.cassandra.keyspace.name**: keyspace name
 
 * **achilles.cassandra.cluster**: pre-built java driver core `Cluster` object
 * **achilles.cassandra.native.session**: pre-built java driver core `Session` object
 
-Either **achilles.cassandra.cluster/achilles.cassandra.native.session** or **achilles.cassandra.connection.contactPoints/achilles.cassandra.connection.port/achilles.cassandra.keyspace.name** parameters should be provided 
+* **achilles.cassandra.keyspace.name** (MANDATORY): keyspace name
+
+Either **achilles.cassandra.cluster/achilles.cassandra.native.session** or **achilles.cassandra.connection.contactPoints/achilles.cassandra.connection.port** parameters should be provided 
 
 ##### Compression
 
