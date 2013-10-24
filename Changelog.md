@@ -1,4 +1,3 @@
-# Changes log
 * **2.0.8**:
     * Provide an HTML client (AngularJS) for the Twitter Demo
     * Fixes #34 When it is impossible to call a setter on an entity, Achilles should report a better error
