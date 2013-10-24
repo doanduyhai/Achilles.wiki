@@ -5,7 +5,7 @@
 
 ### Spreading Tags and Mentions
 
-When a tweet contains hashtags ( **#tag** ) or mentions users ( **@login** ), we must add a copy of this tweet:
+When a tweet contains hashtags ( **#tag** ) or mentions users ( **`@login`** ), we must add a copy of this tweet:
 
 * to the **#tag** list of tweets, called **tagline**
 * to the user **mentionline**

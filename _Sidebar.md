@@ -1,95 +1,191 @@
-[**Home**](https://github.com/doanduyhai/Achilles/wiki)
+[**Home**][Home]
 
-* [5 minutes tutorial] (https://github.com/doanduyhai/Achilles/wiki/5-minutes-Tutorial)
+* [Changelog]
 
-* [Quick Reference] (https://github.com/doanduyhai/Achilles/wiki/Quick-Reference) 
+* [5 minutes tutorial]
 
-* [Advanced Tutorial: Twitter Demo] (https://github.com/doanduyhai/Achilles/wiki/Advanced-Tutorial:-Twitter-Demo)
+* [Quick Reference]
+
+* [Advanced Tutorial: Twitter Demo]
+
+* [Unit Testing]
 
 * **Bootstraping Achilles**
     * **Configuration Parameters** 
-        * [Common parameters] (https://github.com/doanduyhai/Achilles/wiki/Configuration-Parameters#common)
-        * [CQL parameters] (https://github.com/doanduyhai/Achilles/wiki/Configuration-Parameters#cql-parameters)
-        * [Thrift parameters] (https://github.com/doanduyhai/Achilles/wiki/Configuration-Parameters#thrift-parameters)
-        * [CQL configuration] (https://github.com/doanduyhai/Achilles/wiki/Configuration-Parameters#cql)
-        * [Thrift configuration] (https://github.com/doanduyhai/Achilles/wiki/Configuration-Parameters#thrift)
+        * [Common parameters][Common Config Params]
+        * [CQL parameters]
+        * [Thrift parameters]
+        * [CQL configuration]
+        * [Thrift configuration]
     <br/><br/>
     * **Spring Integration**
-        * [XML Config] (https://github.com/doanduyhai/Achilles/wiki/Spring-Integration#xml-config)
-        * [Java Config] (https://github.com/doanduyhai/Achilles/wiki/Spring-Integration#java-config)
+        * [XML Config]
+        * [Java Config]
 <br/><br/>
 * **Entity Mapping** 
-    * [Achilles Annotations] (https://github.com/doanduyhai/Achilles/wiki/Achilles-Annotations)
-    * [Achilles Custom Types] (https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types)
-    * [Entity Mapping] (https://github.com/doanduyhai/Achilles/wiki/Entity Mapping)
-        * [Common rules] (https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#common-rules)
-        * [Collection & Map support] (https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#collection-and-map-support)
-        * [Enum Type] (https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#enum-type)
-        * [Counter type] (https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#counter-type)
-        * [Consistency Level] (https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#consistency-level)
-        * [Clustered Entity] (https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#clustered-entity)
-        * [Composite Partition Key] (https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#composite-partition-key)
-        * [Value-less Entity] (https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#value-less-entity)
-        * [TimeUUID] (https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#time-uuid)
-    * [DDL Script Generation] (https://github.com/doanduyhai/Achilles/wiki/DDL-Scripts-Generation)
-    * [DML Statement Display] (https://github.com/doanduyhai/Achilles/wiki/DML-Statement-Display)
+    * [Achilles Annotations]
+    * [Achilles Custom Types]
+    * [Entity Mapping]
+        * [Common rules][Common mapping rules]
+        * [Collection & Map support][Entity collection and map support] 
+        * [Enum Type]
+        * [Counter type]
+        * [Consistency Level]
+        * [Clustered Entity]
+        * [Composite Partition Key]
+        * [Value-less Entity]
+        * [TimeUUID]
+    * [DDL Script Generation]
+    * [DML Statement Display]
 <br/><br/>
 * **Persistence Manager**
-    * [Thread-safety & State] (https://github.com/doanduyhai/Achilles/wiki/Thread-safety-and-state)
-    * [Operations] (https://github.com/doanduyhai/Achilles/wiki/Persistence-Manager-Operations)
-    * [Lazy Loading] (https://github.com/doanduyhai/Achilles/wiki/Lazy-Loading)
-    * [Collection & Map support] (https://github.com/doanduyhai/Achilles/wiki/Collections-and-Map-Support)
-    * [Dirty Checking] (https://github.com/doanduyhai/Achilles/wiki/Dirty-Checking)
+    * [Thread-safety & State]
+    * [Operations]
+    * [Lazy Loading]
+    * [Collection & Map support]
+    * [Dirty Checking]
 <br/><br/>
 * **Queries**
-    * [Slice Query] (https://github.com/doanduyhai/Achilles/wiki/Queries#slice-query)
-        * [Presentation] (https://github.com/doanduyhai/Achilles/wiki/Queries#presentation)
-        * [API] (https://github.com/doanduyhai/Achilles/wiki/Queries#api)
-        * [Clustering components validation rules] (https://github.com/doanduyhai/Achilles/wiki/Queries#clustering-components-validation-rules)
-        * [Clustering components ordering rules] (https://github.com/doanduyhai/Achilles/wiki/Queries#clustering-components-ordering-rules)
-        * [Known limitations] (https://github.com/doanduyhai/Achilles/wiki/Queries#known-limitations)
-    * [Native Query] (https://github.com/doanduyhai/Achilles/wiki/Queries#native-query)
-        * [Usage] (https://github.com/doanduyhai/Achilles/wiki/Queries#usage)
-        * [CQL3 Functions Mapping] (https://github.com/doanduyhai/Achilles/wiki/Queries#mapping-of-cql3-functions)
-    * [Typed Query] (https://github.com/doanduyhai/Achilles/wiki/Queries#typed-query)
-        * [Normal] (https://github.com/doanduyhai/Achilles/wiki/Queries#normal-typed-query)
-        * [Raw] (https://github.com/doanduyhai/Achilles/wiki/Queries#raw-typed-query)
+    * [Slice Query]
+        * [Presentation][Slice query presentation]
+        * [API][Slice query API]
+        * [Clustering components validation rules]
+        * [Clustering components ordering rules]
+        * [Known limitations][Slice query known limitations]
+    * [Native Query]
+        * [Usage][Native query usage]
+        * [CQL3 Functions Mapping]
+    * [Typed Query]
+        * [Normal][Normal typed query]
+        * [Raw][Raw typed query]
 <br/><br/>
 * **Counters**
-    * [API] (https://github.com/doanduyhai/Achilles/wiki/Counters#api)
-    * [Implementation] (https://github.com/doanduyhai/Achilles/wiki/Counters#implementation-details)
-    * [Immediate flushing] (https://github.com/doanduyhai/Achilles/wiki/Counters#immediate-flushing)
-    * [Technical limitations] (https://github.com/doanduyhai/Achilles/wiki/Counters#technical-limitation)
+    * [API][Counter API]
+    * [Implementation][Counter Implementation]
+    * [Immediate flushing][Counter immediate flushing]
+    * [Technical limitations][Counter technical limitations]
 <br/><br/>
 * **Consistency Level**
-    * [Static definition] (https://github.com/doanduyhai/Achilles/wiki/Consistency-Level#static-definition)
-    * [Runtime setting] (https://github.com/doanduyhai/Achilles/wiki/Consistency-Level#runtime-setting)
-    * [Settings priority] (https://github.com/doanduyhai/Achilles/wiki/Consistency-Level#settings-priority)
+    * [Static definition][Consistency static definition]
+    * [Runtime setting][Consistency runtime setting]
+    * [Settings priority][Consistency settings priority]
 <br/><br/>
 * **TTL & Timestamp**
-    * [Setting TTL on entity] (https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#setting-ttl-on-an-entity)
-    * [Setting TTL on field] (https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#setting-ttl-on-individual-field)
-    * [Setting Timestamp on entity] (https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#setting-timestamp-on-an-entity)
-    * [Setting Timestamp on field] (https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#setting-timestamp-on-individual-field)
-    * [Setting multiple options] (https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#setting-multiple-options)
+    * [Setting TTL on entity]
+    * [Setting TTL on field]
+    * [Setting Timestamp on entity]
+    * [Setting Timestamp on field]
+    * [Setting multiple options]
 <br/><br/>
 * **Batch Mode**
-    * [Batch mutations] (https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#batch-mutations)
-    * [Implementation details] (https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#implementation-details)
-    * [Usage] (https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#usage)
-    * [Exception & recovery] (https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#exception-and-recovery)
-    * [Batch consistency level] (https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#batch-consistency-level)
-    * [Atomicity] (https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#atomicity)
+    * [Batch mutations]
+    * [Implementation details][Batch implementation details]
+    * [Usage][Batch usage]
+    * [Exception & recovery][Batch exception and recovery]
+    * [Batch consistency level]
+    * [Atomicity][Batch atomicity]
 <br/><br/>
 * **Working with proxified entities**
-    * [Un-Wrapping] (https://github.com/doanduyhai/Achilles/wiki/Working-with-proxified-entities#un-wrapping)
-    * [Forced initialization] (https://github.com/doanduyhai/Achilles/wiki/Working-with-proxified-entities#forced-initialization)
+    * [Un-Wrapping]
+    * [Forced initialization]
 <br/><br/>
 * **JSON Serialization**
-    * [Default configuration] (https://github.com/doanduyhai/Achilles/wiki/JSON-Serialization#default-configuration) 
-    * [Custom Object Mapper] (https://github.com/doanduyhai/Achilles/wiki/JSON-Serialization#custom-object-mapper)
-    * [Custom Object Mapper Factory] (https://github.com/doanduyhai/Achilles/wiki/JSON-Serialization#custom-object-mapper-factory) 
+    * [Serialization default configuration]
+    * [Custom Object Mapper]
+    * [Custom Object Mapper Factory]
 <br/><br/>
-* [Unit Testing] (https://github.com/doanduyhai/Achilles/wiki/Unit-testing)
-* [RoadMap] (https://github.com/doanduyhai/Achilles/wiki/RoadMap)
-* [FAQs](https://github.com/doanduyhai/Achilles/wiki/FAQs)
+* [RoadMap]
+* [FAQs]
+
+[Home]: https://github.com/doanduyhai/Achilles/wiki
+
+[Changelog]: https://github.com/doanduyhai/Achilles/wiki/Changelog
+
+[5 minutes tutorial]: https://github.com/doanduyhai/Achilles/wiki/5-minutes-Tutorial
+
+[Quick Reference]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference
+
+[Advanced Tutorial: Twitter Demo]: https://github.com/doanduyhai/Achilles/wiki/Advanced-Tutorial:-Twitter-Demo
+
+[Unit Testing]: https://github.com/doanduyhai/Achilles/wiki/Unit-testing
+
+[Common Config Params]: https://github.com/doanduyhai/Achilles/wiki/Configuration-Parameters#common
+[CQL parameters]: https://github.com/doanduyhai/Achilles/wiki/Configuration-Parameters#cql-parameters
+[Thrift parameters]: https://github.com/doanduyhai/Achilles/wiki/Configuration-Parameters#thrift-parameters
+[CQL configuration]: https://github.com/doanduyhai/Achilles/wiki/Configuration-Parameters#cql
+[Thrift configuration]: https://github.com/doanduyhai/Achilles/wiki/Configuration-Parameters#thrift
+
+[XML Config]: https://github.com/doanduyhai/Achilles/wiki/Spring-Integration#xml-config
+[Java Config]: https://github.com/doanduyhai/Achilles/wiki/Spring-Integration#java-config
+
+[Achilles Annotations]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Annotations
+[Achilles Custom Types]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types
+
+[Entity Mapping]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping
+[Common mapping rules]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#common-rules
+[Entity collection and map support]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#collection-and-map-support
+[Enum Type]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#enum-type
+[Counter type]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#counter-type
+[Consistency Level]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#consistency-level
+[Clustered Entity]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#clustered-entity
+[Composite Partition Key]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#composite-partition-key
+[Value-less Entity]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#value-less-entity
+[TimeUUID]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#time-uuid
+
+[DDL Script Generation]: https://github.com/doanduyhai/Achilles/wiki/DDL-Scripts-Generation
+[DML Statement Display]: https://github.com/doanduyhai/Achilles/wiki/DML-Statement-Display
+
+[Thread-safety & State]: https://github.com/doanduyhai/Achilles/wiki/Thread-safety-and-state
+
+[Operations]: https://github.com/doanduyhai/Achilles/wiki/Persistence-Manager-Operations
+[Lazy Loading]: https://github.com/doanduyhai/Achilles/wiki/Lazy-Loading
+[Collection & Map support]: https://github.com/doanduyhai/Achilles/wiki/Collections-and-Map-Support
+[Dirty Checking]: https://github.com/doanduyhai/Achilles/wiki/Dirty-Checking
+
+[Slice Query]: https://github.com/doanduyhai/Achilles/wiki/Queries#slice-query
+[Slice query presentation]: https://github.com/doanduyhai/Achilles/wiki/Queries#presentation
+[Slice query API]: https://github.com/doanduyhai/Achilles/wiki/Queries#api
+[Clustering components validation rules]: https://github.com/doanduyhai/Achilles/wiki/Queries#clustering-components-validation-rules
+[Clustering components ordering rules]: https://github.com/doanduyhai/Achilles/wiki/Queries#clustering-components-ordering-rules
+[Slice query known limitations]: https://github.com/doanduyhai/Achilles/wiki/Queries#known-limitations
+
+[Native Query]: https://github.com/doanduyhai/Achilles/wiki/Queries#native-query
+[Native query usage]: https://github.com/doanduyhai/Achilles/wiki/Queries#usage
+[CQL3 Functions Mapping]: https://github.com/doanduyhai/Achilles/wiki/Queries#mapping-of-cql3-functions
+
+[Typed Query]: https://github.com/doanduyhai/Achilles/wiki/Queries#typed-query
+[Normal typed query]: https://github.com/doanduyhai/Achilles/wiki/Queries#normal-typed-query
+[Raw typed query]: https://github.com/doanduyhai/Achilles/wiki/Queries#raw-typed-query
+
+[Counter API]: https://github.com/doanduyhai/Achilles/wiki/Counters#api
+[Counter implementation]: https://github.com/doanduyhai/Achilles/wiki/Counters#implementation-details
+[Counter immediate flushing]: https://github.com/doanduyhai/Achilles/wiki/Counters#immediate-flushing
+[Counter technical limitations]: https://github.com/doanduyhai/Achilles/wiki/Counters#technical-limitation
+
+[Consistency static definition]: https://github.com/doanduyhai/Achilles/wiki/Consistency-Level#static-definition
+[Consistency runtime setting]: https://github.com/doanduyhai/Achilles/wiki/Consistency-Level#runtime-setting
+[Consistency settings priority]: https://github.com/doanduyhai/Achilles/wiki/Consistency-Level#settings-priority
+
+[Setting TTL on entity]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#setting-ttl-on-an-entity
+[Setting TTL on field]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#setting-ttl-on-individual-field
+[Setting Timestamp on entity]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#setting-timestamp-on-an-entity
+[Setting Timestamp on field]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#setting-timestamp-on-individual-field
+[Setting multiple options]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#setting-multiple-options
+
+[Batch mutations]: https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#batch-mutations
+[Batch implementation details]: https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#implementation-details
+[Batch usage]: https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#usage
+[Batch exception and recovery]: https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#exception-and-recovery
+[Batch consistency level]: https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#batch-consistency-level)
+[Batch atomicity]: https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#atomicity
+
+[Un-Wrapping]: https://github.com/doanduyhai/Achilles/wiki/Working-with-proxified-entities#un-wrapping
+[Forced initialization]: https://github.com/doanduyhai/Achilles/wiki/Working-with-proxified-entities#forced-initialization
+
+[Serialization default configuration]: https://github.com/doanduyhai/Achilles/wiki/JSON-Serialization#default-configuration
+[Custom Object Mapper]: https://github.com/doanduyhai/Achilles/wiki/JSON-Serialization#custom-object-mapper
+[Custom Object Mapper Factory]: https://github.com/doanduyhai/Achilles/wiki/JSON-Serialization#custom-object-mapper-factory
+
+[RoadMap]: https://github.com/doanduyhai/Achilles/wiki/RoadMap
+
+[FAQs]: https://github.com/doanduyhai/Achilles/wiki/FAQs

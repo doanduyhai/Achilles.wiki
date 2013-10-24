@@ -2,7 +2,7 @@ Upon invocation of `find()` or `getReference()` on the PersistenceManager, **Ach
 
 Lazy fields are:
 
- * fields annotated with **@Lazy**
+ * fields annotated with **`@Lazy`**
  * fields of **Counter** type
 
 Collection and maps, if configured as eager, will be fetched **entirely** in memory.

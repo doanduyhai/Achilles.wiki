@@ -167,8 +167,8 @@ rating.getLikesCount().incr();
  For clustered counters **Achilles** creates a dedicated counter column family to store the counter values.
  A clustered counter entity is defined as an entity
 
- 1. Having an `@EmbeddedID`
- 2. Having one unique `@Column` of **Counter** type
+ 1. Having an **`@EmbeddedID`**
+ 2. Having one unique **`@Column`** of **Counter** type
 
 Example:
 

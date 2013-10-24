@@ -1,4 +1,4 @@
- For bean mapping, only **field-based access type** is supported by **Achilles**. Furthermore, there is no default mapping for fields. If you want a field to be mapped, you must annotate it with `@Column`/`@Id`/`@EmbeddedId`. All fields that are not annotated by either annotations is considered transient by **Achilles**
+ For bean mapping, only **field-based access type** is supported by **Achilles**. Furthermore, there is no default mapping for fields. If you want a field to be mapped, you must annotate it with **`@Column`**/**`@Id`**/**`@EmbeddedId`**. All fields that are not annotated by either annotations is considered transient by **Achilles**
 <br/>
 ## Common rules
 
@@ -8,13 +8,13 @@
   
 ### Entity matching
 * **Achilles** entities must conform to _JavaBean convention_ with respect to accessors.
-* A Java bean is candidate to be an **Achilles** entity if it is annotated with `@Entity`/`@Table` or both
-* All entities must have at least one field annotated with `@Id` or `@EmbeddedId`. This represents the entity primary key and maps to **Cassandra** partition key/compound primary key
+* A Java bean is candidate to be an **Achilles** entity if it is annotated with **`@Entity`**/**`@Table`** or both
+* All entities must have at least one field annotated with **`@Id`** or **`@EmbeddedId`**. This represents the entity primary key and maps to **Cassandra** partition key/compound primary key
 
 <br/>
 ### Table name/Column family name
 
-* If the attribute _name_ is provided by the **@Table** annotation, it will be used as table/column family name in **Cassandra** for the entity
+* If the attribute _name_ is provided by the **`@Table`** annotation, it will be used as table/column family name in **Cassandra** for the entity
 * Otherwise, the table/column family name is derived from the entity class name (not fully qualified name) by replacing all **"."** characters by **"_"**
 
 In any case, the provided or derived table/column family name should match the regexp pattern : `[a-zA-Z0-9_]{1,48}`
@@ -48,8 +48,9 @@ Inferred table/column family name = **another_entity**
 <br/>
 ### Field mapping
 
-* A field is managed by **Achilles** if it is annotated with `@Column`/`@Id`/`@EmbeddedId`
+* A field is managed by **Achilles** if it is annotated with **`@Column`**/**`@Id`**/**`@EmbeddedId`**
 * Below is the mapping between Java types and **Cassandra** serializers by **Achilles**:
+
 <table border="1">
 	<thead>
 		<tr>
@@ -134,9 +135,9 @@ Any object that does not belong to supported native types will be serialized as 
 ##### Column name
 
 * By default, the column name in **Cassandra** is the same as the entity field name.
-* The column name in **Cassandra** can be overridden by providing the _name_ attribute on the **@Column** annotation. 
+* The column name in **Cassandra** can be overridden by providing the _name_ attribute on the **`@Column`** annotation. 
 
-> On `@Id/@EmbeddedId` fiels, you can override the column name by adding a `@Column` annotation.
+> On **`@Id/@EmbeddedId`** fiels, you can override the column name by adding a **`@Column`** annotation.
 
 Examples:
 
@@ -162,7 +163,7 @@ Column name in **Cassandra** = **age_in_year**
 ##### Lazy/Eager loading
 
 * By default, all fields are fetched eagerly by **Achilles** 
-* To enable lazy loading, you can annotated a field with the **@Lazy** annotation.
+* To enable lazy loading, you can annotated a field with the **`@Lazy`** annotation.
 
 Example:
 
@@ -223,7 +224,7 @@ For more details, see **[Counters]**
 <br/>
 ## Consistency Level
 
-* Consistency levels can be defined on the entity or a field using the **@Consistency** annotation
+* Consistency levels can be defined on the entity or a field using the **`@Consistency`** annotation
 * Consistency levels defined on the entity apply to all fields 
 * Consistency levels can be overriden on **Counter** fields and only those fields
 * Consistency levels can be overriden at runtime
@@ -258,7 +259,7 @@ public class UseEntity {
 
  Apart from classic entity mapping, **Achilless** does also support **Cassandra** wide row structures. For this you need to define a clustered entity.
 
- A **clustered entity** is an entity having an `@EmbeddedId` field representing a compound primary key. The `@EmbeddedId` class should exposes at least 2 fields annotated with the `@Order` annotation, defining the respective clustering components and partition key.  
+ A **clustered entity** is an entity having an **`@EmbeddedId`** field representing a compound primary key. The **`@EmbeddedId`** class should exposes at least 2 fields annotated with the **`@Order`** annotation, defining the respective clustering components and partition key.  
 
 
 Example:
@@ -305,9 +306,9 @@ CREATE TABLE TimeLineEntity (
 )
 </pre>
 
-> The field annotated with `@Order(1)` is the **partition key** by default. You need not add any `@PartitionKey` annotation on it. Remaining fields annotated with `@Order(n)` are **clustering components**.
+> The field annotated with **`@Order(1)`** is the **partition key** by default. You need not add any **`@PartitionKey`** annotation on it. Remaining fields annotated with **`@Order(n)`** are **clustering components**.
 
-> The `@Order(n)` index *n* is 1-based (starts at 1) and not 0-based
+> The **`@Order(n)`** index *n* is 1-based (starts at 1) and not 0-based
 
 > Please notice that column names are **case-insensitive** in CQL3
 
@@ -325,7 +326,7 @@ create column family TimeLineEntity
 
 <br/><br/>
 ## Composite Partition Key
-It is possible to define composite partition key with **Achilles**. First you need to define a compound primary key class with `@EmbeddedId`, then use the `@PartitionKey` annotation on each component which is part of the composite partition key.
+It is possible to define composite partition key with **Achilles**. First you need to define a compound primary key class with **`@EmbeddedId`**, then use the **`@PartitionKey`** annotation on each component which is part of the composite partition key.
 
 > It is possible to define a composite partition key on normal or clustered entity
 
@@ -383,12 +384,12 @@ public class EntityWithCompositePartitionKey {
 <br/>
 ## Value-less Entity
 
- **Achilles** does support entity with only `@Id`/`@EmbeddedId` fields. They are called **value-less** entities. A common use case for value-less entities is indexing data.
+ **Achilles** does support entity with only **`@Id`**/**`@EmbeddedId`** fields. They are called **value-less** entities. A common use case for value-less entities is indexing data.
 
 <br/>
 ## Time UUID
 
-To map a Java `UUID` type to **Cassandra** `timeuuid` type, you need to add the `@TimeUUID` annotation on the target field.
+To map a Java `UUID` type to **Cassandra** `timeuuid` type, you need to add the **`@TimeUUID`** annotation on the target field.
 
 [Slice Queries]: https://github.com/doanduyhai/Achilles/wiki/Queries#slice-query
 [Join columns]: https://github.com/doanduyhai/Achilles/wiki/Join-Columns-&-Cascading

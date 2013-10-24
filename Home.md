@@ -1,4 +1,4 @@
-[[assets/Achilles_New_Logo.png]]
+![Achilles](./assets/Achilles_New_Logo.png)
 
 <br/>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[![Build Status](https://travis-ci.org/doanduyhai/Achilles.png?branch=master)](https://travis-ci.org/doanduyhai/Achilles)

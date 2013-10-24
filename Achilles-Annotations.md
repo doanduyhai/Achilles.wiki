@@ -1,4 +1,4 @@
- For bean mapping, only **field-based access type** is supported by **Achilles**. Furthermore, there is no default mapping for fields. If you want a field to be mapped, you must annotate it with `@Column`/`@Id`/`@EmbeddedId`. All fields that are not annotated by either annotations are considered transient by **Achilles**
+ For bean mapping, only **field-based access type** is supported by **Achilles**. Furthermore, there is no default mapping for fields. If you want a field to be mapped, you must annotate it with **`@Column`**/**`@Id`**/**`@EmbeddedId`**. All fields that are not annotated by either annotations are considered transient by **Achilles**
  
  Below is a list of all **Achilles** annotations. 
 
@@ -23,14 +23,14 @@ public class User
 <br/>	
 #### @Id
 
-Indicates a field to be mapped as the primary key for the entity. The primary key can be of any type, even a plain POJO. When the `name` attribute of `@Id` is given, the field will be mapped to this name. Otherwise the field name will be used.
+Indicates a field to be mapped as the primary key for the entity. The primary key can be of any type, even a plain POJO. When the `name` attribute of **`@Id`** is given, the field will be mapped to this name. Otherwise the field name will be used.
 
  For non **[Clustered Entity]**, the primary key also corresponds to partition key.
 
 <br/>   
 #### @EmbeddedId
 
-Indicates a field to be mapped as a compound primary key for an **clustered** entity. A valid compound primary key should be a POJO having at least 2 fields representing primary key components. When the `name` attribute of `@EmbeddedId` is given, the field will be mapped to this name. Otherwise the field name will be used.
+Indicates a field to be mapped as a compound primary key for an **clustered** entity. A valid compound primary key should be a POJO having at least 2 fields representing primary key components. When the `name` attribute of **`@EmbeddedId`** is given, the field will be mapped to this name. Otherwise the field name will be used.
 
  The first component is the partition key, the remaining components are the clustering keys.
 
@@ -39,7 +39,7 @@ Indicates a field to be mapped as a compound primary key for an **clustered** en
 <br/>
 #### @Column
 
-Indicates a field to be mapped by **Achilles**. When the `name` attribute of `@Column` is given, the field
+Indicates a field to be mapped by **Achilles**. When the `name` attribute of **`@Column`** is given, the field
  will be mapped to this name. Otherwise the field name will be used.
 
  Example:
@@ -52,7 +52,7 @@ private Long age;
 <br/>
 #### @Lazy
 
- When put on a **@Column** field, this annotation makes it lazy. When an entity is loaded by **Achilles**, only eager fields are loaded. Lazy fields will be loaded at runtime when the getter is invoked.
+ When put on a **`@Column`** field, this annotation makes it lazy. When an entity is loaded by **Achilles**, only eager fields are loaded. Lazy fields will be loaded at runtime when the getter is invoked.
 
   
  A *lazy* Collection or Map field will be loaded entirely when the getter is invoked.
@@ -61,7 +61,7 @@ private Long age;
 <br/>
 #### @Order
 
- This annotation is used to define components for compound primary keys. It should be used in a class which is an `@EmbeddedId` for an entity.
+ This annotation is used to define components for compound primary keys. It should be used in a class which is an **`@EmbeddedId`** for an entity.
  
  The annotation requires the value attribute to indicates the order of the current component in the key. Example:
 
@@ -96,7 +96,7 @@ public class MyEntity
 
 This annotation indicates which component is part of the partition key for a compound primary key.
 
-If you have a simple partition key, this annotation is optional. By default the component having `@Order(1)` is considered by **Achilles** as default partition key. If you have a composite partition key with many components, add this annotation on each of them.
+If you have a simple partition key, this annotation is optional. By default the component having **`@Order(1)`** is considered by **Achilles** as default partition key. If you have a composite partition key with many components, add this annotation on each of them.
 
 ```java
 @Entity
@@ -128,7 +128,7 @@ public class MyEntity
 
  In the above example, `id` and `type` are part of the composite partition key. `date` is the clustering key.
 
-> Remark: all fields annotated with `@PartitionKey` should be consecutive with respect to their ordering. Failing this condition will raise an exception during **Achilles** bootstrap
+> Remark: all fields annotated with **`@PartitionKey`** should be consecutive with respect to their ordering. Failing this condition will raise an exception during **Achilles** bootstrap
 
 <br/>
 #### @Consistency

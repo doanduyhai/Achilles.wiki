@@ -89,7 +89,7 @@ public class Biography
 	//Getters and Setters
 }
 ```
- All fields are eagerly fetched except the *favoriteTags* list annotated by **@Lazy**. 
+ All fields are eagerly fetched except the *favoriteTags* list annotated by **`@Lazy`**. 
  The list will be loaded **entirely** when calling *getFavoriteTags()*.
 	
 ### Usage #
@@ -145,7 +145,7 @@ assertEquals("achilles",foundUser.getFavoriteTags().get(3));
 
 ### Clustered entities
 
- To use **Cassandra** native wide rows structure, you can define a **clustered entity**. An entity is **clustered** when it has an `@EmbeddedId` which is an object representing a compound primary key:
+ To use **Cassandra** native wide rows structure, you can define a **clustered entity**. An entity is **clustered** when it has an **`@EmbeddedId`** which is an object representing a compound primary key:
 
 1. the first component represents the partition key (or row id in term of storage engine)
 2. the following components are called **clustering** components and represent column name in the storage engine

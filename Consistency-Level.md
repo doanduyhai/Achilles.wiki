@@ -1,6 +1,6 @@
 ## Static definition
 
-Consistency levels can be defined statically with entity mapping using the **@Consistency** annotation. Please refer to **[Achilles Annotations]** for more details.
+Consistency levels can be defined statically with entity mapping using the **`@Consistency`** annotation. Please refer to **[Achilles Annotations]** for more details.
 
 <br/>
 ## Runtime setting
