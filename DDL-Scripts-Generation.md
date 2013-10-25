@@ -42,7 +42,7 @@ public class UserEntity
 }
 ```
 
-### CQL
+## CQL
 <pre>
 CREATE TABLE UserEntity(
 	age_in_years bigint,
@@ -56,7 +56,9 @@ CREATE TABLE UserEntity(
 ) WITH COMMENT = 'Create table for entity "info.archinnov.achilles.test.integration.entity.UserEntity"' 
 </pre>
 
-### Thrift
+<br/>
+
+## Thrift
 
 <pre> 
 create column family UserEntity
