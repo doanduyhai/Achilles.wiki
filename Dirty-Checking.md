@@ -21,10 +21,10 @@
   <td width=80 style='width:60pt'><strong>List</strong></td>
   <td width=80 style='width:60pt'><strong>Set</strong></td>
   <td width=80 style='width:60pt'><strong>Map</strong></td>
-  <td class=xl66 width=80 style='width:60pt'><strong>Collection.<br>iterator</strong></td>
-  <td class=xl66 width=80 style='width:60pt'><strong>List.<br>iterator</strong></td>
-  <td class=xl66 width=80 style='width:60pt'><strong>List.<br>listIterator</strong></td>
-  <td class=xl66 width=80 style='width:60pt'><strong>Set.<br>iterator</strong></td>
+  <td class=xl66 width=80 style='width:60pt'><strong>Collection.iterator</strong></td>
+  <td class=xl66 width=80 style='width:60pt'><strong>List.iterator</strong></td>
+  <td class=xl66 width=80 style='width:60pt'><strong>List.listIterator</strong></td>
+  <td class=xl66 width=80 style='width:60pt'><strong>Set.iterator</strong></td>
  </tr>
  <tr height=20 style='height:15.0pt'>
   <td height=20 class=xl65 style='height:15.0pt'><strong>add()</strong></td>
@@ -173,29 +173,29 @@
  <col width=119 style='mso-width-source:userset;mso-width-alt:4352;width:89pt'>
  <tr height=60 style='height:45.0pt'>
   <td height=60 width=82 style='height:45.0pt;width:62pt'></td>
-  <td class=xl66 width=132 style='width:99pt'><strong>Map.<br>entrySet</strong></td>
-  <td class=xl66 width=99 style='width:74pt'><strong>Map.<br>entrySet.<br>iterator</strong></td>
-  <td class=xl66 width=132 style='width:99pt'><strong>Map.<br>keySet</strong></td>
-  <td class=xl66 width=80 style='width:60pt'><strong>Map.<br>keySet.<br>iterator</strong></td>
-  <td class=xl66 width=132 style='width:99pt'><strong>Map.<br>valuesCollection</strong></td>
-  <td class=xl66 width=119 style='width:89pt'><strong>Map.<br>valuesCollection.<br>iterator</strong></td>
+  <td class=xl66 width=132 style='width:99pt'><strong>Map.entrySet</strong></td>
+  <td class=xl66 width=99 style='width:74pt'><strong>Map.entrySet.iterator</strong></td>
+  <td class=xl66 width=132 style='width:99pt'><strong>Map.keySet</strong></td>
+  <td class=xl66 width=80 style='width:60pt'><strong>Map.keySet.iterator</strong></td>
+  <td class=xl66 width=132 style='width:99pt'><strong>Map.valuesCollection</strong></td>
+  <td class=xl66 width=119 style='width:89pt'><strong>Map.valuesCollection.iterator</strong></td>
  </tr>
  <tr height=40 style='height:30.0pt'>
   <td height=40 class=xl65 style='height:30.0pt'><strong>add()</strong></td>
-  <td class=xl66 width=132 style='width:99pt'><strong>Unsupported<br>OperationException</strong></td>
+  <td class=xl66 width=132 style='width:99pt'><strong>UnsupportedOperationException</strong></td>
   <td class=xl65>N/A</td>
-  <td class=xl66 width=132 style='width:99pt'><strong>Unsupported<br>OperationException</strong></td>
+  <td class=xl66 width=132 style='width:99pt'><strong>UnsupportedOperationException</strong></td>
   <td class=xl65>N/A</td>
-  <td class=xl66 width=132 style='width:99pt'><strong>Unsupported<br>OperationException</strong></td>
+  <td class=xl66 width=132 style='width:99pt'><strong>UnsupportedOperationException</strong></td>
   <td class=xl65>N/A</td>
  </tr>
  <tr height=40 style='height:30.0pt'>
   <td height=40 class=xl65 style='height:30.0pt'><strong>addAll()</strong></td>
-  <td class=xl66 width=132 style='width:99pt'><strong>Unsupported<br>OperationException</strong></td>
+  <td class=xl66 width=132 style='width:99pt'><strong>UnsupportedOperationException</strong></td>
   <td class=xl65>N/A</td>
-  <td class=xl66 width=132 style='width:99pt'><strong>Unsupported<br>OperationException</strong></td>
+  <td class=xl66 width=132 style='width:99pt'><strong>UnsupportedOperationException</strong></td>
   <td class=xl65>N/A</td>
-  <td class=xl66 width=132 style='width:99pt'><strong>Unsupported<br>OperationException</strong></td>
+  <td class=xl66 width=132 style='width:99pt'><strong>UnsupportedOperationException</strong></td>
   <td class=xl65>N/A</td>
  </tr>
  <tr height=20 style='height:15.0pt'>
