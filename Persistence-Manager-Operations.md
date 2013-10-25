@@ -32,6 +32,7 @@ manager.persist(new UserEntity(10L,"jdoe"));
  After the second `manager.persist()`, the `UserEntity` table will contain only 2 values : `userId` and `login`. Setting a value to **null** is equivalent to removing the corresponding column in Cassandra.
 
 <br/>
+
 ### Find entities & Get Reference on entities
 
 `find(Class<T> clazz,Object primaryKey)`: find an entity by its primary key. Quite straightforward. The returned entity is in *managed* state
@@ -57,6 +58,7 @@ there will be an unnecessary read from **Cassandra** to load eager fields first
 `T getReference(Class<T> entityClass, Object primaryKey, Options options)`: same as _T getReference(Class<T> entityClass, Object primaryKey)_ but using the given **options**. Only Consistency level is used. TTL and timestamp values are ignored if set. More details on **[Options]**
 
 <br/>
+
 ### Merge modifications
 `T merge(T entity)`: merge the state of a *managed* entity. Flush the changes to **Cassandra** and return a new *managed* entity. The returned entity is in *managed* state.
 
@@ -109,6 +111,7 @@ Example:
 
 
 <br/>
+
 ### Removing entities
 `remove(T entity)`: remove a *managed* entity. All counters values related to this entity are also removed. If the entity is *transient*, the methods will raise an **IllegalStateException**.
 
@@ -121,6 +124,7 @@ Example:
 `removeById(T entity, Object primaryKey, Options options)`: same as _removeByUd(T entity,Object primaryKey)_ but using the given **options**.
 
 <br/>
+
 ### Refreshing managed entities
 `refresh(Object entity)`: refresh a *managed* etity. If the entity is *transient*, the methods will raise an **IllegalStateException**.
  
@@ -131,6 +135,7 @@ Example:
 `refresh(Object entity, Options options)`: same as _refresh(Object entity)_ but using the given **options**.
 
 <br/>
+
 ### Initialization and unwrapping
  The following methods are useful for dealing with proxified entities
 
@@ -159,6 +164,7 @@ object. A common pattern is to call `initialize(proxy)` first before unproxying.
 `Set<T> initAndUnwrap(Set<T> entity)`: same as _T initAndUnwrap(T entity)_ but for a `Set`
 
 <br/>
+
 ### Misc
 `Object getDelegate()`: simply return the current PersistenceManager instance.
 

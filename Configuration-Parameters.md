@@ -1,6 +1,8 @@
-# Parameters
+## Parameters
+
 **Achilles** comes with some configuration parameters:
-## Common
+
+### Common
 ##### Entity Packages
 
 * **achilles.entity.packages** (MANDATORY): list of java packages for entity scanning, separated by comma.
@@ -46,7 +48,7 @@ If none is provided, **Achilles** will use a default Jackson **ObjectMapper** wi
     "columnFamily2" -> "EACH_QUORUM"
     ...
 
-## CQL parameters
+### CQL parameters
 ##### Cluster and Keyspace
 
 * **achilles.cassandra.connection.contactPoints**: comma separated list of contact points/hosts of the cluster 
@@ -86,7 +88,7 @@ Either **achilles.cassandra.cluster/achilles.cassandra.native.session** or **ach
 
 
 
-## Thrift parameters
+### Thrift parameters
 ##### Cluster and Keyspace
 
 * **achilles.cassandra.host**: hostname/port of the Cassandra cluster 
@@ -105,8 +107,8 @@ Either **achilles.cassandra.keyspace** or **achilles.cassandra.keyspace.name** p
 ***
 
 
-# Configuration
-## CQL
+## Configuration
+### CQL
 
  To configure **Achilles** with the above parameters, you need to provide a Map(String,Object) of key/value as constructor argument to the `CQLPersistenceManagerFactory` class.
 
@@ -139,7 +141,7 @@ Example:
 </bean>	
 ```
 
-## Thrift 
+### Thrift 
 Example:
 
 ```java

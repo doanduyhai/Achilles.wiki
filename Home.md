@@ -3,7 +3,7 @@
 <br/>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[![Build Status](https://travis-ci.org/doanduyhai/Achilles.png?branch=master)](https://travis-ci.org/doanduyhai/Achilles)
 
-# Presentation #
+## Presentation #
 
   Achilles is an **open source** Persistence Manager for **Apache Cassandra**. Among all the features:
 
@@ -19,7 +19,7 @@
 - And more to come ...
 
 
-# Installation #
+## Installation #
 
  To use **Achilles**, just add the following dependency in your **pom.xml**:
  
@@ -53,7 +53,7 @@
  4. Jackson asl, mapper & xc 1.9.3 
    
   
-# 5 minutes tutorial
+## 5 minutes tutorial
 
  To boostrap quickly with **Achilles**, you can check the **[5 minutes tutorial]**
 
@@ -61,11 +61,11 @@
 
  To be productive quickly with **Achilles**. Most of useful examples are given in the **[Quick Reference]**
 
-# Advanced tutorial
+## Advanced tutorial
 
  To get a deeper look on how you can use **Achilles**, check out the **[Twitter Demo]** application and read the **[Advanced Tutorial]** section
  
-# License
+## License
 Copyright 2012 DuyHai DOAN
 
 Licensed under the Apache License, Version 2.0 (the "License"); you may not use this application except in compliance with the License. You may obtain a copy of the License at
