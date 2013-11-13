@@ -64,6 +64,10 @@
 ## Advanced tutorial
 
  To get a deeper look on how you can use **Achilles**, check out the **[Twitter Demo]** application and read the **[Advanced Tutorial]** section
+
+# Mailing list 
+
+ For any question, bug encountered, you can use the **[mailing list]**
  
 ## License
 Copyright 2012 DuyHai DOAN
@@ -79,3 +83,4 @@ Unless required by applicable law or agreed to in writing, software distributed 
 [Twitter Demo]: http://doanduyhai.github.io/Achilles-Twitter-Demo/
 [Advanced Tutorial]: https://github.com/doanduyhai/Achilles/wiki/Advanced-Tutorial:-Twitter-Demo
 [Datastax Java Driver]: https://github.com/datastax/java-driver
+[mailing list]: https://groups.google.com/forum/?hl=fr#!forum/cassandra-achilles
