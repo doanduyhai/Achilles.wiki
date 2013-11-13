@@ -22,7 +22,7 @@ This step is mandatory if you choose to run a real **Cassandra** server. If you 
 * If you run a real **Cassandra** server, please open the `src/main/webapp/applicationContext.xml` file in the source code and **uncomment** the following section
 
 ```xml
-	<!--<bean id="achillesEntityManagerFactory" class="info.archinnov.achilles.integration.spring.CQLPersistenceManagerFactoryBean">-->
+	<!--<bean id="achillesEntityManagerFactory" class="info.archinnov.achilles.integration.spring.PersistenceManagerFactoryBean">-->
 		<!--<property name="entityPackages" value="info.archinnov.achilles.demo.twitter.entity"/>-->
 		<!--<property name="contactPoints" value="localhost"/>-->
 		<!--<property name="port" value="9042"/>-->
@@ -30,7 +30,7 @@ This step is mandatory if you choose to run a real **Cassandra** server. If you 
 		<!--<property name="objectMapper" ref="objectMapperFactoryBean"/>-->
 		<!--<property name="consistencyLevelReadDefault" value="ONE"/>-->
 		<!--<property name="consistencyLevelWriteDefault" value="ONE"/>-->
-		<!--<property name="forceColumnFamilyCreation" value="true" />-->
+		<!--<property name="forceTableCreation" value="true" />-->
 	<!--</bean>	-->
 
 ```

@@ -17,8 +17,7 @@ With this in mind, we choose to duplicate as much as we can data for the read us
 ## Modeling Users
 
 ```java
-@Entity
-@Table(name = "user")
+@Entity(table = "user")
 public class User {
 
     @Id
@@ -61,8 +60,7 @@ public class User {
  
 ## Modeling Tweets
 ```java
-@Entity
-@Table(name = "tweet")
+@Entity(table = "tweet")
 public class Tweet {
 
     @Id
@@ -115,8 +113,7 @@ public static enum Relationship
  The `UserRelation` entity is designed as:
 
 ```java
-@Entity
-@Table(name = "user_relation")
+@Entity(table = "user_relation")
 public class UserRelation {
 
     @EmbeddedId
@@ -132,8 +129,7 @@ As value, we have an `User` entity. It will be serialized and stored as JSON in 
  Additionally we add a `FollowerLoginLine` which is a **value-less** clusterd entity to only index user followers login without pulling the whole `User` entity as join column.
 
 ```java
-@Entity
-@Table(name = "followers_login")
+@Entity(table = "followers_login")
 public class FollowerLoginLine {
 
     @EmbeddedId
@@ -175,8 +171,7 @@ public static enum LineType
     USERLINE, TIMELINE, FAVORITELINE, MENTIONLINE, TAGLINE;
 }
 
-@Entity
-@Table(name = "tweet_line")
+@Entity(table = "tweet_line")
 public class TweetLine {
 
     @EmbeddedId
@@ -218,8 +213,7 @@ public class TweetIndexKey {
     private String loginOrTag;
 }
 
-@Entity
-@Table(name = "tweet_index")
+@Entity(table = "tweet_index")
 public class TweetIndex {
 
     @EmbeddedId
