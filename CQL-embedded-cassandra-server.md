@@ -51,19 +51,19 @@ Example is better than words:
 ```java
 
 CQLPersistenceManagerFactory factory1 = CQLEmbeddedServerBuilder
-	.withEntityPackages("my.entity.package1")
+  .withEntityPackages("my.entity.package1")
   .withKeyspaceName("keyspace1")
-	.buildPersistenceManagerFactory();
+  .buildPersistenceManagerFactory();
 
 CQLPersistenceManagerFactory factory2 = CQLEmbeddedServerBuilder
-	.withEntityPackages("my.entity.package2")
+  .withEntityPackages("my.entity.package2")
   .withKeyspaceName("keyspace2")
-	.buildPersistenceManagerFactory();
+  .buildPersistenceManagerFactory();
 
 CQLPersistenceManagerFactory factory3 = CQLEmbeddedServerBuilder
-	.withEntityPackages("my.entity.package1")
+  .withEntityPackages("my.entity.package1")
   .withKeyspaceName("keyspace1")
-	.buildPersistenceManagerFactory();
+  .buildPersistenceManagerFactory();
 
 assertThat(factory1).isNotEqualTo(factory2);
 assertThat(factory1).isEqualTo(factory3);
