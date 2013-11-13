@@ -318,6 +318,45 @@ assertThat(result.get("unixTimestampOf(date)")).isNotNull().isInstanceOf(Long.cl
 
 ```
 
+<br/>
+## Indexed Query
 
+> **This feature is only available in CQL3**
+
+**Achilles** offers a limited support for querying on secondary indices. Only one **EQUALITY** clause using one secondary index is allowed for query.
+
+Such restrictions rationale is because query on several secondary indices or with **INEQUALITY** clause do not have predictable performance and **Achilles** only exposes API for best use-cases. You can always fall-back to **typed query/native query** for complex queries with secondary indices.
+
+Suppose we have the following entity mapping with secondary index:
+
+```java
+@Entity
+public class UserEntity {
+
+		@Id
+		private Long id;
+
+		@Column
+		@Index(name = "user_name_index")
+		private String name;
+				
+		...
+}
+```
+
+To query with secondary index, **Achilles** exposes the `<T> CQLTypedQueryBuilder<T> indexedQuery(Class<T> entityClass, IndexCondition indexCondition)` method on the **`CQLPersistenceManager`**
+
+```java
+
+// Retrieve all users having name as 'John' using 
+// secondary index set on the 'name' column
+List<UserEntity> = manager.indexedQuery(UserEntity.class, new IndexCondition("name","John").get();
+```
+
+
+Behing the scene, **Achilles** just generate the plain CQL statement with the WHERE clause using the **[Index Condition]** (here, `WHERE name = 'John'`) and return it wrapped in a typed query. No magic there.
+
+It is not possible to use secondary index with slice queries. Again, you can fall-back to **typed query/native query** for such queries 
 
 [Clustered Entity]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#clustered-entity
+[Index Condition]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#index-condition
