@@ -10,6 +10,8 @@
 
 * [Unit Testing]
 
+* [CQL Embedded Cassandra Server]
+
 * **Bootstraping Achilles**
     * **Configuration Parameters** 
         * [Common parameters][Common Config Params]
@@ -35,6 +37,7 @@
         * [Composite Partition Key]
         * [Value-less Entity]
         * [TimeUUID]
+        * [Secondary Index]
     * [DDL Script Generation]
     * [DML Statement Display]
 <br/><br/>
@@ -58,6 +61,7 @@
     * [Typed Query]
         * [Normal][Normal typed query]
         * [Raw][Raw typed query]
+    * [Indexed Query]
 <br/><br/>
 * **Counters**
     * [API][Counter API]
@@ -109,6 +113,8 @@
 
 [Unit Testing]: https://github.com/doanduyhai/Achilles/wiki/Unit-testing
 
+[CQL Embedded Cassandra Server]: https://github.com/doanduyhai/Achilles/wiki/CQL-embedded-cassandra-server
+
 [Common Config Params]: https://github.com/doanduyhai/Achilles/wiki/Configuration-Parameters#common
 [CQL parameters]: https://github.com/doanduyhai/Achilles/wiki/Configuration-Parameters#cql-parameters
 [Thrift parameters]: https://github.com/doanduyhai/Achilles/wiki/Configuration-Parameters#thrift-parameters
@@ -131,6 +137,7 @@
 [Composite Partition Key]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#composite-partition-key
 [Value-less Entity]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#value-less-entity
 [TimeUUID]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#time-uuid
+[Secondary Index]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#secondary-index
 
 [DDL Script Generation]: https://github.com/doanduyhai/Achilles/wiki/DDL-Scripts-Generation
 [DML Statement Display]: https://github.com/doanduyhai/Achilles/wiki/DML-Statement-Display
@@ -156,6 +163,8 @@
 [Typed Query]: https://github.com/doanduyhai/Achilles/wiki/Queries#typed-query
 [Normal typed query]: https://github.com/doanduyhai/Achilles/wiki/Queries#normal-typed-query
 [Raw typed query]: https://github.com/doanduyhai/Achilles/wiki/Queries#raw-typed-query
+
+[Indexed Query]: https://github.com/doanduyhai/Achilles/wiki/Queries#indexed-query
 
 [Counter API]: https://github.com/doanduyhai/Achilles/wiki/Counters#api
 [Counter implementation]: https://github.com/doanduyhai/Achilles/wiki/Counters#implementation-details

@@ -28,7 +28,7 @@
 	<dependency>	
 		<groupId>info.archinnov</groupId>
 		<artifactId>achilles-cql</artifactId>
-		<version>2.0.8</version>
+		<version>2.0.9</version>
 	</dependency>  
  
 
@@ -39,7 +39,7 @@
 	<dependency>	
 		<groupId>info.archinnov</groupId>
 		<artifactId>achilles-thrift</artifactId>
-		<version>2.0.8</version>
+		<version>2.0.9</version>
 	</dependency> 
 
 
@@ -47,7 +47,7 @@
  For now, **Achilles** depends on the following libraries:
  
  1. cassandra 1.2.8
- 2. cassandra-driver-core 1.0.2 for the **CQL** version
+ 2. cassandra-driver-core 1.0.4 for the **CQL** version
  3. hector-core 1.1-4 for the **Thrift** version
  3. CGLIB nodep 2.2.2 for proxy building
  4. Jackson asl, mapper & xc 1.9.3 

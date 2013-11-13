@@ -62,6 +62,10 @@ private Long age;
 #### @Order
 
  This annotation is used to define components for compound primary keys. It should be used in a class which is an **`@EmbeddedId`** for an entity.
+
+ If you want to store the data in reversed order on disk in SSTables, set the attribute `reversed` to **true**
+
+> Please note that you can only set `reversed` order to **true** only on the **first** clustering component in CQL3. 
  
  The annotation requires the value attribute to indicates the order of the current component in the key. Example:
 
@@ -129,6 +133,30 @@ public class MyEntity
  In the above example, `id` and `type` are part of the composite partition key. `date` is the clustering key.
 
 > Remark: all fields annotated with **`@PartitionKey`** should be consecutive with respect to their ordering. Failing this condition will raise an exception during **Achilles** bootstrap
+
+<br/>
+#### @Index
+
+This annotation defines a **secondary index** on a regular column (not columns part of the PRIMARY KEY though, it will be available in Cassandra 2.0)
+
+Additionally you can define the name of the index using the `name` attribute on the annotation.
+
+Example
+
+```java
+@Entity
+public class UserEntity {
+
+		@Id
+		private Long id;
+
+		@Column
+		@Index(name = "user_name_index")
+		private String name;
+				
+		...
+}
+```
 
 <br/>
 #### @Consistency

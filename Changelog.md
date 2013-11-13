@@ -1,3 +1,14 @@
+* **2.0.9**:
+    * Add `reversed` attribute to **`@Order`** annotation
+    * Fix missing validation for `find()` & `getReference()` when entity class is not managed by **Achilles**
+    * Rework on CQL embedded server and add introduce CQLEmbeddedServerBuilder
+    * Fix bug when **`@Column`** and **`@Id`** annotations are put on the same field
+    * Fixes #36 Schema validation fails with Cassandra 2.0.x
+    * Migrates to Cassandra Driver Core 1.0.4
+    * Fixes bug when 'achilles.keyspace.name' parameter not provided when bootstrapping with a `Cluster` and `Session` objects 
+    * Introduce **achilles-test** module to make Maven dependencies cleaner
+    * Add simple support for secondary index	
+    * Create new **achilles-documentation** project to package full documentation (HTML and PDF formats) along with each release
 * **2.0.8**:
     * Provide an HTML client (AngularJS) for the Twitter Demo
     * Fixes #34 When it is impossible to call a setter on an entity, Achilles should report a better error

@@ -391,7 +391,13 @@ public class EntityWithCompositePartitionKey {
 
 To map a Java `UUID` type to **Cassandra** `timeuuid` type, you need to add the **`@TimeUUID`** annotation on the target field.
 
+<br/>
+## Secondary Index
+
+**Achilles** provides limited support for Secondary indices. To add a secondary index on a column, use the **`@Index`** annotation. For more information on the usage, check **[here]**
+
 [Slice Queries]: https://github.com/doanduyhai/Achilles/wiki/Queries#slice-query
 [Join columns]: https://github.com/doanduyhai/Achilles/wiki/Join-Columns-&-Cascading
 [Counters]: https://github.com/doanduyhai/Achilles/wiki/Counters
 [JSON Serialization]: https://github.com/doanduyhai/Achilles/wiki/JSON-Serialization
+[here]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Annotations#index

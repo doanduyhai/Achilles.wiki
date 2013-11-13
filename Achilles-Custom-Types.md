@@ -168,6 +168,31 @@ options = OptionsBuilder.withTimestamp(122L)
                 .ttl(12);
 ```
 
+<br/>
+#### IndexCondition
+
+This class defines an index condition necessary for **[Indexed Query]**
+
+Below is the public constructor of an `IndexCondition` instance.
+
+```java
+/**
+	 * Shortcut constructor to build an EQUAL index condition
+	 * 
+	 * @param columnName
+	 *            name of indexed column
+	 * @param columnValue
+	 *            value of indexed column
+	 */
+	public IndexCondition(String columnName, Object columnValue) {
+		this.columnName = columnName;
+		this.indexRelation = IndexRelation.EQUAL;
+		this.columnValue = columnValue;
+	}
+```
+As you can notice, the support for secondary index is limited to **EQUALITY** clause. Inequalities on secondary indices do not provide predictable performance so **Achilles** does not support it by default.
+
 
 [Consistency Level]: https://github.com/doanduyhai/Achilles/wiki/Consistency-Level
-[Counter type]:https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#counter-type
+[Counter type]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#counter-type
+[Indexed Query]: https://github.com/doanduyhai/Achilles/wiki/Queries#indexed-query
