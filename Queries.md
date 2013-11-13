@@ -359,4 +359,4 @@ Behing the scene, **Achilles** just generate the plain CQL statement with the WH
 It is not possible to use secondary index with slice queries. Again, you can fall-back to **typed query/native query** for such queries 
 
 [Clustered Entity]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#clustered-entity
-[Index Condition]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#index-condition
+[Index Condition]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#indexcondition
