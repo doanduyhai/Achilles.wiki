@@ -5,29 +5,21 @@ To support **Cassandra** distributed counters, **Achilles** introduces the **Cou
 ```java
 	public Long get();
 
-	public Long get(ConsistencyLevel readLevel);
-
 	public void incr();
-
-	public void incr(ConsistencyLevel writeLevel);
 
 	public void incr(Long increment);
 
-	public void incr(Long increment, ConsistencyLevel writeLevel);
-
 	public void decr();
-
-	public void decr(ConsistencyLevel writeLevel);
 
 	public void decr(Long decrement);
 
-	public void decr(Long decrement, ConsistencyLevel writeLevel);
 ```
 
  The **Counter** type is a proxy object. Consequently:
 
  * a **Counter** type can only be created from a _managed_ entity
- * it is not sensible to invoke setter on a **Counter** field on a _managed_ entity
+ * it is not sensible to invoke setter on a **Counter** field on a _managed_ entity. You'll got an Exception anyway
+ * invoking getter on a **Counter** from a _managed_ entity will **never** return null. In the background, **Achilles** hit the database to load the counter value and creates a proxy object no matter the counter value exists or not in **Cassandra**
  * to persist a transient entity with initial counter value, use **[Counter Builder]**  
 
 Example:
@@ -56,6 +48,14 @@ tweetsCount.incr();
 // Get the current count for user tweets
 Long currentTweetsCount = tweetsCount.get();
 ...
+
+//Create a new user with counter value
+UserEntity newUser = new UserEntity(10L);
+newUser.setTweetCounts(CounterBuilder.incr(15L));
+
+//Persist it
+newUser = manager.persist(newUser);
+
 ```
 
 <br/>
@@ -65,8 +65,7 @@ Long currentTweetsCount = tweetsCount.get();
 
 ### Simple counters mapping
 
-##### CQL
-For simple counters, **Achilles** creates an unique counter table named **achilles_counter_table** (or **achillesCounterCF** for the **Thrift** version) to store counter values. The structure of this table is:
+For simple counters, **Achilles** creates an unique counter table named **achilles_counter_table** to store counter values. The structure of this table is:
 <pre>
 CREATE TABLE achilles_counter_table (
 	fqcn text,
@@ -84,20 +83,6 @@ The compound primary key has 3 components:
 * the third component is the property name of the counter field in the entity. Thus for a same entity instance, **Achilles** can store many distinct counters
 * the partition key is a composite with the **fqcn** and entity **primary key** serialized in **JSON**
 
-
-##### Thrift
-
-For **Thrift** implementation, the column family design is:
-
- 1. Key validation class of type **Composite(UTF8Type,UTF8Type)**
- 2. Comparator of type **Composite(UTF8Type)** 
- 3. Validation class of type **CounterType** 
-
-The partition key is a composite with **fqcn** and **primary key** in **JSON** format as components.
-
-The column comparator has only one String component and stores the **field name** of the counter field in the entity.
-
-The validation class is of course the native **CounterType**
 
 ##### Example
 
@@ -168,7 +153,7 @@ rating.getLikesCount().incr();
  A clustered counter entity is defined as an entity
 
  1. Having an **`@EmbeddedID`**
- 2. Having one unique **`@Column`** of **Counter** type
+ 2. Having only **`@Column`** of **Counter** type
 
 Example:
 
@@ -232,9 +217,17 @@ userlineCounter.getValue().incr(2L);
 
 
 <br/>
-## Immediate flushing
+## Lazy loading and delayed flushing
 
- Since distributed counters have been created to have real-time update on counters values across many nodes, there is no sense in delaying the flushing of counter values. With this in mind, all operations on counter type will be flushed immediately to **Cassandra** by **Achilles**, even in **[Batch mode]**.
+ Counter proxies are lazily loaded by **Achilles**, meaning that they are created upon invocation of getter method.
+
+ If no counter value is found in **Cassandra**, **Achilles** still creates a proxy with 0 as _initialCounterValue_.
+
+ At runtime, any invocation of `incr()`, `decr()`, `incr(long increment)` or `decr(long decrement)` will modify the internal state of the proxy. The proxy keeps track of the **delta** resulting from all the increment/decrement operations. 
+
+ At runtime, the first invocation of `get()` will load the distributed counter value from **Cassandra** and stores it as _initialCounterValue_ in the proxy. For any subsequent call on `get()`, **Achilles** will return the _initialCounterValue_ + **delta**.
+
+ At flush time (call on `update()` or `endBatch()`), the *delta* value will be used to update the distributed counter
 
 <br/>
 ## Technical limitation

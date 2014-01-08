@@ -14,7 +14,7 @@
 <br/>
 ### Table name/Column family name
 
-* If the attribute _name_ is provided by the **`@Table`** annotation, it will be used as table/column family name in **Cassandra** for the entity
+* If the attribute _table_ is provided by the **`@Entity`** annotation, it will be used as table/column family name in **Cassandra** for the entity
 * Otherwise, the table/column family name is derived from the entity class name (not fully qualified name) by replacing all **"."** characters by **"_"**
 
 In any case, the provided or derived table/column family name should match the regexp pattern : `[a-zA-Z0-9_]{1,48}`
@@ -35,8 +35,7 @@ public class MyEntity
 Inferred table/column family name = **MyEntity**
 
 ```java
-@Entity
-@Table(name = "another_entity")
+@Entity(table = "another_entity")
 public class AnotherEntity 
 {
 	@Id
@@ -160,23 +159,7 @@ Column name in **Cassandra** = **name**
 Column name in **Cassandra** = **age_in_year**
 <br/>
 <br/>
-##### Lazy/Eager loading
 
-* By default, all fields are fetched eagerly by **Achilles** 
-* To enable lazy loading, you can annotated a field with the **`@Lazy`** annotation.
-
-Example:
-
-```java
-	...
-	@Lazy
-	@Column
-	private DomainModel model;
-	...
-```
- The domain model will be loaded by **Achilles** only upon getter invocation
-
-<br/><br/>
 ### Un-mapped fields
 
  It is possible to have values stored in **Cassandra** that is not mapped to any field/property of the entity.
@@ -200,7 +183,7 @@ Example:
 <br/>
 ## Enum type
 
- **Achilles** does support enum types. **Enums** are serialized for now as String using the `name()` method. Consequently, the ordering for enum types is based on their name, and not their natural ordering in Java (based on declaration order).
+ **Achilles** does support enum types. **Enums** are serialized for now as String using the `name()` method. **Consequently, the ordering for enum types is based on their name, and not their natural ordering in Java (based on declaration order).**
 
  This is an important detail and can be a gotcha if you don't pay attention while working with **[Slice Queries]** and compound primary keys having enums as component.
 
@@ -252,7 +235,7 @@ public class UseEntity {
  In the above example:
 
  * the entity is read using **QUORUM** and persisted with **QUORUM** consistency levels
- * the _tweetCount_ counter is read and persisted using **ONE** consistencyconsistency levels
+ * the _tweetCount_ counter is read and persisted using **ONE** consistency levels
 
 <br/>
 ## Clustered Entity
@@ -311,18 +294,6 @@ CREATE TABLE TimeLineEntity (
 > The **`@Order(n)`** index *n* is 1-based (starts at 1) and not 0-based
 
 > Please notice that column names are **case-insensitive** in CQL3
-
-<br/>
-For the **Thrift** version, the column family is
-<pre>
-create column family TimeLineEntity 
-	with key_validation_class = 'org.apache.cassandra.db.marshal.LongType'
-	and comparator = 'CompositeType(org.apache.cassandra.db.marshal.UUIDType)'
-	and default_validation_class = UTF8Type
-</pre>
-
-> For the **Thrift** implementation, clustered entities cannot have more that one column except primary/compound primary key(s). **CQL** does not suffers such limitation because clustered entities are supported natively
-
 
 <br/><br/>
 ## Composite Partition Key

@@ -20,14 +20,12 @@ public class UserEntity
     @Column
     private String name;
 
-    @Lazy
     @Column
     private String label;
 
     @Column(name = "age_in_years")
     private Long age;
 
-    @Lazy
     @Column
     private List<String> friends;
 
@@ -42,7 +40,8 @@ public class UserEntity
 }
 ```
 
-## CQL
+Logs output:
+
 <pre>
 CREATE TABLE UserEntity(
 	age_in_years bigint,
@@ -58,12 +57,3 @@ CREATE TABLE UserEntity(
 
 <br/>
 
-## Thrift
-
-<pre> 
-create column family UserEntity
-	with key_validation_class = LongType
-	and comparator = 'CompositeType(BytesType,UTF8Type,Int32Type)'
-	and default_validation_class = UTF8Type
-	and comment = 'Column family for entity info.archinnov.achilles.test.integration.entity.UserEntity'
-</pre>			

@@ -24,8 +24,6 @@ public class User
 }
 ```
 
- For all following example, the `manager` represents an instance of `CQLPersistenceManager` or `ThriftPersistenceManager`
-
 <br/>
 ## Persisting a transient entity
 
@@ -33,17 +31,11 @@ public class User
 	manager.persist(new User(10L,"John","DOE"));
 ```
 
-or
-
-```java
-	manager.merge(new User(10L,"John","DOE"));
-```
-
 Warning! Theoretically nothing prevents you from persisting twice different users with the same primary key. In this case, **all data from previous user will be wiped out and data from new user inserted**.
 
  **Achilles** `persist()` doest not work like an upsert. 
 
- The CQL implementation achieves it by a single INSERT statement, null values from the entity will be translated into column removal by the Cassandra engine. The Thrift implementation removes first the whole row before inserting new data, which is less efficient.
+ The implementation achieves it by a single INSERT statement, null values from the entity will be translated into column removal by the Cassandra engine. 
 
 <br/>
 ## Updating an entity
@@ -52,7 +44,7 @@ Warning! Theoretically nothing prevents you from persisting twice different user
 ```java
 	User user = manager.find(User.class,10L);
 	user.setFirstname("Jonathan");
-	manager.merge(user);
+	manager.update(user);
 ```
  
  The drawback of the above update is the need to load the entity before updating it (the dreadful **read-before-write** pattern). However it has the benefit to guarantee you that **the entity you are updating does really exist**.
@@ -62,14 +54,14 @@ Warning! Theoretically nothing prevents you from persisting twice different user
 ### Direct update
 
 ```java
-	User user = manager.getReference(User.class,10L);
+	User user = manager.getProxy(User.class,10L);
 	user.setFirstname("Jonathan");
-	manager.merge(user);
+	manager.update(user);
 ```
 
- Unlike `find()`, `getReference()` does not hit the database. **Achilles** simply instanciates a new `User` object, sets the primary key and returns a proxified version of the entity to you. Upon call to `merge()`, **Achilles** updates the firstname.
+ Unlike `find()`, `getProxy()` does not hit the database. **Achilles** simply instantiates a new `User` object, sets the primary key and returns a proxified version of the entity to you. Upon call to `update()`, **Achilles** updates the firstname.
 
- If you are sure that you entity does exist in Cassandra, prefer `getReference()` to `find()`
+ If you are sure that you entity does exist in Cassandra, prefer `getProxy()` to `find()`
 
 <br/>
 ## Removing an entity
@@ -82,13 +74,37 @@ Warning! Theoretically nothing prevents you from persisting twice different user
 ```java
 	manager.removeById(User.class,10L);
 ```
-
 <br/>
+## Removing a property for an entity
+### From a managed enity
+```java
+	User user = manager.find(User.class,10L);
+
+  // Remove the bio, activate dirty checking here
+  user.setBiography(null);
+
+  // Flush modification to Cassandra
+	manager.update(user);
+```
+<br/>
+### Direct removal
+```java
+	User user = manager.getProxy(User.class,10L);
+
+  // Remove the bio, activate dirty checking here
+  user.setBiography(null);
+
+  // Flush modification to Cassandra
+	manager.update(user);
+```
+<br/>
+
 ## Finding clustered entities
 
  For all examples in this section, let's consider the following clustered entity representing a tweet line
 
 ```java
+@Entity
 public class TweetLine
 {
 	@EmbeddedId
@@ -169,7 +185,7 @@ Removing all timeline tweets
 		.remove();
 ```
 
-> Right now, due some technical limitation on the protocol side (internally it's feasible) it is not possible to perform range deletion. This limitation may be lifted in a near future when the protocol (native or Thrift) will support range deletion.
+> Right now, due some technical limitation on the protocol side (internally it's feasible) it is not possible to perform range deletion. This limitation may be lifted in a near future when the native protocol will support range deletion.
 
 
 <br/>
@@ -187,7 +203,7 @@ Removing all timeline tweets
 	}
 ```
 
- Please note that the returned Map structure is indeed a `LinkedHashMap` which preserves the insertion order, which is the order of the columns declared in the query string (here _firstname_ then _lastname_ )
+ > Please note that the returned Map structure is indeed a `LinkedHashMap` which preserves the insertion order, which is the order of the columns declared in the query string (here _firstname_ then _lastname_ )
 
 ### Typed query
 ```java
@@ -211,7 +227,7 @@ Removing all timeline tweets
 		...
 	}
 ```
-Similar to **Typed Query**, except that the resuls are transient entities. Consequently the restriction on mandatory primary key columns in the query string is lifted.
+Similar to **Typed Query**, except that the results are transient entities. Consequently the restriction on mandatory primary key columns in the query string is lifted.
 
 <br/>
 ## Working with consistency
@@ -236,7 +252,7 @@ public class User
 or
 
 ```java
-	manager.merge(new User(10L,"John","DOE"),
+	manager.update(managedUser,
 		OptionsBuilder.withConsistency(ConsistencyLevel.QUORUM));
 ```
 <br/>
@@ -249,7 +265,7 @@ or
 or
 
 ```java
-	User user = manager.getReference(User.class,10L,
+	User user = manager.getProxy(User.class,10L,
 		OptionsBuilder.withConsistency(ConsistencyLevel.QUORUM));
 ```
 
@@ -265,26 +281,19 @@ Check **[OptionsBuilder]** for more details on available settings.
 		OptionsBuilder.withTtl(150)); // Expire in 150 secs
 ```
 
-or
-
-```java
-	manager.merge(new User(10L,"John","DOE"),
-		OptionsBuilder.withTtl(150)); // Expire in 150 secs
-```
-
 ### Setting TTL on individual field
 ```java
-	User user = manager.getReference(User.class,10L);
-	user.setFirstname("temporary firstname");
+	User managedUser = manager.getProxy(User.class,10L);
+	managedUser.setFirstname("temporary firstname");
 
 	/* Firstname value will expire in 150 secs, 
 	 * leaving the user with only userId and
 	 * lastname
 	 */	
-	manager.merge(user,OptionsBuilder.withTtl(150));
+	manager.update(managedUser,OptionsBuilder.withTtl(150));
 ```
 
-Please notice the usage of `getReference()` to save a read from Cassandra
+Please notice the usage of `getProxy()` to save a read from **Cassandra**
 
 Check **[OptionsBuilder]** for more details on available settings.
 
@@ -297,23 +306,15 @@ Check **[OptionsBuilder]** for more details on available settings.
 			OptionsBuilder.withTimestamp(1357949499999L)); 
 ```
 
-or
-
-```java
-	// Set timestamp value on the all fields of User entity
-	manager.merge(new User(10L,"John","DOE"),
-			OptionsBuilder.withTimestamp(1357949499999L));
-```
-
 ### Setting Timestamp on individual field
 ```java
-	User user = manager.getReference(User.class,10L);
-	user.setFirstname("temporary firstname");
+	User managedUser = manager.getProxy(User.class,10L);
+	managedUser.setFirstname("temporary firstname");
 
 	/* Only firstname value will have timestamp set 
 	 * to 1357949499999L
 	 */	
-	manager.merge(user,OptionsBuilder.withTimestamp(1357949499999L));
+	manager.update(managedUser,OptionsBuilder.withTimestamp(1357949499999L));
 ```
 
 Check **[OptionsBuilder]** for more details on available settings.
@@ -323,15 +324,15 @@ Check **[OptionsBuilder]** for more details on available settings.
 Of course it is possible to specify the TTL value, timestamp and/or consistency level at the same time:
 
 ```java
-	manager.persist(new User(10L,"John","DOE"), OptionsBuilder
-                .withConsistency(QUORUM)
+	manager.persist(new User(10L,"John","DOE"), 	 
+      OptionsBuilder.withConsistency(QUORUM)
                 .ttl(10)
                 .timestamp(1357949499999L)); 
 ```
 or
 
 ```java
-	manager.merge(new User(10L,"John","DOE"), OptionsBuilder
+	manager.update(managedUser, OptionsBuilder
                 .withConsistency(QUORUM)
                 .ttl(10)
                 .timestamp(1357949499999L)); 
@@ -350,38 +351,34 @@ Check **[OptionsBuilder]** for more details on available settings.
 
 ### Updating counter value from managed entity
 ```java
-	User user = manager.find(User.class,10L);
+	User managedUser = manager.find(User.class,10L);
 
 	// Increment tweet count by 2
-	user.getTweetCount().incr(2L);
+	managedUser.getTweetCount().incr(2L);
+
+  manager.update(managedUser);
 ```
 
 ### Direct update of counter value
 ```java
-	User user = manager.getReference(User.class,10L);
+	User user = manager.getProxy(User.class,10L);
 
 	// Increment tweet count by 2
 	user.getTweetCount().incr(2L);
-```
- Again, direct update using `getReference()` is much more performant than the `find()` version
 
-### Updating counter value with Consistency Level
-```java
-	User user = manager.getReference(User.class,10L);
-
-	// Increment tweet count by 2 with consistency QUORUM
-	user.getTweetCount().incr(2L,ConsistencyLevel.QUORUM);
+  manager.update(managedUser);
 ```
+ Again, direct update using `getProxy()` is much more efficient than the `find()` version
 
 <br/>
-## Unwrapping entities
+## Removing proxies from entities
 ```java
-	User user = manager.find(User.class,10L);
+	User managedUser = manager.find(User.class,10L);
 
 	// Transient instance of User entity
-	User transient = manager.unwrap(user);
+	User transient = manager.removeProxy(managedUser);
 ```
 
- The `unwrap()` method also accept `List` or `Set` of entities as argument
+ The `removeProxy()` method also accept `List` or `Set` of entities as argument
 
 [OptionsBuilder]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#optionsbuilder
