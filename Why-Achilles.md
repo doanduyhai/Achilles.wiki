@@ -8,6 +8,7 @@
  4. FireBrand
  5. PlayORM
 
+
  **At that time**, most of them have interesting features like fluent API, simple mapping etc. but none of them offers a comprehensive feature sets necessary for a really productive development with **Cassandra**. Furthermore, advanced mapping (with composite and later with clustering primary key) were not available. No support for counters, no runtime settings for TTL, timestamp or consistency level.
 
  I then decided to start a writing my own tool, **Achilles**.
