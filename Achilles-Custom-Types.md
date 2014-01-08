@@ -192,7 +192,20 @@ Below is the public constructor of an `IndexCondition` instance.
 ```
 As you can notice, the support for secondary index is limited to **EQUALITY** clause. Inequalities on secondary indices do not provide predictable performance so **Achilles** does not support it by default.
 
+<br/>
+#### Interceptor
 
+ This is an interface defining the contract for a lifecycle interceptor. For more details, please check **[Interceptors]**
+
+```java
+public interface Interceptor<T> 
+{
+	public void onEvent(T entity);
+
+	public List<Event> events();
+}
+```
 [Consistency Level]: https://github.com/doanduyhai/Achilles/wiki/Consistency-Level
 [Counter type]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#counter-type
 [Indexed Query]: https://github.com/doanduyhai/Achilles/wiki/Queries#indexed-query
+[Interceptors]: https://github.com/doanduyhai/Achilles/wiki/Interceptors#introduction
