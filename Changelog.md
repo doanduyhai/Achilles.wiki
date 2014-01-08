@@ -1,20 +1,20 @@
 * **3.0.0** **MAJOR BREAKING CHANGES**:
-	* Redesign **Counter** implementation
-	* Remove **lazy loading** feature 
-  * Rework on `persist()` and `update()` API
-	* Rename `merge()` to `update()`, `getReference()` to `getProxy()`, `unwrap()` to `removeProxy()` and `initAndUnwrap()` to `initAndRemoveProxy()`  
-	* Add dependency to **Objenesis** to instanciate entities without requiring default constructor to  remove constraint on the mandatory default constructor for entities
-	* Add lifecycle interceptors
-	* Add support for **CQL3 paging feature** with slice query iterators
-	* Add support for **parameterized query** to typed, raw typed and native queries
-	* Migrate to Cassandra 2.0.3 and Java Driver 2.0.0-rc2
-  * Migrate to **Java 7** 
-	* Add `CassandraEmbeddedServerBuilder` to bootstrap embedded **Casssandra 2.0** server
-	* Add "keyspace" parameter to `AchillesResourceBuilder`
-	* Rename "achilles.ddl.force.column.family.creation" parameter to "achilles.ddl.force.table.creation"
-	* Remove all **CQL** prefix from classes since there is only one implementation now 
-	* Split code into several Maven modules
-	* Remove **Thrift** implementation 
+    * Redesign **Counter** implementation
+    * Remove **lazy loading** feature 
+    * Rework on `persist()` and `update()` API
+    * Rename `merge()` to `update()`, `getReference()` to `getProxy()`, `unwrap()` to `removeProxy()` and `initAndUnwrap()` to `initAndRemoveProxy()`  
+    * Add dependency to **Objenesis** to instanciate entities without requiring default constructor to  remove constraint on the mandatory default constructor for entities
+    * Add lifecycle interceptors
+    * Add support for **CQL3 paging feature** with slice query iterators
+    * Add support for **parameterized query** to typed, raw typed and native queries
+    * Migrate to Cassandra 2.0.3 and Java Driver 2.0.0-rc2
+    * Migrate to **Java 7** 
+    * Improve `CassandraEmbeddedServerBuilder` to bootstrap embedded **Casssandra 2.0** server
+    * Add "keyspace" parameter to `AchillesResourceBuilder`
+    * Rename "achilles.ddl.force.column.family.creation" parameter to "achilles.ddl.force.table.creation"
+    * Remove all **CQL** prefix from classes since there is only one implementation now 
+    * Split code into several Maven modules
+    * Remove **Thrift** implementation 
 
 * **2.0.9**:
     * Add `reversed` attribute to **`@Order`** annotation
