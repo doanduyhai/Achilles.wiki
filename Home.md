@@ -23,12 +23,12 @@
 
  To use **Achilles**, just add the following dependency in your **pom.xml**:
 
-```xml  
+```xml
 	<dependency>	
 		<groupId>info.archinnov</groupId>
 		<artifactId>achilles-core</artifactId>
 		<version>3.0.0</version>
-	</dependency>  
+	</dependency>
  ```
  
  For now, **Achilles** depends on the following libraries:
