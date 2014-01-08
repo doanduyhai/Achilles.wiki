@@ -1,4 +1,4 @@
- For bean mapping, only **field-based access type** is supported by **Achilles**. Furthermore, there is no default mapping for fields. If you want a field to be mapped, you must annotate it with **`@Column`**/**`@Id`**/**`@EmbeddedId`**. All fields that are not annotated by either annotations are considered transient by **Achilles**
+ For bean mapping, only **field annotation** (as opposed to **getter/setter annotation**) is supported by **Achilles**. Furthermore, there is no default mapping for fields. If you want a field to be mapped, you must annotate it with **`@Column`**/**`@Id`**/**`@EmbeddedId`**. All fields that are not annotated by either annotations are considered transient by **Achilles**
  
  Below is a list of all **Achilles** annotations. 
 

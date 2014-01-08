@@ -1,6 +1,6 @@
 ### Bootstrap #
 
- First of all you need to initialize the **CQLPersistenceManagerFactory** (or **ThriftPersistenceManagerFactory**).
+ First of all you need to initialize the **PersistenceManagerFactory**.
 
 ```java
 Map<String,Object> configMap = new HashMap<String,Object>();
@@ -9,47 +9,46 @@ configMap.put("achilles.entity.packages","my.package1,my.package2");
 configMap.put("achilles.cassandra.connection.contactPoints","localhost");
 configMap.put("achilles.cassandra.connection.port","9041");
 configMap.put("achilles.cassandra.keyspace.name","Test Keyspace");
-configMap.put("achilles.ddl.force.column.family.creation",true);
+configMap.put("achilles.ddl.force.table.creation",true);
 
-CQLPersistenceManagerFactory persistenceManagerFactory = new CQLPersistenceManagerFactory(configMap);
+PersistenceManagerFactory persistenceManagerFactory = new PersistenceManagerFactory(configMap);
 ```
 
- The *"achilles.ddl.force.column.family.creation"* parameter instructs **Achilles** to force the column families creation if they do not exist or not. 
+ The *"achilles.ddl.force.table.creation"* parameter instructs **Achilles** to force the column families creation if they do not exist or not. 
 
  This flag should be set to **false** most of the time when going to Prod. Set it to **true** during development phase  because **Achilles** creates its own column family structure for persistence and it is very unlikely that your existing column families are compatible with **Achilles** structure (but it can be in some cases, check **[DDL Scripts Generation]**)
 
 
  For **Spring** users:
 ```xml
-<bean id="achillesPersistenceManagerFactory" class="info.archinnov.achilles.integration.spring.CQLPersistenceManagerFactoryBean"
+<bean id="persistenceManagerFactory" class="info.archinnov.achilles.integration.spring.PersistenceManagerFactoryBean"
 	init-method="initialize">
 	<property name="entityPackages" value="my.package1,my.package2"/>
 	<property name="contactPoints" value="localhost"/>
 	<property name="port" value="9042"/>
 	<property name="keyspaceName" value="Test Keyspace"/>
-	<property name="forceColumnFamilyCreation" value="true" />
+	<property name="forceTableCreation" value="true" />
 </bean>	
 ```
  For complete configuration of the factory bean, please refer to **[Spring Integration]**
 
- Once the factory bean is defined, you can just inject the PersistenceManager into any of your service
+ Once the factory bean is defined, you can just inject the `PersistenceManager` into any of your service
 
 ```java
 
 	@Inject
-	private CQLPersistenceManager manager;
+	private PersistenceManager manager;
 	...
 ```
 
 ### Bean Mapping #
 
- Let's create an **User** bean in JPA style
+ Let's create an **User** bean
 
 ```java
-import javax.persistence.Column;
-import javax.persistence.Id;
-import javax.persistence.Table;
-import org.achilles.annotations.Lazy;
+import info.archinnov.achilles.annotations.Column;
+import info.archinnov.achilles.annotations.Id;
+import info.archinnov.achilles.annotations.Lazy;
  
 @Entity(table="users") 
 public class User 
@@ -136,10 +135,8 @@ User foundUser = manager.find(User.class,1L);
 // Now add some new tags
 foundUser.getFavoriteTags().add("achilles"); 
 	
-// Save it
-foundUser = manager.merge(foundUser);
-
-assertEquals("achilles",foundUser.getFavoriteTags().get(3));
+// Update it
+manager.update(foundUser);
 ```
 
 ### Clustered entities
@@ -152,8 +149,7 @@ assertEquals("achilles",foundUser.getFavoriteTags().get(3));
 
 
 ```java
-@Entity
-@Table(name="timeline")
+@Entity(table="timeline")
 public class Timeline
 {
 	@EmbeddedId
@@ -162,10 +158,6 @@ public class Timeline
 	@Column
 	private Tweet tweet;
 
-	// Default constructor mandatory
-	public Timeline(){}
-
-	// Custom constructor for convenience
 	public Timeline(Long userId,Tweet tweet)
 	{
 		this.id = new TweetKey(userId,tweet.getId());
@@ -243,4 +235,3 @@ assertEquals(foundRange.get(1).getTweet(),tweet3);
 [Documentation]: https://github.com/doanduyhai/Achilles/wiki
 [DDL Scripts Generation]: https://github.com/doanduyhai/Achilles/wiki/DDL-Scripts-Generation
 [Spring Integration]: https://github.com/doanduyhai/Achilles/wiki/Spring-Integration
-[WideMap API]: https://github.com/doanduyhai/Achilles/wiki/WideMap-API

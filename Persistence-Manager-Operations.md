@@ -1,9 +1,9 @@
-Below is a list of operations supported by **Achilles** PersistenceManager:
+Below is a list of operations supported by **Achilles** `PersistenceManager`:
 
 ### Persist transient entity
-`persist(Object entity)` : Persist an entity.
+`<T> T persist(T entity)` : Persist a transient entity and return a proxified entity.
 
-`persist(Object entity, Options options)` : persist an entity with the given **options**. More details on **[Options]**
+`<T> T persist(T entity, Options options)` : persist an entity with the given **options**. More details on **[Options]**
 
 
 > Remark: If you persist twice two instances of the same entity class and same primary key, all previous values will be removed or replaced by new ones. Example is better than words
@@ -33,7 +33,7 @@ manager.persist(new UserEntity(10L,"jdoe"));
 
 <br/>
 
-### Find entities & Get Reference on entities
+### Find entities & Get Proxy on entities
 
 `find(Class<T> clazz,Object primaryKey)`: find an entity by its primary key. Quite straightforward. The returned entity is in *managed* state
 
@@ -41,45 +41,40 @@ manager.persist(new UserEntity(10L,"jdoe"));
 
 <br/>
 <br/>
-`T getReference(Class<T> entityClass, Object primaryKey)`: 
+`T getProxy(Class<T> entityClass, Object primaryKey)`: 
 
 1. Create a new instance of type T
 2. Assign the provided `primaryKey` to this instance
 3. Return the **proxified** instance
 
-Basically, calling `getReference()` will not hit the database thus there is **no guarantee** that the instance with `primaryKey` really exists in **Cassandra**. 
+Basically, calling `getProxy()` will not hit the database thus there is **no guarantee** that the instance with `primaryKey` really exists in **Cassandra**. 
 
- The main use-cases for `getReference()` are:
+ The main use-cases for `getProxy()` are:
 
 - Update of entities for which you know the primary key and you are sure they exist. If `find()` is used
-there will be an unnecessary read from **Cassandra** to load eager fields first
-- Access **Counter** proxy fields. In this case you don't need loading eager fields of the entities
+there will be an unnecessary read from **Cassandra** to load the entity first
+- Access **Counter** proxy fields. In this case you don't need loading the entity at all
 
-`T getReference(Class<T> entityClass, Object primaryKey, Options options)`: same as _T getReference(Class<T> entityClass, Object primaryKey)_ but using the given **options**. Only Consistency level is used. TTL and timestamp values are ignored if set. More details on **[Options]**
+`T getProxy(Class<T> entityClass, Object primaryKey, Options options)`: same as _T getReference(Class<T> entityClass, Object primaryKey)_ but using the given **options**. Only Consistency level is used. TTL and timestamp values are ignored if set. More details on **[Options]**
 
 <br/>
 
-### Merge modifications
-`T merge(T entity)`: merge the state of a *managed* entity. Flush the changes to **Cassandra** and return a new *managed* entity. The returned entity is in *managed* state.
+### Update for modifications
+`update(Object entity)`: update the state of a *managed* entity. Flush the changes to **Cassandra** 
 
-> **Achilles** implementation of *merge()* is a little bit different from the JPA version. The JPA version makes the entity passed as argument of *merge()*  detached. With **Achilles**, the entity passed as argument remains in *managed* state and is returned by the *merge()* operation.
- 
 Example:
 ```java
     User user = manager.find(User.class,1L);
     user.setFirstname("DuyHai");
 
-    User mergedUser = manager.merge(user);
-
-    // mergedUser and user are the same object
-    assertTrue(mergedUser.equals(user));
+    manager.update(user);
 ```
 
 <br/>
-> **Calling `merge()` after setting a property of an entity to `null` will trigger removal of this entity from Cassandra**
+> **Calling `update()` after setting a property of an entity to `null` will trigger removal of this entity from Cassandra**
 
 <br/>
-`T merge(T entity, Options options)`: same as _T merge(T entity)_ but using the given **options**. More details on **[Options]**
+`update(Object entity, Options options)`: same as _update(Object entity)_ but using the given **options**. More details on **[Options]**
 
 One common use case of this operation is to assign one particular field of an entity a TTL or timestamp.
 
@@ -91,22 +86,22 @@ Example:
     user.setLastname("DOAN");
     user.setFirstname("DuyHai");
 
-    user = manager.merge(user);
+    User managedUser = manager.persist(user);
 
     // Make firstname dirty by setting the same value
-    user.setFirstname(user.getFirstname());
+    managedUser.setFirstname(managedUser.getFirstname());
 
     // Apply change to firstname with ttl = 2 secs
-    User mergedUser = manager.merge(user,OptionsBuilder.withTtl(2));
+   manager.update(managedUser,OptionsBuilder.withTtl(2));
 
     // Wait 3 secs
     Thread.sleep(3000);
 
     // Reload user state from Cassandra
-    manager.refresh(mergedUser);
+    manager.refresh(managedUser);
 
     // The firstname property now is null because it has expired due to 2secs ttl
-    assertTrue(mergedUser.getFirstname() == null);
+    assertTrue(managedUser.getFirstname() == null);
 ```
 
 
@@ -128,7 +123,7 @@ Example:
 ### Refreshing managed entities
 `refresh(Object entity)`: refresh a *managed* etity. If the entity is *transient*, the methods will raise an **IllegalStateException**.
  
-> Behind the scene, **Achilles** will load the entity from **Cassandra**. All *lazy* fields that have been previously loaded are cleared and will be re-loaded again upon getter invocation.
+> Behind the scene, **Achilles** will reload the entity from **Cassandra**. 
 
 
 <br/>
@@ -136,39 +131,39 @@ Example:
 
 <br/>
 
-### Initialization and unwrapping
+### Initialization and proxy removal
  The following methods are useful for dealing with proxified entities
 
 <br/>
-`void initialize(Object entity)`: this operation is **Achilles** specific. It initializes all lazy associations for the provided entity (except **WideMap/Counter** fields of course). The entity should be in *managed* mode otherwise an **IllegalStateException** will be thrown.
+`void initialize(Object entity)`: this operation is **Achilles** specific. It initializes all counter fields for the provided entity because they are lazily loaded. The entity should be in *managed* mode otherwise an **IllegalStateException** will be thrown.
 
 <br/>
 `void initialize(List<Object> entities)`: same as _initialize(Object entity)_ but for a list of *managed* entities
 
 `void initialize(Set<Object> entities)`: same as _initialize(Object entity)_ but for a set of *managed* entities
 
-`Object unwrap(Object proxy)`: return the **real** object behind the proxified entity. When invoked on a **non-managed** entity, Achilles simply returns the object itself.
+`Object removeProxy(Object proxy)`: return the **real** object behind the proxified entity. When invoked on a **non-managed** entity, Achilles simply returns the object itself.
 
-> Please note that all lazy fields that were not loaded in the proxy won't be available on the real
-object. A common pattern is to call `initialize(proxy)` first before unproxying. Refer to **[Working with proxified entities]** for more details
+> Please note that all counter fields that were not loaded in the proxy won't be available on the real
+object. A common pattern is to call `initialize(proxy)` first before removing proxy. Refer to **[Working with proxified entities]** for more details
 
 <br/>
-`List<Object> unwrap(Collection<Object> proxies)`: same as _unwrap(Object proxy)_ but for a list of proxies. Retuns an `ArrayList` instance
+`List<Object> removeProxy(Collection<Object> proxies)`: same as _removeProxy(Object proxy)_ but for a list of proxies. Retuns an `ArrayList` instance
 
-`Set<Object> unwrap(Set<Object> proxies)`: same as _unwrap(Object proxy)_ but for a set of proxies. Retuns a `HashSet` instance
+`Set<Object> removeProxy(Set<Object> proxies)`: same as _removeProxy(Object proxy)_ but for a set of proxies. Retuns a `HashSet` instance
 
-`T initAndUnwrap(T entity)`: short-hand for _initialize(entity)_ followed by _unwrap(entity)_
+`T initAndRemoveProxy(T entity)`: short-hand for _initialize(entity)_ followed by _removeProxy(entity)_
 
-`List<T> initAndUnwrap(List<T> entity)`: same as _T initAndUnwrap(T entity)_ but for a `List`
+`List<T> initAndRemoveProxy(List<T> entity)`: same as _T initAndRemoveProxy(T entity)_ but for a `List`
 
-`Set<T> initAndUnwrap(Set<T> entity)`: same as _T initAndUnwrap(T entity)_ but for a `Set`
+`Set<T> initAndRemoveProxy(Set<T> entity)`: same as _T initAndRemoveProxy(T entity)_ but for a `Set`
 
 <br/>
 
 ### Misc
 `Object getDelegate()`: simply return the current PersistenceManager instance.
 
-`Session getNativeSession()`: **CQL3** specific method which returns the underlying Java Driver core Session object
+`Session getNativeSession()`: return the underlying Java Driver core Session object
 
 [Options]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#options
 [Working with proxified entities]: https://github.com/doanduyhai/Achilles/wiki/Working-with-proxified-entities

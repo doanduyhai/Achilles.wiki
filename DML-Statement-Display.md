@@ -1,4 +1,4 @@
-For **CQL** implementation, it is possible to display CQL statements in the log. For this you need to activate the `ACHILLES_DML_STATEMENT` logger.
+It is possible to display CQL statements in the log. For this you need to activate the `ACHILLES_DML_STATEMENT` logger.
 
 Sample **log4j.xml** config file
 ```xml

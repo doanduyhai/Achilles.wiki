@@ -2,20 +2,23 @@
 
 **Achilles** comes with some configuration parameters:
 
-### Common
-##### Entity Packages
+#### Entity Packages
 
 * **achilles.entity.packages** (MANDATORY): list of java packages for entity scanning, separated by comma.
   
   Example: _my.project.entity,another.project.entity_ 
 
-##### DDL
+#### Events Interceptors 
 
-* **achilles.ddl.force.column.family.creation** (OPTIONAL): create missing column families for entities if they are not found. **Default = 'false'**.
+* **achilles.event.interceptors** (OPTIONAL): list of events interceptors. 
+
+#### DDL
+
+* **achilles.ddl.force.table.creation** (OPTIONAL): create missing column families for entities if they are not found. **Default = 'false'**.
 
   If set to **false** and no column family is found for any entity, **Achilles** will raise an **AchillesInvalidColumnFamilyException**
 
-##### JSON Serialization
+#### JSON Serialization
 
 * **achilles.json.object.mapper.factory** (OPTIONAL): an implementation of the _info.archinnov.achilles.json.ObjectMapperFactory_ interface to build custom Jackson **ObjectMapper** based on entity class
 * **achilles.json.object.mapper** (OPTIONAL): default Jackson **ObjectMapper** to use for serializing entities
@@ -28,7 +31,7 @@ If none is provided, **Achilles** will use a default Jackson **ObjectMapper** wi
 1. DeserializationConfig.Feature.FAIL_ON_UNKNOWN_PROPERTIES = false 
 1. AnnotationIntrospector pair : primary = JacksonAnnotationIntrospector, secondary = JaxbAnnotationIntrospector 
 
-##### Consistency Level
+#### Consistency Level
 
 
 * **achilles.default.consistency.read** (OPTIONAL): default read consistency level for all entities
@@ -48,8 +51,7 @@ If none is provided, **Achilles** will use a default Jackson **ObjectMapper** wi
     "columnFamily2" -> "EACH_QUORUM"
     ...
 
-### CQL parameters
-##### Cluster and Keyspace
+#### Cluster and Keyspace
 
 * **achilles.cassandra.connection.contactPoints**: comma separated list of contact points/hosts of the cluster 
 * **achilles.cassandra.connection.port**: port for native protocole. **Default = 9042** 
@@ -61,56 +63,37 @@ If none is provided, **Achilles** will use a default Jackson **ObjectMapper** wi
 
 Either **achilles.cassandra.cluster/achilles.cassandra.native.session** or **achilles.cassandra.connection.contactPoints/achilles.cassandra.connection.port** parameters should be provided 
 
-##### Compression
+#### Compression
 
 * **achilles.cassandra.compression.type** (OPTIONAL): `Compression.SNAPPY` or `Compression.NONE`. Default = `Compression.SNAPPY`
 
-##### Policies
+#### Policies
 
 * **achilles.cassandra.retry.policy** (OPTIONAL): retry policy. Default = `Policies.defaultRetryPolicy()` of java driver core
 * **achilles.cassandra.load.balancing.policy** (OPTIONAL): retry policy. Default = `Policies.defaultLoadBalancingPolicy()` of java driver core
 * **achilles.cassandra.reconnection.policy** (OPTIONAL): retry policy. Default = `Policies.defaultReconnectionPolicy()` of java driver core
 
-##### Credentials
+#### Credentials
 
 * **achilles.cassandra.username** (OPTIONAL): user login
 * **achilles.cassandra.password** (OPTIONAL): user password
 
-##### Metrics
+#### Metrics
 
 * **achilles.cassandra.disable.jmx** (OPTIONAL): disable JMX. **Default = false**
 * **achilles.cassandra.disable.metrics** (OPTIONAL): disable metrics. **Default = false**
 
-##### SSL
+#### SSL
 
 * **achilles.cassandra.ssl.enabled** (OPTIONAL): enable SSL **Default = false**
 * **achilles.cassandra.ssl.options** (OPTIONAL): Instance of `com.datastax.driver.core.SSLOptions`. Should be set if the property  **achilles.cassandra.ssl.enabled** is true
-
-
-
-### Thrift parameters
-##### Cluster and Keyspace
-
-* **achilles.cassandra.host**: hostname/port of the Cassandra cluster 
-
-  Example: _localhost:9160_ 
-
-* **achilles.cassandra.cluster.name**: Cassandra cluster name 
-* **achilles.cassandra.keyspace.name**: Cassandra keyspace name 
-* **achilles.cassandra.cluster**: instance of pre-configured me.prettyprint.hector.api.Cluster object from Hector API 
-* **achilles.cassandra.keyspace**: instance of pre-configured me.prettyprint.hector.api.Keyspace object from Hector API 
-
-Either **achilles.cassandra.cluster** or **achilles.cassandra.host/achilles.cassandra.cluster.name** parameters should be provided 
-
-Either **achilles.cassandra.keyspace** or **achilles.cassandra.keyspace.name** parameters should be provided 
 
 ***
 
 
 ## Configuration
-### CQL
 
- To configure **Achilles** with the above parameters, you need to provide a Map(String,Object) of key/value as constructor argument to the `CQLPersistenceManagerFactory` class.
+ To configure **Achilles** with the above parameters, you need to provide a Map(String,Object) of key/value as constructor argument to the `PersistenceManagerFactory` class.
 
 Example:
 
@@ -123,46 +106,16 @@ Example:
 	configMap.put("achilles.cassandra.keyspace.name","Test Keyspace");
 	configMap.put("achilles.ddl.force.column.family.creation",true);
 
-	CQLPersistenceManagerFactory pmf = new CQLPersistenceManagerFactory (configMap);
+	PersistenceManagerFactory pmf = new PersistenceManagerFactory (configMap);
 ```
  For **Spring** users:
 ```xml
 <bean id="achillesPersistenceManagerFactory" 
- 	class="info.archinnov.achilles.integration.spring.CQLPersistenceManagerFactoryBean"
+ 	class="info.archinnov.achilles.integration.spring.PersistenceManagerFactoryBean"
 	init-method="initialize">
 	<property name="entityPackages" value="my.package1,my.package2"/>
 	<property name="contactPoints" value="localhost"/>
 	<property name="port" value="9042"/>
-	<property name="keyspaceName" value="achilles"/>
-	<property name="objectMapper" ref="objectMapperFactoryBean"/>
-	<property name="consistencyLevelReadDefault" value="ONE"/>
-	<property name="consistencyLevelWriteDefault" value="ONE"/>
-	<property name="forceColumnFamilyCreation" value="true" />
-</bean>	
-```
-
-### Thrift 
-Example:
-
-```java
-	Map<String,Object> configMap = new HashMap<String,Object>();
-	
-	configMap.put("achilles.entity.packages","my.package1,my.package2");
-	configMap.put("achilles.cassandra.host","localhost:9160");
-	configMap.put("achilles.cassandra.cluster.name","Test Cluster");
-	configMap.put("achilles.cassandra.keyspace.name","Test Keyspace");
-	configMap.put("achilles.ddl.force.column.family.creation",true);
-
-	ThriftPersistenceManagerFactory pmf = new ThriftPersistenceManagerFactoryImpl(configMap);
-```
- For **Spring** users:
-```xml
-<bean id="achillesPersistenceManagerFactory" 
-	class="info.archinnov.achilles.integration.spring.ThriftPersistenceManagerFactoryBean"
-	init-method="initialize">
-	<property name="entityPackages" value="my.package1,my.package2"/>
-	<property name="cassandraHost" value="localhost:9160"/>
-	<property name="clusterName" value="Test Cluster"/>
 	<property name="keyspaceName" value="achilles"/>
 	<property name="objectMapper" ref="objectMapperFactoryBean"/>
 	<property name="consistencyLevelReadDefault" value="ONE"/>

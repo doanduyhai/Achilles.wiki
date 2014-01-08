@@ -12,9 +12,9 @@ It is an enum exposing all existing consistency levels in Cassandra:
 * EACH_QUORUM
 * LOCAL_QUORUM
 * ALL
+* LOCAL_SERIAL
+* SERIAL
 
-Because **Achilles** supports both **CQL** & **Thrift** implementations, it has to define a custom enum for Consistency instead of re-using the enums provided by **Hector** or **Java Driver Core** libraries.
- 
  See **[Consistency Level]** for more details
 
 <br/>
@@ -90,7 +90,7 @@ public class UserEntity
 <br/>
 #### Options
 
- An `Options` is just a holder object for Cassandra specific TTL, Timestampand and Consistency level parameters
+ An `Options` is just a holder object for Cassandra specific **TTL**, **Timestamp** and and **Consistency level** parameters
 
 ```java
 public class Options {
@@ -115,7 +115,7 @@ public class Options {
 }
 ```
  
- Options are used in conjunction with common Persistence Manager operations `persist()`, `merge()`, `find()`, `getReference()` and `remove()`.
+ Options are used in conjunction with common Persistence Manager operations `persist()`, `update()`, `find()`, `getProxy()` and `remove()`.
 
  Normally you cannot instantiate an `Options` object yourself, you need to use the `OptionsBuilder` instead, check below.
 

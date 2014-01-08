@@ -5,40 +5,30 @@ For TDD lovers, **Achilles** comes along with a **JUnit** rule to start an embed
  The rule extends JUnit `ExternalResource` and exposes the following methods:
 
 ```java
-public class AchillesCQLResource
+public class AchillesResource
 {
 	public Session getNativeSession();
 
-	public CQLPersistenceManagerFactory getPersistenceManagerFactory();
+	public PersistenceManagerFactory getPersistenceManagerFactory();
 
-	public CQLPersistenceManager getPersistenceManager();
+	public PersistenceManager getPersistenceManager();
 } 
-
-public class AchillesThriftResource
-{
-	public Cluster getCluster();
-
-	public Keyspace getKeyspace();
-
-	public ThriftPersistenceManagerFactory getPersistenceManagerFactory();
-
-	public ThriftPersistenceManager getPersistenceManager();
-}
 ```
 
-As exposed above, there is one test resource for each implementation (CQL3/Thrift). 
-
-To obtain a resource, you should use the dedicated builder:
-`AchillesCQLResourceBuilder` or `AchillesThriftResourceBuilder`. The builders exposes the following methods
+To obtain a resource, you should use the `AchillesResourceBuilder` builder which exposes the following methods
 
 
 
 1. `withEntityPackage(entityPackages)`: provide a list of packages, separated by comma, for entity discovery.
     Example: `com.myproject.entity,com.myproject.core.entity`
 
-2. `noEntityPackages()`: for **CQL3** only. It is not mandatory for **CQL3** implementation. You can bootstrap **Achilles** without any mapped entity and use it as a plain data mapper for your native CQL3 queries
+2. `noEntityPackages()`:  You can bootstrap **Achilles** without any mapped entity and use it as a plain data mapper for your native CQL3 queries
 
-3. `tablesToTruncate(String...tables)`: list all tables to be truncated before or/and after each test
+3. `noEntityPackages(String keyspaceName)`: same as above but using the provided keyspace name
+
+4. `keyspaceName(String keyspaceName)`: use the provided keyspace name instead of the default **achilles_test** keyspace
+
+5. `tablesToTruncate(String...tables)`: list all tables to be truncated before or/and after each test
 
 4. `truncateBeforeTest()`: self-explanatory
 
@@ -55,10 +45,10 @@ public class MyTest
 {
 
 	@Rule
-	public AchillesCQLResource resource = AchillesCQLResourceBuilder.withEntityPackages
-	("com.project.entity").tablesToTruncate("table1","anotherTable").build();
+	public AchillesResource resource = AchillesResourceBuilder.withEntityPackages
+	("com.project.entity").keyspaceName("myKeyspace").tablesToTruncate("table1","anotherTable").build();
 
-	private CQLPersistenceManager manager = resource.getPersistenceManager();
+	private PersistenceManager manager = resource.getPersistenceManager();
 
 	@Test
 	public void should_test_something() throws Exception
@@ -82,4 +72,3 @@ DEBUG ACHILLES_DML_STATEMENT@:truncateTable Simple query : [TRUNCATE table1] wit
 </pre>
 
 Please notice the `TRUNCATE table1` query issued **before** and **after** the test for clean up.
-

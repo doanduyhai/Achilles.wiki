@@ -56,7 +56,7 @@ partitionKey(Object...partitionComponents)
             get() || // Retrieve a list of matching entities, limited by 'limit' or default 100 
             get(int n)||  // Retrieve first n matching entities
             iterator() || // Iterator on matching entities, loading by batch of 100 rows by default
-            iterator(int batchSize) || // Iterator on matching entities, loading by batch of 'batchSize'
+            iterator(int fetchSize) || // Iterator on matching entities, loading by batch of 'fetchSize'
             remove() || // Remove matching entities
             remove(int n) || // Remove first n matching entities
 ```
@@ -165,8 +165,6 @@ For example:
 <br/>
 ### Known limitations
 
- For **CQL** implementation,
-
 1. It is not possible to have more than **one varying component** between `from` and `to` components sets. The varying component should be the highest one with respect to their index in the compound primary key.
   Example:
     - fromClustering **{id=10L,name="a"}**, toClustering **{id=10L,name="Z"}** : **Valid**
@@ -190,6 +188,7 @@ For example:
 * Each element of the list represent one CQL3 row.
 * The map contains a collection of entries which represent the column name and column value for each row
 * The map entries are sorted by the order in which columns are declared in the projection clause of the query
+* It is possible to use bind marker `?` in the query string and provide the list of bound variables for the query. This relies on the **parameterized queries** features of **Cassandra 2.0**
 
 Example:
 
@@ -208,6 +207,11 @@ Example:
 
         assertThat(row2.get("name")).isEqualTo("John DOO");
         assertThat(row2.get("age_in_years")).isEqualTo(35L);
+
+        // Parameterized native query
+        String nativeQuery = "SELECT name,age_in_years FROM UserEntity WHERE id IN(?,?)";
+
+        List<Map<String, Object>> actual = manager.nativeQuery(nativeQuery,10L,11L).get();
 ```
 
 
@@ -298,10 +302,14 @@ assertThat(result.get("unixTimestampOf(date)")).isNotNull().isInstanceOf(Long.cl
         String queryString = "SELECT * FROM MyEntity LIMIT 3";
         List<MyEntity> actual = manager.typedQuery(MyEntity.class, queryString).get();
 
+        //Parameterized typed query
+        String queryString = "SELECT * FROM MyEntity LIMIT ?";
+        List<MyEntity> actual = manager.typedQuery(MyEntity.class, queryString,3).get();
 ```
+
  **Achilles** is acting as a super data mapper for native CQL3 queries. 
 
-> Please note that the returned entities are in _managed_ state, meaning that you can invoke `merge()`, `remove()` or `refresh()` on thmanager. All eager fields that are normally fetch using `find()` may not be present. Only fields matching declared columns in the request are hydrated into the entities
+> Please note that the returned entities are in _managed_ state, meaning that you can invoke `update()`, `remove()` or `refresh()` on the manager. Only fields matching declared columns in the request are put into the entities
 
  There is a mandatory requirement though on typed queries compared to native queries: **the primary key or all components of compound primary key of the entity should be present in the projection clause of the query**. This requirement is necessary because returned entities are _managed_ by **Achilles**, thus needing the primary key to be present.
 
@@ -310,6 +318,7 @@ assertThat(result.get("unixTimestampOf(date)")).isNotNull().isInstanceOf(Long.cl
 
  Unliked normal type queries, raw typed queries return **transient entities**. The requirement on primary key being present in the query is lifted. Consequently the returned entities are not fully hydrated. 
 
+> counter fields are **not loaded** for the returned raw entities. Invoking getter on counter fields will return **null**
 
 ```java
 
@@ -320,8 +329,6 @@ assertThat(result.get("unixTimestampOf(date)")).isNotNull().isInstanceOf(Long.cl
 
 <br/>
 ## Indexed Query
-
-> **This feature is only available in CQL3**
 
 **Achilles** offers a limited support for querying on secondary indices. Only one **EQUALITY** clause using one secondary index is allowed for query.
 
@@ -344,7 +351,7 @@ public class UserEntity {
 }
 ```
 
-To query with secondary index, **Achilles** exposes the `<T> CQLTypedQueryBuilder<T> indexedQuery(Class<T> entityClass, IndexCondition indexCondition)` method on the **`CQLPersistenceManager`**
+To query with secondary index, **Achilles** exposes the `<T> TypedQueryBuilder<T> indexedQuery(Class<T> entityClass, IndexCondition indexCondition)` method on the **`CQLPersistenceManager`**
 
 ```java
 
@@ -354,7 +361,7 @@ List<UserEntity> = manager.indexedQuery(UserEntity.class, new IndexCondition("na
 ```
 
 
-Behing the scene, **Achilles** just generate the plain CQL statement with the WHERE clause using the **[Index Condition]** (here, `WHERE name = 'John'`) and return it wrapped in a typed query. No magic there.
+Behind the scene, **Achilles** just generate the plain CQL statement with the WHERE clause using the **[Index Condition]** (here, `WHERE name = 'John'`) and return it wrapped in a typed query. No magic there.
 
 It is not possible to use secondary index with slice queries. Again, you can fall-back to **typed query/native query** for such queries 
 
