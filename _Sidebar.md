@@ -66,7 +66,7 @@
 * **Counters**
     * [API][Counter API]
     * [Implementation][Counter Implementation]
-    * [Lazy Loading And Delayed Flushing]
+    * [Lazy Loading And Delayed Flushing][Counter Flushing]
     * [Technical limitations][Counter technical limitations]
 <br/><br/>
 * **Consistency Level**
@@ -173,7 +173,7 @@
 
 [Counter API]: https://github.com/doanduyhai/Achilles/wiki/Counters#api
 [Counter implementation]: https://github.com/doanduyhai/Achilles/wiki/Counters#implementation-details
-[Lazy loading and delayed flushing]: https://github.com/doanduyhai/Achilles/wiki/Counters#lazy-loading-and-delayed flushing
+[Counter Flushing]: https://github.com/doanduyhai/Achilles/wiki/Counters#lazy-loading-and-delayed flushing
 [Counter technical limitations]: https://github.com/doanduyhai/Achilles/wiki/Counters#technical-limitation
 
 [Consistency static definition]: https://github.com/doanduyhai/Achilles/wiki/Consistency-Level#static-definition
