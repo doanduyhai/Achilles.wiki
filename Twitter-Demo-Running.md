@@ -4,7 +4,7 @@
 
 * `git clone https://github.com/doanduyhai/Achilles-Twitter-Demo/`
 
-* Optionally, if you want to run the demo with a real **Cassandra** server, you should get and install **Cassandra** server version 1.2. It can be downloaded **[there]**. Otherwise, the demo will be run with an *embedded* **Cassandra** server
+* Optionally, if you want to run the demo with a real **Cassandra** server, you should get and install **Cassandra** server version 2.0.3. It can be downloaded **[there]**. Otherwise, the demo will be run with an *embedded* **Cassandra** server
 
 ### Keyspace creation (Optional)
 
