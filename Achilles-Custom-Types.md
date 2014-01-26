@@ -193,6 +193,57 @@ Below is the public constructor of an `IndexCondition` instance.
 As you can notice, the support for secondary index is limited to **EQUALITY** clause. Inequalities on secondary indices do not provide predictable performance so **Achilles** does not support it by default.
 
 <br/>
+#### TypedMap
+
+ The native query API used to return a `Map<String,Object>` as result. It is not very user-friendly because it forces you do manual type casting. Example:
+ 
+```java
+	
+	Map<String,Object> columns = manager.nativeQuery("SELECT * FROM users WHERE userId = 10").getFirst();
+	
+	String name = (String)columns.get("name");
+	Long age = (Long)columns.get("age");
+```
+
+ **`TypedMap`** is just an extension of `Map<String,Object>` offering two extras methods for convenience:
+ 
+```java 
+	@SuppressWarnings("unchecked")
+	public <T> T getTyped(String key) {
+		T value = null;
+		if (super.containsKey(key) && super.get(key) != null) {
+			value = (T) super.get(key);
+			return value;
+		}
+		return value;
+	}
+
+	public <T> T getTypedOr(String key, T defaultValue) {
+		if (super.containsKey(key)) {
+			return getTyped(key);
+		} else {
+			return defaultValue;
+		}
+	}
+```
+
+ `getTyped()` will do the casting for you. The target type is passed at runtime while calling the method. `getTypedOr()` lets you provide a fall-back value.
+ 
+ Example of usage:
+ 
+```java
+	
+	TypedMap columns = manager.nativeQuery("SELECT * FROM users WHERE userId = 10").first();
+	
+	// Explicit type (String) is passed to method invocation
+	String name = columns.<String>getTyped("name");
+	
+	// No need to provide explicit type. The compiler will infer type in this case
+	Long age = columns.get("age");
+```
+ 
+ 
+<br/>
 #### Interceptor
 
  This is an interface defining the contract for a lifecycle interceptor. For more details, please check **[Interceptors]**

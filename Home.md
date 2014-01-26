@@ -17,6 +17,8 @@
 - Batch mode for atomic commits
 - Dirty check 
 - All new **Cassandra 2.0** features
+- Life cycle interceptors
+- Bean Validation (JSR-303)
 
 
 ## Installation #
@@ -27,7 +29,7 @@
 	<dependency>	
 		<groupId>info.archinnov</groupId>
 		<artifactId>achilles-core</artifactId>
-		<version>3.0.0</version>
+		<version>3.0.1</version>
 	</dependency>
  ```
  

@@ -7,6 +7,8 @@
  3. Easy Cassandra
  4. FireBrand
  5. PlayORM
+ 6. Asytanax
+ 7. ... 
 
 **At that time**, most of them have interesting features like fluent API, simple mapping etc. but none of them offers a comprehensive feature sets necessary for a really productive development with **Cassandra**. Furthermore, advanced mapping (with composite and later with clustering primary key) were not available. No support for counters, no runtime settings for TTL, timestamp or consistency level.
 
