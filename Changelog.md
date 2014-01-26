@@ -1,3 +1,8 @@
+* **3.0.1**:
+    * Add support for **Bean Validation (JSR-303)**
+    * Fix bug on supported Java types. Add support for `byte`, `Byte` and `byte[]` 
+    * Add **TypedMap** for user-friendlier native query usage
+    * Fix bug on **Counter** serialization 
 * **3.0.0** **MAJOR BREAKING CHANGES**:
     * Redesign **Counter** implementation
     * Remove **lazy loading** feature 

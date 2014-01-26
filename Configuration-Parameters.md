@@ -8,10 +8,6 @@
   
   Example: _my.project.entity,another.project.entity_ 
 
-#### Events Interceptors 
-
-* **achilles.event.interceptors** (OPTIONAL): list of events interceptors. 
-
 #### DDL
 
 * **achilles.ddl.force.table.creation** (OPTIONAL): create missing column families for entities if they are not found. **Default = 'false'**.
@@ -59,6 +55,7 @@ If none is provided, **Achilles** will use a default Jackson **ObjectMapper** wi
 * **achilles.cassandra.cluster**: pre-built java driver core `Cluster` object
 * **achilles.cassandra.native.session**: pre-built java driver core `Session` object
 
+* **achilles.cassandra.cluster.name** (OPTIONAL): name of the cluster
 * **achilles.cassandra.keyspace.name** (MANDATORY): keyspace name
 
 Either **achilles.cassandra.cluster/achilles.cassandra.native.session** or **achilles.cassandra.connection.contactPoints/achilles.cassandra.connection.port** parameters should be provided 
@@ -88,6 +85,18 @@ Either **achilles.cassandra.cluster/achilles.cassandra.native.session** or **ach
 * **achilles.cassandra.ssl.enabled** (OPTIONAL): enable SSL **Default = false**
 * **achilles.cassandra.ssl.options** (OPTIONAL): Instance of `com.datastax.driver.core.SSLOptions`. Should be set if the property  **achilles.cassandra.ssl.enabled** is true
 
+#### Events Interceptors 
+
+* **achilles.event.interceptors** (OPTIONAL): list of events interceptors. 
+
+#### Bean Validation
+
+* **achilles.bean.validation.enable** (OPTIONAL): whether to enable Bean Validation. 
+* **achilles.bean.validation.validator** (OPTIONAL): custom validator to be used. 
+
+ If no validator is provided, **Achilles** will get the default validator provided by the default Validation provider.
+ If Bean Validation is enabled at runtime but no default Validation provider can be found, an exception will be raised and the bootstrap is aborted
+ 
 ***
 
 

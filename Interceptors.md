@@ -95,7 +95,7 @@ public class UserInterceptor extends Interceptor<User>
 }
 ```
 
-The abode `UserInterceptor` will update the biography to "TO DO" if it is not set before saving the entity.
+The above `UserInterceptor` will update the biography to "TO DO" if it is not set before saving the entity.
 <br/>
 
 ## Configuration
