@@ -183,35 +183,35 @@ For example:
 
 ### Usage
 
- It is possible to execute native CQL3 queries. The query execution is simply delegated by **Achilles** to the underlying Java driver and the returned rows are mapped into `List<Map<String,Object>>`.
+ It is possible to execute native CQL3 queries. The query execution is simply delegated by **Achilles** to the underlying Java driver and the returned rows are mapped into `List<TypedMap>`.
 
 * Each element of the list represent one CQL3 row.
-* The map contains a collection of entries which represent the column name and column value for each row
+* The typed map is a custom type containing a collection of entries which represent the column name and column value for each row. More details about **[TypedMap]**
 * The map entries are sorted by the order in which columns are declared in the projection clause of the query
-* It is possible to use bind marker `?` in the query string and provide the list of bound variables for the query. This relies on the **parameterized queries** features of **Cassandra 2.0**
+* It is possible to use bind marker `?` in the query string and provide the list of bound variables for the query. This relies on the **parameterized queries** feature of **Cassandra 2.0**
 
 Example:
 
 ```java
         String nativeQuery = "SELECT name,age_in_years FROM UserEntity WHERE id IN(10,11)";
 
-        List<Map<String, Object>> actual = manager.nativeQuery(nativeQuery).get();
+        List<TypedMap> actual = manager.nativeQuery(nativeQuery).get();
 
         assertThat(actual).hasSize(2);
 
-        Map<String, Object> row1 = actual.get(0);
-        Map<String, Object> row2 = actual.get(1);
+        TypedMap row1 = actual.get(0);
+        TypedMap row2 = actual.get(1);
 
-        assertThat(row1.get("name")).isEqualTo("Helen SUE");
-        assertThat(row1.get("age_in_years")).isEqualTo(35L);
+        assertThat(row1.<String>getTyped("name")).isEqualTo("Helen SUE");
+        assertThat(row1.<Long>getTyped("age_in_years")).isEqualTo(35L);
 
-        assertThat(row2.get("name")).isEqualTo("John DOO");
-        assertThat(row2.get("age_in_years")).isEqualTo(35L);
+        assertThat(row2.<String>getTyped("name")).isEqualTo("John DOO");
+        assertThat(row2.<Long>getTyped("age_in_years")).isEqualTo(35L);
 
         // Parameterized native query
         String nativeQuery = "SELECT name,age_in_years FROM UserEntity WHERE id IN(?,?)";
 
-        List<Map<String, Object>> actual = manager.nativeQuery(nativeQuery,10L,11L).get();
+        List<TypedMap> actual = manager.nativeQuery(nativeQuery,10L,11L).get();
 ```
 
 
@@ -272,6 +272,7 @@ For each of the above function, the returned column name for native query is:
 
 <br/>
  Example:
+
 ```java
 
 Long id = RandomUtils.nextLong();
@@ -280,7 +281,7 @@ UUID date = UUIDGen.getTimeUUID();
 session.execute("CREATE TABLE test_functions(id bigint PRIMARY KEY,date timeuuid)");
         session.execute("INSERT INTO test_functions(id,date) VALUES(" + id + "," + date + ")");
 
-Map<String, Object> result = manager.nativeQuery(
+TypedMap result = manager.nativeQuery(
         "SELECT now(),dateOf(date),unixTimestampOf(date) FROM test_functions WHERE id="+ id).first();
 
 session.execute("DROP TABLE test_functions");
@@ -367,3 +368,4 @@ It is not possible to use secondary index with slice queries. Again, you can fal
 
 [Clustered Entity]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#clustered-entity
 [Index Condition]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#indexcondition
+[TypedMap]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#typedmap
