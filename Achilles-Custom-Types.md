@@ -83,7 +83,7 @@ public class UserEntity
  An `Options` is just a holder object for Cassandra specific **TTL**, **Timestamp** and and **Consistency level** parameters
 
 ```java
-public class Options {
+class Options {
 
     ConsistencyLevel consistency;
 
