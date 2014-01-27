@@ -125,7 +125,7 @@ This recommendation also applies to `find()` operation since some fields may be 
 
 It is absolutely a bad idea to modify the primary key in your interceptors. In most cases there is no sensible reason to do so.
 
-**To avoid `NullPointerException`, **Achilles** will enforce null check (but not value check) on the primary key after each interceptor invocation.**
+**To avoid `NullPointerException`, Achilles will enforce null check (but not value check) on the primary key after each interceptor invocation.**
 
 ##### Batch context
 
