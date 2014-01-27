@@ -25,9 +25,10 @@
         * [XML Config]
         * [Java Config]
 <br/><br/>
+* **[Achilles Custom Types]**
+<br/><br/>
 * **Entity Mapping** 
     * [Achilles Annotations]
-    * [Achilles Custom Types]
     * [Entity Mapping]
         * [Common rules][Common mapping rules]
         * [Collection & Map support][Entity collection and map support] 
