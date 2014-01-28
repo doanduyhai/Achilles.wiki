@@ -221,7 +221,7 @@ userlineCounter.getValue().incr(2L);
 
  Counter proxies are lazily loaded by **Achilles**, meaning that they are created upon invocation of getter method.
 
- If no counter value is found in **Cassandra**, **Achilles** still creates a proxy with 0 as _initialCounterValue_.
+ If no counter value is found in **Cassandra**, **Achilles** still creates a proxy with **null** as _initialCounterValue_.
 
  At runtime, any invocation of `incr()`, `decr()`, `incr(long increment)` or `decr(long decrement)` will modify the internal state of the proxy. The proxy keeps track of the **delta** resulting from all the increment/decrement operations. 
 
