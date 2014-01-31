@@ -112,7 +112,7 @@ public class PersistenceManagerJavaConfigSample
     public void initialize()
     {
         Map<String, Object> configMap = extractConfigParams();
-        pmf = new PersistenceManagerFactory(configMap);
+        pmf = PersistenceManagerFactory.PersistenceManagerFactoryBuilder.build(configMap);
     }
 
     @Bean
