@@ -3,34 +3,19 @@
  First of all you need to initialize the **PersistenceManagerFactory**.
 
 ```java
-Map<String,Object> configMap = new HashMap<String,Object>();
-	
-configMap.put("achilles.entity.packages","my.package1,my.package2");
-configMap.put("achilles.cassandra.connection.contactPoints","localhost");
-configMap.put("achilles.cassandra.connection.port","9041");
-configMap.put("achilles.cassandra.keyspace.name","Test Keyspace");
-configMap.put("achilles.ddl.force.table.creation",true);
+PersistenceManagerFactory persistenceManagerFactory = PersistenceManagerFactory.PersistenceManagerFactoryBuilder
+.builder()
+.withEntityPackages("my.package1,my.package2")
+.withConnectionContactPoints("localhost")
+.withCQLPort(9041)
+.withKeyspaceName("Test Keyspace")
+.forceTableCreation(true).build();
 
-PersistenceManagerFactory persistenceManagerFactory = new PersistenceManagerFactory(configMap);
 ```
 
  The *"achilles.ddl.force.table.creation"* parameter instructs **Achilles** to force the column families creation if they do not exist or not. 
 
  This flag should be set to **false** most of the time when going to Prod. Set it to **true** during development phase  because **Achilles** creates its own column family structure for persistence and it is very unlikely that your existing column families are compatible with **Achilles** structure (but it can be in some cases, check **[DDL Scripts Generation]**)
-
-
- For **Spring** users:
-```xml
-<bean id="persistenceManagerFactory" class="info.archinnov.achilles.integration.spring.PersistenceManagerFactoryBean"
-	init-method="initialize">
-	<property name="entityPackages" value="my.package1,my.package2"/>
-	<property name="contactPoints" value="localhost"/>
-	<property name="port" value="9042"/>
-	<property name="keyspaceName" value="Test Keyspace"/>
-	<property name="forceTableCreation" value="true" />
-</bean>	
-```
- For complete configuration of the factory bean, please refer to **[Spring Integration]**
 
  Once the factory bean is defined, you can just inject the `PersistenceManager` into any of your service
 
