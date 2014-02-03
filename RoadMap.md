@@ -2,7 +2,7 @@ Next features in the pipe are :
 
 * Implement lightweight transactions using Options
 
-* Add probabilistic request tracing & per column family request tracing client side
+* Add probabilistic request tracing & per column family request tracing client side (expose by JMX the config at runtime ?)
 
 * Rework on collection & map dirty check to update only added/removed/modified elements
 
