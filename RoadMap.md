@@ -2,6 +2,8 @@ Next features in the pipe are :
 
 * Implement lightweight transactions using Options
 
+* Add probabilistic request tracing & per column family request tracing client side
+
 * Rework on collection & map dirty check to update only added/removed/modified elements
 
 * Add Named queries and named variables for binding. Add **`@Query`** syntax on repository interfaces to define query methods à-la Spring Data (http://static.springsource.org/spring-data/data-jpa/docs/current/reference/html/jpa.repositories.html#jpa.named-parameters)
