@@ -7,4 +7,4 @@
  3. **Achilles Embedded**: module to start an embedded **Cassandra** server and bootstrap **Achilles**. It depends of course on the _Core_ module and _Cassandra_ jars
  4. **Achilles JUnit**: module providing JUnit rule to bootstrap an embedded **Cassandra** for testing. It depends on the _Embedded_ module
  5. **Integration Test**: private module containing all **Achilles** integration tests
- 6. **Achilles Documentation**: module containing a zip of all version documentation (in PDF and HTML formats). This module is a stand-alone
+ 6. **Documentation**: module containing a zip of all version documentation (in PDF and HTML formats). This module is a stand-alone

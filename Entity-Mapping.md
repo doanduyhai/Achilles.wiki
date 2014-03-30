@@ -168,8 +168,6 @@ In this case **Achilles** will simply ignore them
 <br/><br/>
 ## Collection and Map support
 
- For collection and maps, **Achilles** relies on Composite types to support them with the **Thrift** version. 
-
  With **CQL3**, collection and maps are supported natively so there is nothing special to do for **Achilles**
 
 Example:

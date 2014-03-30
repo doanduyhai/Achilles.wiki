@@ -128,3 +128,21 @@ batchManager.startBatch(ConsistencyLevel.QUORUM);
 ## Atomicity
 
 All batch operations are atomic, in the sense that either all upsert statements succeed or they fail. There is no risk having upsert statements partially failed leaving the database in an inconsistent state.
+
+## Statements Ordering
+
+Currently, **statements ordering is not supported by CQL3 batches** (see **[CASSANDRA-6426]** for more details). If you issue several updates on the same column with different values, **Cassandra** will use the following algorithm to solve conflict:
+
+1) if timestamps are different, pick the column with the largest timestamp (the value being a regular column or a tombstone)
+
+2) if timestamps are the same, and one of the columns is a tombstone ('null') - pick the tombstone
+
+3) if timestamps are the same, and none of the columns are tombstones, pick the column with the largest value
+ 
+As you can see, the behavior is quite unexpected. Therefore to support statements ordering **Achilles** will assign a runtime-generated timestamp to each of your batch statement. The timestamp has a micro-second resolution.
+
+**The downside with this approach is that it is required to synchronize the timestamp of all you clients if they access the same set of data. Otherwise you'll risk update interleaving between different cliens having time drift.**
+
+By default, **Achilles** generates update statements with runtime generated timestamp with micro-second precision. To disable this behavior and use the default **Cassandra** resolution algorithm above, please set the config parameter **`achilles.batch.force.statements.ordering`** to false
+
+[CASSANDRA-6426]: https://issues.apache.org/jira/browse/CASSANDRA-6426

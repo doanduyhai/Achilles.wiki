@@ -178,7 +178,7 @@
 [Indexed Query]: https://github.com/doanduyhai/Achilles/wiki/Queries#indexed-query
 
 [Counter API]: https://github.com/doanduyhai/Achilles/wiki/Counters#api
-[Counter implementation]: https://github.com/doanduyhai/Achilles/wiki/Counters#implementation-details
+[Counter implementation]: https://github.com/doanduyhai/Achilles/wiki/Counters#implementation
 [Counter Flushing]: https://github.com/doanduyhai/Achilles/wiki/Counters#lazy-loading-and-delayed-flushing
 [Counter technical limitations]: https://github.com/doanduyhai/Achilles/wiki/Counters#technical-limitation
 
@@ -196,7 +196,7 @@
 [Batch implementation details]: https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#implementation-details
 [Batch usage]: https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#usage
 [Batch exception and recovery]: https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#exception-and-recovery
-[Batch consistency level]: https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#batch-consistency-level)
+[Batch consistency level]: https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#batch-consistency-level
 [Batch atomicity]: https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#atomicity
 
 [Removing Proxy]: https://github.com/doanduyhai/Achilles/wiki/Working-with-proxified-entities#removing-proxy

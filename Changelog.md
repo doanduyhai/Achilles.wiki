@@ -1,3 +1,13 @@
+* **3.0.2**:
+    * Add `FORCE_BATCH_STATEMENTS_ORDERING` parameter to allow overriding the default behavior
+    * Upgrade to **Cassandra 2.0.6** and **Java Driver 2.0.1**
+    * Fixes #51 Warm up proxies creation on startup
+    * Fixes #49 Expose configuration for Max Prepared statement cache size
+    * Fixes #52 Fix makeFieldAccessible for multi-threaded execution
+    * Fixes #45 Rework on collection & map dirty check to update only added/removed/modified element
+    * Improve batch log messages
+    * Take into account the settings for `cluster name`, `compression` and `policies`
+    * Migrate to **Guava 15.0**
 * **3.0.1**:
     * Add support for **Bean Validation (JSR-303)**
     * Fix bug on supported Java types. Add support for `byte`, `Byte` and `byte[]` 

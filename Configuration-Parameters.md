@@ -96,7 +96,33 @@ Either **achilles.cassandra.cluster/achilles.cassandra.native.session** or **ach
 
  If no validator is provided, **Achilles** will get the default validator provided by the default Validation provider.
  If Bean Validation is enabled at runtime but no default Validation provider can be found, an exception will be raised and the bootstrap is aborted
- 
+
+#### Prepared Statements Cache
+* **achilles.prepared.statements.cache.size** (OPTIONAL): define the LRU cache size for prepared statements cache. 
+
+By default, common operations like `persist`, `find` and `remove` are prepared before-hand for each entity class. For `update` and all operations with timestamp, since the updated fields and timestamp value are only known at runtime, **Achilless** will prepare the statements only on the fly and save them into a Guava LRU cache.
+
+The default size is `5000` entries. Once the limit is reached, oldest prepared statements are evicted, causing **Achilles** to re-prepare them and get warnings from the Java Driver.
+
+You can get details on the LRU cache state by putting the logger `info.archinnov.achilles.internal.statement.cache.CacheManager` on **DEBUG**
+
+#### Proxies
+* **achilles.proxies.warm.up.disabled** (OPTIONAL): disable **CGLIB** proxies warm-up. Default = `false`
+
+The first time **Achilles** creates a proxy for an entity class, there is a penalty of a hundreds millisecs (value may change from different plateforms) required for **CGLIB** to read bytecode and add the proxy to its cache.
+
+This delay may be detrimental for real time applications that need very fast response-time.
+
+Therefore, at bootstrap time, **Achilles** will force proxy creation for each managed entities to warm up **CGLIB**. This behavior is enabled by default.
+
+If you want to speed up start up, you may disable this behavior. 
+
+#### Batches
+* **achilles.batch.force.statements.ordering** (OPTIONAL): forces the statements ordering for CQL3 atomic batches. Default value = true
+
+For more details, please check **[Batch Statements Ordering]**
+
+
 ***
 
 
@@ -132,3 +158,4 @@ Example:
 	<property name="forceColumnFamilyCreation" value="true" />
 </bean>	
 ```
+[Batch Statements Ordering]: https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#statements-ordering
