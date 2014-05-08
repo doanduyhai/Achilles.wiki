@@ -91,7 +91,13 @@ class Options {
 
     Long timestamp;
 
-    public Optional<ConsistencyLevel> getConsistencyLevel() {
+    boolean ifNotExists;
+
+    List<CasCondition> casConditions;
+
+    Optional<CASResultListener> casResultListenerO = Optional.absent();
+
+    public Optional<ConsistencyLevel> getConsistencyLevel() 		{
         return Optional.fromNullable(consistency);
     }
 
@@ -101,6 +107,22 @@ class Options {
 
     public Optional<Long> getTimestamp() {
         return Optional.fromNullable(timestamp);
+    }
+
+    public boolean isIfNotExists() {
+        return ifNotExists;
+    }
+
+    public List<CasCondition> getCasConditions() {
+        return casConditions;
+    }
+
+    public boolean hasCasConditions() {
+        return CollectionUtils.isNotEmpty(casConditions);
+    }
+
+    public Optional<CASResultListener> getCasResultListener() {
+        return casResultListenerO;
     }
 }
 ```
@@ -118,7 +140,7 @@ class Options {
 
 ```java
 Options options;
-// Consistency, TTL and timstamp
+// With Consistency, TTL and timstamp
 options = OptionsBuilder.withConsistency(QUORUM)
                 .ttl(10)
                 .timestamp(100L);
@@ -156,6 +178,17 @@ options = OptionsBuilder.withTimestamp(122L)
 // Timestamp and TTL only
 options = OptionsBuilder.withTimestamp(122L)
                 .ttl(12);
+
+// With CAS 'IF NOT EXISTS'
+options = OptionsBuilder.ifNotExists();
+
+// With CAS update conditions
+options = OptionsBuilder.ifConditions(Arrays.asList(
+		new CASCondition("name","John"),
+		new CASCondition("age_in_years",33L));
+ 
+// With CAS result listener
+options = OptionsBuilder.casResultListener(listener);
 ```
 
 <br/>
@@ -246,7 +279,77 @@ public interface Interceptor<T>
 	public List<Event> events();
 }
 ```
+
+<br/>
+#### CASCondition
+
+This class defines a CAS condition for conditional update
+
+Below is the public constructor of a `CasCondition` instance.
+
+```java
+public CasCondition(String columnName, Object value) {
+            this.columnName = columnName;
+            this.value = value;
+}
+```
+The `columnName` parameter represents the **CQL3 column name**, not the field name of the entity.
+
+Let's consider the following mapping:
+
+```java
+  @Column(name = "age_in_years")
+  private Long age;
+
+  @Column
+  private String name;
+```
+
+* CAS condition for `age`: `new CasCondition("age_in_years",...)`
+* CAS condition for `name`: `new CasCondition("name",...)` 
+
+For more details on CAS operations, please refer to **[Distributed CAS]**
+
+<br/>
+#### CASResultListener
+
+For all CAS operations, **Cassandra** returns an `[applied]` boolean column telling whether the operation has been successful or not. If a CAS update operation failed, **Cassandra** also returns the current values that differ from the ones used by the CAS update.
+
+To intercepts the CAS operation result and current values, you can register a **`CASResultListener`** using the **`Options`** API (see above)
+
+The signature of the **`CASResultListener`** is:
+
+```java
+public interface CASResultListener {
+
+    public void onCASSuccess();
+
+    public void onCASError(CASResult casResult);
+}
+```
+
+The **`CASResult`** type is defined as:
+
+```java
+public class CASResult {
+        private final Operation operation;
+        private final TypedMap currentValues;
+
+        public CASResult(Operation operation, TypedMap currentValues) {
+            this.operation = operation;
+            this.currentValues = currentValues;
+        }
+
+        ...
+
+        public static enum Operation {INSERT, UPDATE}
+    }
+```
+
+For more details on CAS operations, please refer to **[Distributed CAS]**
+
 [Consistency Level]: https://github.com/doanduyhai/Achilles/wiki/Consistency-Level
 [Counter type]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#counter-type
 [Indexed Query]: https://github.com/doanduyhai/Achilles/wiki/Queries#indexed-query
 [Interceptors]: https://github.com/doanduyhai/Achilles/wiki/Interceptors#introduction
+[Distributed CAS]: https://github.com/doanduyhai/Achilles/wiki/Distributed-CAS

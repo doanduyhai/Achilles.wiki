@@ -2,11 +2,15 @@
 
 **Achilles** comes with some configuration parameters:
 
-#### Entity Packages
+#### Entity Parsing
 
-* **achilles.entity.packages** (MANDATORY): list of java packages for entity scanning, separated by comma.
+* **achilles.entity.packages** (OPTIONAL): list of java packages for entity scanning, separated by comma.
   
   Example: _my.project.entity,another.project.entity_ 
+
+* **achilles.entities.list** (OPTIONAL): list of entity classes for entity scanning.
+
+> Note: entities discovered by **achilles.entity.packages**  will be merged into  entities provided by **achilles.entities.list**
 
 #### DDL
 
@@ -102,7 +106,7 @@ Either **achilles.cassandra.cluster/achilles.cassandra.native.session** or **ach
 
 By default, common operations like `persist`, `find` and `remove` are prepared before-hand for each entity class. For `update` and all operations with timestamp, since the updated fields and timestamp value are only known at runtime, **Achilless** will prepare the statements only on the fly and save them into a Guava LRU cache.
 
-The default size is `5000` entries. Once the limit is reached, oldest prepared statements are evicted, causing **Achilles** to re-prepare them and get warnings from the Java Driver.
+The default size is `10000` entries. Once the limit is reached, oldest prepared statements are evicted, causing **Achilles** to re-prepare them and get warnings from the Java Driver.
 
 You can get details on the LRU cache state by putting the logger `info.archinnov.achilles.internal.statement.cache.CacheManager` on **DEBUG**
 
@@ -118,9 +122,15 @@ Therefore, at bootstrap time, **Achilles** will force proxy creation for each ma
 If you want to speed up start up, you may disable this behavior. 
 
 #### Batches
-* **achilles.batch.force.statements.ordering** (OPTIONAL): forces the statements ordering for CQL3 atomic batches. Default value = true
+* **achilles.batch.force.statements.ordering** (OPTIONAL): forces the statements ordering for CQL3 atomic batches. Default value = false
 
 For more details, please check **[Batch Statements Ordering]**
+
+#### Insert Strategy
+* **achilles.insert.strategy** (OPTIONAL): choose between **`ConfigurationParameters.InsertStrategy.ALL_FIELDS`** and **`ConfigurationParameters.InsertStrategy.NOT_NULL_FIELDS`**.
+Default value is **`ConfigurationParameters.InsertStrategy.ALL_FIELDS`**. 
+
+For more details, please check **[Insert Strategy]**
 
 
 ***
@@ -159,3 +169,4 @@ Example:
 </bean>	
 ```
 [Batch Statements Ordering]: https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#statements-ordering
+[Insert Strategy]: https://github.com/doanduyhai/Achilles/wiki/Insert-Strategy

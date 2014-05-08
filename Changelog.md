@@ -1,3 +1,18 @@
+* **3.0.3**:
+    * Upgrade to **Cassandra 2.0.7** and **Java Driver 2.0.2**
+    * Disable the batch statement ordering by default
+    * Change default PreparedStatement Cache LRU size from **5000** to **10 000**
+    * Fixes #64 NPE in typedQuery **`select.getValues()`**
+    * Fixes #61. Refactor implementation of insert with Insert strategies
+    * Fixes #53 Add support for **`@EmptyCollectionIfNull`**
+    * Rename **`TypedQueryBuilder/NativeQueryBuilder`** to **`TypedQuery/NativeQuery`**
+    * Fixes #43 Implement CAS using Options
+    * Fixes #40 Add helper method to serialize Entity into Json
+    * Fixes #59 **`@Index`** on Enum field throws AchillesBeanMappingException
+    * Fixes #57 Support inheritance for **`@EmbeddedId`** classes
+    * Fixes #58 Support list of entities classes
+    * Fixes #56 Test failed: EntityMetaTest.should_tostring
+    * Fixes #55 Cannot find PersistenceManagerFactory for keyspace 'achilles_test' in test
 * **3.0.2**:
     * Add `FORCE_BATCH_STATEMENTS_ORDERING` parameter to allow overriding the default behavior
     * Upgrade to **Cassandra 2.0.6** and **Java Driver 2.0.1**

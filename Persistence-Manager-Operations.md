@@ -165,5 +165,9 @@ object. A common pattern is to call `initialize(proxy)` first before removing pr
 
 `Session getNativeSession()`: return the underlying Java Driver core Session object
 
+`Object jsonSerialize(Object entity)`: serialize to JSON an entity using the pre-configured or default `Object Mapper`
+
+`<T> T deserializeJson(Class<T> type, String serialized)`: deserialize an object from JSON using the pre-configured or default `Object Mapper`
+
 [Options]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#options
 [Working with proxified entities]: https://github.com/doanduyhai/Achilles/wiki/Working-with-proxified-entities

@@ -35,7 +35,7 @@ public void cleanBatch();
 - The runtime Consistency level declared when starting a new batch will be applied to any statement inside the batch
 
 
-> To guarantee sequential **batch statements ordering**, **Achilles** generates timestamp with micro-second resolution at runtime for each statement in the batch. **Cassandra 2.0** does not guarantee natively batch ordering with **atomic batch**. Consequently if you want strict ordering of your batch statements it is strongly recommended to synchronize time between different clients using **Achilles**. For more technical details, check [CASSANDRA-6426](https://issues.apache.org/jira/browse/CASSANDRA-6426) and [JAVA-238](https://datastax-oss.atlassian.net/browse/JAVA-238)
+> To guarantee sequential **batch statements ordering**, **Achilles** can generates timestamp with micro-second resolution at runtime for each statement in the batch if the configuration property **achilles.batch.force.statements.ordering** is set to **`true`**. **Cassandra 2.0** does not guarantee natively batch ordering with **atomic batch**. Consequently if you want strict ordering of your batch statements it is strongly recommended to synchronize time between different clients using **Achilles**. For more technical details, check [CASSANDRA-6426](https://issues.apache.org/jira/browse/CASSANDRA-6426) and [JAVA-238](https://datastax-oss.atlassian.net/browse/JAVA-238)
 
 <br/>
 ## Usage 
@@ -139,10 +139,10 @@ Currently, **statements ordering is not supported by CQL3 batches** (see **[CASS
 
 3) if timestamps are the same, and none of the columns are tombstones, pick the column with the largest value
  
-As you can see, the behavior is quite unexpected. Therefore to support statements ordering **Achilles** will assign a runtime-generated timestamp to each of your batch statement. The timestamp has a micro-second resolution.
+As you can see, the behavior is quite unexpected. Therefore to support statements ordering **Achilles** can assign a runtime-generated timestamp to each of your batch statement. The timestamp has a micro-second resolution.
 
 **The downside with this approach is that it is required to synchronize the timestamp of all you clients if they access the same set of data. Otherwise you'll risk update interleaving between different cliens having time drift.**
 
-By default, **Achilles** generates update statements with runtime generated timestamp with micro-second precision. To disable this behavior and use the default **Cassandra** resolution algorithm above, please set the config parameter **`achilles.batch.force.statements.ordering`** to false
+By default, **Achilles** does not generate update statements with runtime generated timestamp with micro-second precision so your statements will use the default **Cassandra** resolution algorithm above. To enable statement ordering please set the config parameter **`achilles.batch.force.statements.ordering`** to **`true`**
 
 [CASSANDRA-6426]: https://issues.apache.org/jira/browse/CASSANDRA-6426

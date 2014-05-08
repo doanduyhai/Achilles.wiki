@@ -350,6 +350,8 @@ public class EntityWithCompositePartitionKey {
 }
 ```
 
+> **Achilles** supports inheritance of **`@EmbeddedId`** classes.
+
 <br/>
 ## Value-less Entity
 
@@ -364,6 +366,88 @@ To map a Java `UUID` type to **Cassandra** `timeuuid` type, you need to add the 
 ## Secondary Index
 
 **Achilles** provides limited support for Secondary indices. To add a secondary index on a column, use the **`@Index`** annotation. For more information on the usage, check **[here]**
+
+<br/>
+## Inheritance strategy
+
+**Achilles** does support mapping inheritance. Right now the strategy is **one table per class**. This is the most natural and straightforward strategy for inheritance.
+
+> There may be support for **single table with discriminator column** inheritance strategy in the future **if it makes senses** and **if there is enough relevant use cases**.
+
+Examples:
+
+**Case 1**: 
+
+```java
+@Entity(table = "parent")
+public ParentEntity {
+  @Id 
+  public Long id;
+
+  @Column
+  public String name;
+}
+
+@Entity(table = "child")
+public ChildEntity extends ParentEntity {
+  @Column
+  public String type;
+}
+```
+
+ In the above example, **Achilles** will create the following tables:
+
+```sql
+CREATE TABLE parent(
+  id bigint PRIMARY KEY,
+  name text
+);
+
+CREATE TABLE child(
+  id bigint PRIMARY KEY,
+  name text,
+  type text
+);
+```
+
+**Case 2**:
+
+```java
+public ParentEntity {
+  @Id 
+  public Long id;
+}
+
+@Entity(table = "child1")
+public Child1Entity extends ParentEntity {
+  @Column
+  public String name;
+}
+
+
+@Entity(table = "child2")
+public Child2Entity extends ParentEntity {
+  @Column
+  public String type;
+}
+```
+
+ For this case, **Achilles** will create the following tables:
+
+```sql
+CREATE TABLE child1(
+  id bigint PRIMARY KEY,
+  name text
+);
+
+CREATE TABLE child2(
+  id bigint PRIMARY KEY,
+  type text
+);
+```
+
+**Achilles** also supports inheritance for **`@EmbeddedId`** classes.
+
 
 [Slice Queries]: https://github.com/doanduyhai/Achilles/wiki/Queries#slice-query
 [Join columns]: https://github.com/doanduyhai/Achilles/wiki/Join-Columns-&-Cascading

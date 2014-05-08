@@ -40,12 +40,15 @@
         * [Value-less Entity]
         * [TimeUUID]
         * [Secondary Index]
+        * [Inheritance Mapping]
+
     * [DDL Script Generation]
     * [DML Statement Display]
 <br/><br/>
 * **Persistence Manager**
     * [Thread-safety & State]
     * [Operations]
+    * [Insert Strategy]	
     * [Collection & Map support]
     * [Dirty Checking]
 <br/><br/>
@@ -82,6 +85,11 @@
     * [Setting Timestamp on field]
     * [Setting multiple options]
 <br/><br/>
+* **[Distributed CAS]**
+    * [CAS for insert]
+    * [CAS for conditional updates]
+    * [CAS result listener]
+<br/><br/>
 * **Batch Mode**
     * [Batch mutations]
     * [Implementation details][Batch implementation details]
@@ -89,6 +97,7 @@
     * [Exception & recovery][Batch exception and recovery]
     * [Batch consistency level]
     * [Atomicity][Batch atomicity]
+    * [Statements Ordering]
 <br/><br/>
 * **Working with proxified entities**
     * [Removing Proxy]
@@ -109,7 +118,6 @@
     * [Configuration][Bean Validation Configuration]
     * [Validation Group][Validation Group]
     * [Extending validation to others lifecycle events][Extending Validation]
-* [RoadMap]
 * [FAQs]
 
 [Home]: https://github.com/doanduyhai/Achilles/wiki
@@ -150,6 +158,7 @@
 [Value-less Entity]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#value-less-entity
 [TimeUUID]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#time-uuid
 [Secondary Index]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#secondary-index
+[Inheritance Mapping]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#inheritance-strategy
 
 [DDL Script Generation]: https://github.com/doanduyhai/Achilles/wiki/DDL-Scripts-Generation
 [DML Statement Display]: https://github.com/doanduyhai/Achilles/wiki/DML-Statement-Display
@@ -157,6 +166,7 @@
 [Thread-safety & State]: https://github.com/doanduyhai/Achilles/wiki/Thread-safety-and-state
 
 [Operations]: https://github.com/doanduyhai/Achilles/wiki/Persistence-Manager-Operations
+[Insert Strategy]: https://github.com/doanduyhai/Achilles/wiki/Insert-Strategy
 [Collection & Map support]: https://github.com/doanduyhai/Achilles/wiki/Collections-and-Map-Support
 [Dirty Checking]: https://github.com/doanduyhai/Achilles/wiki/Dirty-Checking
 
@@ -192,12 +202,18 @@
 [Setting Timestamp on field]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#setting-timestamp-on-individual-field
 [Setting multiple options]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#setting-multiple-options
 
+[Distributed CAS]: https://github.com/doanduyhai/Achilles/wiki/Distributed-CAS
+[CAS for insert]: https://github.com/doanduyhai/Achilles/wiki/Distributed-CAS#cas-for-insertions
+[CAS for conditional updates]: https://github.com/doanduyhai/Achilles/wiki/Distributed-CAS#cas-for-conditional-updates
+[CAS result listener]: https://github.com/doanduyhai/Achilles/wiki/Distributed-CAS#cas-result-listener
+
 [Batch mutations]: https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#batch-mutations
 [Batch implementation details]: https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#implementation-details
 [Batch usage]: https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#usage
 [Batch exception and recovery]: https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#exception-and-recovery
 [Batch consistency level]: https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#batch-consistency-level
 [Batch atomicity]: https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#atomicity
+[Statements Ordering]: https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#statements-ordering
 
 [Removing Proxy]: https://github.com/doanduyhai/Achilles/wiki/Working-with-proxified-entities#removing-proxy
 [Forced initialization]: https://github.com/doanduyhai/Achilles/wiki/Working-with-proxified-entities#forced-initialization
@@ -214,8 +230,6 @@
 [Bean Validation Configuration]: https://github.com/doanduyhai/Achilles/wiki/Bean-Validation#configuration
 [Validation Group]: https://github.com/doanduyhai/Achilles/wiki/Bean-Validation#validation-group
 [Extending Validation]: https://github.com/doanduyhai/Achilles/wiki/Bean-Validation#extending-validation-to-others-lifecycle-events
-
-[RoadMap]: https://github.com/doanduyhai/Achilles/wiki/RoadMap
 
 [FAQs]: https://github.com/doanduyhai/Achilles/wiki/FAQs
 

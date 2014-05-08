@@ -207,5 +207,18 @@ public class MyBean
 
 This is especially useful in **CQL3** to map to `timeuuid` type so you can use **[Timeuuid functions]** like `dateOf()`/`now()`/`minTimeuuid()`/`maxTimeuuid()` or `unixTimestampOf()` on native queries
 
+<br/>
+#### @EmptyCollectionIfNull
+
+For collections and maps, **Cassandra** does not distinguish between empty collection/map and null collection/map. 
+
+Therefore if you save an empty list, it is equivalent to setting `null` to this list, thus **deleting** it. When reading back the list, **Cassandra** will return a null value so **Achilles** will map back to a null list.
+
+ To avoid having to check for null, you can add the **`@EmptyCollectionIfNull`** annotation on a **collection or map**, **Achilles** will then map `null` value to an empty instance of the collection/map.
+
+> Please note that **Achilles** exposes the same behavior if the **`javax.validation.constraints.NotNull`** annotation is set on a collection/map
+
+
+
 [Clustered Entity]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#clustered-entity
 [Timeuuid functions]: http://www.datastax.com/documentation/cql/3.0/webhelp/index.html#cql/cql_reference/cql_data_types_c.html#reference_ds_axc_xk5_yj
