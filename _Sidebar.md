@@ -44,6 +44,7 @@
         * [Inheritance Mapping]
 
     * [DDL Script Generation]
+    * [Dynamic Schema Update]
     * [Statement Logging and Tracing]    
         * [Dynamic Statement Logging]
         * [Dynamic Queries Tracing] 
@@ -169,6 +170,7 @@
 [Inheritance Mapping]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#inheritance-strategy
 
 [DDL Script Generation]: https://github.com/doanduyhai/Achilles/wiki/DDL-Scripts-Generation
+[Dynamic Schema Update]: https://github.com/doanduyhai/Achilles/wiki/Dynamic-Schema-Update 
 
 [Statement Logging and Tracing]: https://github.com/doanduyhai/Achilles/wiki/Statements-Logging-and-Tracing
 [Dynamic Statement Logging]: https://github.com/doanduyhai/Achilles/wiki/Statements-Logging-and-Tracing#dynamic-statements-logging
