@@ -9,8 +9,9 @@ It is an enum exposing all existing consistency levels in Cassandra:
 * TWO
 * THREE
 * QUORUM
-* EACH_QUORUM
+* LOCAL_ONE
 * LOCAL_QUORUM
+* EACH_QUORUM
 * ALL
 * LOCAL_SERIAL
 * SERIAL
@@ -38,7 +39,8 @@ This type represents a **Cassandra** counter column. It exposes the following me
 <br/>
 #### CounterBuilder
 
- The above `Counter` type can be gotten only from a 'managed' entity. If you want to persist a transient entity having counter fields, you should use the `CounterBuilder` type provided by **Achilles**
+ The above `Counter` type can be retrieved only from a _managed_ entity. If you want to persist a transient entity having counter fields, you should use the `CounterBuilder` type provided by **Achilles**
+and call the `get()` method to have a handle on the counter proxy. 
 
  The builder exposes the following static methods:
 
@@ -80,7 +82,7 @@ public class UserEntity
 <br/>
 #### Options
 
- An `Options` is just a holder object for Cassandra specific **TTL**, **Timestamp** and and **Consistency level** parameters
+ An `Options` is just a holder object for Cassandra specific **TTL**, **Timestamp**, **Consistency level** and other parameters
 
 ```java
 class Options {
@@ -96,6 +98,8 @@ class Options {
     List<CasCondition> casConditions;
 
     Optional<CASResultListener> casResultListenerO = Optional.absent();
+    
+    Optional<com.datastax.driver.core.ConsistencyLevel> serialConsistencyO = Optional.absent();
 
     public Optional<ConsistencyLevel> getConsistencyLevel() 		{
         return Optional.fromNullable(consistency);
@@ -123,6 +127,10 @@ class Options {
 
     public Optional<CASResultListener> getCasResultListener() {
         return casResultListenerO;
+    }
+    
+    public Optional<com.datastax.driver.core.ConsistencyLevel> getSerialConsistency() {
+       return serialConsistencyO;
     }
 }
 ```
@@ -189,6 +197,9 @@ options = OptionsBuilder.ifConditions(Arrays.asList(
  
 // With CAS result listener
 options = OptionsBuilder.casResultListener(listener);
+
+// Use CAS LOCAL_SERIAL instead of the default SERIAL value
+options = OptionsBuilder.casLocalSerial();
 ```
 
 <br/>
@@ -224,8 +235,8 @@ As you can notice, the support for secondary index is limited to **EQUALITY** cl
 	
 	Map<String,Object> columns = manager.nativeQuery("SELECT * FROM users WHERE userId = 10").getFirst();
 	
-	String name = (String)columns.get("name");
-	Long age = (Long)columns.get("age");
+	String name = (String)columns.get("name");  // BAD !
+	Long age = (Long)columns.get("age"); // BAD !
 ```
 
  **`TypedMap`** is just an extension of `Map<String,Object>` offering two extras methods for convenience:
@@ -250,7 +261,7 @@ As you can notice, the support for secondary index is limited to **EQUALITY** cl
 	}
 ```
 
- `getTyped()` will do the casting for you. The target type is passed at runtime while calling the method. `getTypedOr()` lets you provide a fall-back value.
+ Of course there is no magic, the dirty casting you no longer do, `getTyped()` will do it for you. The target type is passed at runtime while calling the method. `getTypedOr()` lets you provide a fall-back value.
  
  Example of usage:
  
@@ -348,8 +359,24 @@ public class CASResult {
 
 For more details on CAS operations, please refer to **[Distributed CAS]**
 
+<br/>
+#### InsertStrategy
+
+Define the insert strategy on an entity. Right now only 2 values are possible:
+ 
+ 1. `info.archinnov.achilles.type.InsertStrategy.NOT_NULL_FIELDS`
+ 2. `info.archinnov.achilles.type.InsertStrategy.ALL_FIELDS`
+
+ Upon call to `persist()`, depending on the chosen strategy **Achilles** will
+ 
+ 1. insert all fields on the entity, even if they are null
+ 2. insert only **non null** fields of the entity 
+
+Check here for more details on the **[Insert strategy]**
+
 [Consistency Level]: https://github.com/doanduyhai/Achilles/wiki/Consistency-Level
 [Counter type]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#counter-type
 [Indexed Query]: https://github.com/doanduyhai/Achilles/wiki/Queries#indexed-query
 [Interceptors]: https://github.com/doanduyhai/Achilles/wiki/Interceptors#introduction
 [Distributed CAS]: https://github.com/doanduyhai/Achilles/wiki/Distributed-CAS
+[Insert strategy]: https://github.com/doanduyhai/Achilles/wiki/Insert-Strategy

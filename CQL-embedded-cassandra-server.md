@@ -6,21 +6,21 @@
 
 ```java
 CassandraEmbeddedServerBuilder
-	.withEntityPackages("test") || noEntityPackages()
-	.withClusterName("Test Cluster")
-	.withDataFolder("/home/user/cassandra/data")
-	.withCommitLogFolder("/home/user/cassandra/commitlog")
-	.withSavedCachesFolder("/home/user/cassandra/saved_caches")
-	.cleanDataFilesAtStartup(true)
-	.withConfigYamlFile("/home/user/cassandra/cassandra.yaml")
+  .withEntityPackages("test") || noEntityPackages()
+  .withClusterName("Test Cluster")
+  .withDataFolder("/home/user/cassandra/data")
+  .withCommitLogFolder("/home/user/cassandra/commitlog")
+  .withSavedCachesFolder("/home/user/cassandra/saved_caches")
+  .cleanDataFilesAtStartup(true)
+  .withConfigYamlFile("/home/user/cassandra/cassandra.yaml")
   .withClusterName("Test Cluster")
   .withKeyspaceName("achilles_test") 
-	.withCQLPort(9042)
-	.withThriftPort(9160)
-	.withStoragePort(7990)
-	.withStorageSSLPort(7999)
-	.withDurableWrite(true)
-	.buildNativeSessionOnly() || buildPersistenceManagerFactory() || buildPersistenceManager();
+  .withCQLPort(9042)
+  .withThriftPort(9160)
+  .withStoragePort(7990)
+  .withStorageSSLPort(7999)
+  .withDurableWrite(true)
+  .buildNativeSessionOnly() || buildPersistenceManagerFactory() || buildPersistenceManager();
 ```
 
 Most of the parameters are optional, below are the default values:

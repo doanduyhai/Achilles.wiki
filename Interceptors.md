@@ -19,7 +19,7 @@ Below are listed all operations that can be intercepted:
         <thead>
                 <tr>
                         <th>Operation</th>
-                        <th>Events</th>
+                        <th>Possible Events</th>
                 </tr>	
         </thead>
         <tbody>
@@ -74,11 +74,12 @@ public enum Event
   PRE_PERSIST, POST_PERSIST, PRE_UPDATE, POST_UPDATE, PRE_REMOVE, POST_REMOVE, POST_LOAD;
 }
 ```
-The `T onEvent(T entity)` method should be implemented to perform functional logic. The whole raw entity (not proxy) is provided as method argument. 
+The `onEvent(T entity)` method should be implemented to perform functional logic. The whole raw entity (not proxy) is provided as method argument. 
 
 The `List<Event> events()` method defines a list of events this interceptor will be used for
 
 Example:
+
 ```java
 public class UserInterceptor extends Interceptor<User> 
 {
@@ -95,7 +96,7 @@ public class UserInterceptor extends Interceptor<User>
 }
 ```
 
-The above `UserInterceptor` will update the biography to "TO DO" if it is not set before saving the entity.
+The above `UserInterceptor` will update the biography to "TO DO" if it is not set before updating/saving the entity.
 <br/>
 
 ## Configuration
@@ -105,7 +106,7 @@ To register your interceptors with **Achilles**, you should pass them as paramet
 ```java
 	...
 	List<Interceptor<?>> interceptors = Arrays.asList(userInterceptor); 
-	configMap.put("achilles.event.interceptors",interceptors);
+	configMap.put(EVENT_INTERCEPTORS,interceptors);
 	...
 ```
 
@@ -134,16 +135,16 @@ For a batch context, since flushing is done only when `endBatch()` is called, in
 Clarifying example:
 
 ```java
-	batchPM.startBatch();
+	batch.startBatch();
 
 	// PRE_PERSIST and POST_PERSIST interceptors detected, if any, but not invoked
-	User managedUser =  batchPM.persist(new User(10L));
+	User managedUser =  batch.persist(new User(10L));
 
 	managedUser.setAge(24L);
 
 	// PRE_UPDATE and POST_UPDATE interceptors detected, but not invoked
-	batchPM.update(managedUser);
+	batch.update(managedUser);
 
 	// Flush time, PRE_PERSIST, POST_PERSIST, PRE_UPDATE and POST_UPDATE interceptors are invoked
-	batchPM.endBatch();
+	batch.endBatch();
 ```

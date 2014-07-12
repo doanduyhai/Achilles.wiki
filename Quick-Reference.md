@@ -31,12 +31,6 @@ public class User
 	manager.persist(new User(10L,"John","DOE"));
 ```
 
-Warning! Theoretically nothing prevents you from persisting twice different users with the same primary key. In this case, **all data from previous user will be wiped out and data from new user inserted**.
-
- **Achilles** `persist()` doest not work like an upsert. 
-
- The implementation achieves it by a single INSERT statement, null values from the entity will be translated into column removal by the Cassandra engine. 
-
 <br/>
 ## Updating an entity
 ### Updating a managed entity
@@ -159,6 +153,7 @@ List<TweetLine> tweets = manager.sliceQuery(TweetLine.class)
 ### Iterating through a large set of entities
 
  Fetch all timeline tweets by batch of 100 tweets
+ 
 ```java
 Iterator<TweetLine> iterator = manager.sliceQuery(TweetLine.class)
 			.partitionKey(10L)
@@ -320,6 +315,86 @@ Check **[OptionsBuilder]** for more details on available settings.
 Check **[OptionsBuilder]** for more details on available settings.
 
 <br/>
+## Working with Distributed CAS ( **lightweight transactions** )
+### For insertion
+
+To insert an entity if it does not exist (the famous _IF NOT EXISTS_ clause in **CQL3**), you can use **`OptionsBuilder.ifNotExists()`** as shown below
+
+```java
+ persistenceManager.persist(new MyEntity(...), OptionsBuilder.ifNotExist());
+```
+
+### For conditional update
+
+For conditional CAS updates, you can inject as many **[CASCondition]** as needed using the **`OptionsBuilder.ifConditions()`** API. 
+
+```java
+@Entity(table = "user")
+public class UserEntity {
+	@Id
+	private Long id;
+
+	@Column
+	private String login;
+
+	@Column
+	private String name;
+}
+
+... 
+
+persistenceManager.update(user, OptionsBuilder.
+		ifConditions(Arrays.asList(
+			new CASCondition("login","jdoe"),
+			new CASCondition("id",10L))));
+```
+
+### CAS Result Listener
+
+To have tighter control on CAS updates or inserts, **Achilles** lets you inject a listener for CAS operations result. Again the **`OptionsBuilder.casResultListener()`** API comes to the rescue.
+
+```java
+
+CASResultListener casListener = new CASResultListener() {
+
+	public void onCASSuccess() {
+		// Do something on success
+	}
+
+	public void onCASError(CASResult casResult) {
+	
+		//Get type of CAS operation that fails
+		CASResult.Operation operation = casResult.operation();
+		
+		// Print out current values
+		TypedMap currentValues = casResult.currentValues(); 
+		for(Entry<String,Object> entry: currentValues.entrySet()) {
+			System.out.println(String.format("%s = %s",entry.getKey(), entry.getValue()));			
+		}
+	}
+};
+
+persistenceManager.update(user, OptionsBuilder.
+		ifConditions(Arrays.asList(
+			new CASCondition("login","jdoe")))
+		.casResultListener(casListener));
+```
+
+### CAS Serial Consistency
+
+To use **LOCAL_SERIAL** consistency in a multi-datacenter infrastructure instead of the **SERIAL** consistency for **CAS** operations, you can call
+`casLocalSerial()` on the `OptionsBuilder`
+  
+```java
+
+persistenceManager.update(user, OptionsBuilder.
+		ifConditions(Arrays.asList(
+			new CASCondition("login","jdoe")))
+		.casLocalSerial());
+		  
+```  
+
+<br/>
 ## Setting multiple options
 Of course it is possible to specify the TTL value, timestamp and/or consistency level at the same time:
 
@@ -327,12 +402,14 @@ Of course it is possible to specify the TTL value, timestamp and/or consistency 
 	manager.persist(new User(10L,"John","DOE"), 	 
       OptionsBuilder.withConsistency(QUORUM)
                 .ttl(10)
-                .timestamp(1357949499999L)); 
+                .timestamp(1357949499999L)
+                .ifNotExists()); 
 ```
 or
 
 ```java
 	manager.update(managedUser, OptionsBuilder
+	              .ifConditions(Arrays.asList(new CASCondition("login","jdoe"))
                 .withConsistency(QUORUM)
                 .ttl(10)
                 .timestamp(1357949499999L)); 
@@ -382,3 +459,4 @@ Check **[OptionsBuilder]** for more details on available settings.
  The `removeProxy()` method also accept `List` or `Set` of entities as argument
 
 [OptionsBuilder]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#optionsbuilder
+[CASCondition]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#cascondition

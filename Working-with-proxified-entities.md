@@ -22,6 +22,7 @@ public <T> Set<T> removeProxy(Set<T> proxies)
  This way you can pass the **real** object to your favorite serializer and avoid the DTO/VO pattern.
 
 Example:
+
 ```java
 @RequestMapping(value = "/timeline", method = RequestMethod.GET, produces = "application/json")
 @ResponseBody

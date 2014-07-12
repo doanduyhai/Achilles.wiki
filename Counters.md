@@ -17,12 +17,13 @@ To support **Cassandra** distributed counters, **Achilles** introduces the **Cou
 
  The **Counter** type is a proxy object. Consequently:
 
- * a **Counter** type can only be created from a _managed_ entity
+ * a **Counter** type can only be retrieved from a _managed_ entity
  * it is not sensible to invoke setter on a **Counter** field on a _managed_ entity. You'll got an Exception anyway
  * invoking getter on a **Counter** from a _managed_ entity will **never** return null. In the background, **Achilles** hit the database to load the counter value and creates a proxy object no matter the counter value exists or not in **Cassandra**
  * to persist a transient entity with initial counter value, use **[Counter Builder]**  
 
 Example:
+
 ```java
 // Bean mapping
 @Entity
@@ -55,7 +56,6 @@ newUser.setTweetCounts(CounterBuilder.incr(15L));
 
 //Persist it
 newUser = manager.persist(newUser);
-
 ```
 
 <br/>
@@ -105,7 +105,7 @@ public class StockEntity {
 public class RatingEntity {
 
 	@Id
-	private Long itempId;
+	private Long itemId;
  
 	@Column
 	private Counter likesCount;
@@ -123,7 +123,7 @@ rating.getLikesCount().incr();
 
 ```
 
- The above examples introduces 2 entities, one representing the stock state for an item and the other representing the popularity of this itmanager.
+ The above examples introduces 2 entities, one representing the stock state for an item and the other representing the popularity of this item.
 
  Assuming that the initial value is 0 for both counters, below is the representation of the _stockCount_ and _likesCount_ counters in **Cassandra** storage engine:
 
@@ -146,6 +146,8 @@ rating.getLikesCount().incr();
 		</tr>
 	</tbody>
 </table>
+ 
+> **Please notice that the primary keys are serialized to JSON. Indeed since primary key values for entities can be of any type, serializing them to JSON to a common _text_ type allow storing counters of different entities in the same table** 
  
 ### Clustered Counter mapping
 
@@ -227,8 +229,56 @@ userlineCounter.getValue().incr(2L);
 
  At runtime, the first invocation of `get()` will load the distributed counter value from **Cassandra** and stores it as _initialCounterValue_ in the proxy. For any subsequent call on `get()`, **Achilles** will return the _initialCounterValue_ + **delta**.
 
- At flush time (call on `update()` or `endBatch()`), the *delta* value will be used to update the distributed counter
+ At flush time (call `endBatch()`), only the **delta** value will be used to update the distributed counter
 
+
+
+<br/>
+## Static counters
+
+ It is possible to define static counter columns on a **clustered counter table**
+
+```java
+// Bean Mapping
+@Entity
+@Table(name="tweet_counters")
+public class TweetCountersEntity {
+
+  @EmbeddedId
+  private CounterKey id;
+
+  // STATIC COUNTER
+  @Column(staticColumn = true)
+  private Counter version;
+
+	@Column
+	private Counter value;
+
+	...
+
+	public static class CounterKey
+	{
+		@Order(1)
+		private Long userId;
+
+		@Order(2)
+		private String counterType;
+	}
+} 
+``` 
+
+> Please note that it is not possible to define a clustered counter table with only static counters and no non-static counters.
+
+ This limitation is bound to the fact that all increment/decrement on counters are done using `UPDATE` statements and it is forbidden issue updates on static columns with clustering columns.
+ 
+```sql
+
+UPDATE tweet_counters SET version = version + 1 WHERE userid=10 AND counterType='COUNT';  // ERROR
+
+UPDATE tweet_counters SET version = version + 1 WHERE userid=10;  // CORRECT
+ 
+``` 
+ 
 <br/>
 ## Technical limitation
 

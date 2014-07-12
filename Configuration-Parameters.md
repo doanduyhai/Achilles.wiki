@@ -1,49 +1,49 @@
 ## Parameters
 
-**Achilles** comes with some configuration parameters:
+**Achilles** comes with some configuration parameters in the class **`info.archinnov.achilles.configuration.ConfigurationParameters`**
 
 #### Entity Parsing
 
-* **achilles.entity.packages** (OPTIONAL): list of java packages for entity scanning, separated by comma.
+* **ENTITY_PACKAGES** (OPTIONAL): list of java packages for entity scanning, separated by comma.
   
   Example: _my.project.entity,another.project.entity_ 
 
-* **achilles.entities.list** (OPTIONAL): list of entity classes for entity scanning.
+* **ENTITIES_LIST** (OPTIONAL): list of entity classes for entity scanning.
 
-> Note: entities discovered by **achilles.entity.packages**  will be merged into  entities provided by **achilles.entities.list**
+> Note: entities discovered by **ENTITY_PACKAGES**  will be merged into  entities provided by **ENTITIES_LIST**
 
 #### DDL
 
-* **achilles.ddl.force.table.creation** (OPTIONAL): create missing column families for entities if they are not found. **Default = 'false'**.
+* **FORCE_TABLE_CREATION** (OPTIONAL): create missing column families for entities if they are not found. **Default = 'false'**.
 
   If set to **false** and no column family is found for any entity, **Achilles** will raise an **AchillesInvalidColumnFamilyException**
 
 #### JSON Serialization
 
-* **achilles.json.object.mapper.factory** (OPTIONAL): an implementation of the _info.archinnov.achilles.json.ObjectMapperFactory_ interface to build custom Jackson **ObjectMapper** based on entity class
-* **achilles.json.object.mapper** (OPTIONAL): default Jackson **ObjectMapper** to use for serializing entities
+* **OBJECT_MAPPER_FACTORY** (OPTIONAL): an implementation of the _info.archinnov.achilles.json.ObjectMapperFactory_ interface to build custom Jackson **ObjectMapper** based on entity class
+* **OBJECT_MAPPER** (OPTIONAL): default Jackson **ObjectMapper** to use for serializing entities
 
-If both **achilles.json.object.mapper.factory** and **achilles.json.object.mapper** parameters are provided, **Achilles** will ignore the **achilles.json.object.mapper** parameter and use **achilles.json.object.mapper.factory**
+If both **OBJECT_MAPPER_FACTORY** and **OBJECT_MAPPER** parameters are provided, **Achilles** will ignore the **OBJECT_MAPPER** parameter and use **OBJECT_MAPPER_FACTORY**
 
 If none is provided, **Achilles** will use a default Jackson **ObjectMapper** with the following configuration:
 
-1. SerializationInclusion = Inclusion.NON_NULL 
-1. DeserializationConfig.Feature.FAIL_ON_UNKNOWN_PROPERTIES = false 
-1. AnnotationIntrospector pair : primary = JacksonAnnotationIntrospector, secondary = JaxbAnnotationIntrospector 
+1. SerializationInclusion = JsonInclude.Include.NON_NULL 
+2. DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES = false 
+3. AnnotationIntrospector pair : primary = JacksonAnnotationIntrospector, secondary = JaxbAnnotationIntrospector 
 
 #### Consistency Level
 
 
-* **achilles.default.consistency.read** (OPTIONAL): default read consistency level for all entities
-* **achilles.default.consistency.write** (OPTIONAL): default write consistency level for all entities
-* **achilles.consistency.read.map** (OPTIONAL): map(String,String) of read consistency levels for column families/tables
+* **CONSISTENCY_LEVEL_READ_DEFAULT** (OPTIONAL): default read consistency level for all entities
+* **CONSISTENCY_LEVEL_WRITE_DEFAULT** (OPTIONAL): default write consistency level for all entities
+* **CONSISTENCY_LEVEL_READ_MAP** (OPTIONAL): map(String,String) of read consistency levels for column families/tables
 
   Example:
 
     "columnFamily1" -> "ONE" <br/>
     "columnFamily2" -> "QUORUM"
     ...
-* **achilles.consistency.write.map** (OPTIONAL): map(String,String) of write consistency levels for column families
+* **CONSISTENCY_LEVEL_WRITE_MAP** (OPTIONAL): map(String,String) of write consistency levels for column families
 
   Example:
 
@@ -51,58 +51,28 @@ If none is provided, **Achilles** will use a default Jackson **ObjectMapper** wi
     "columnFamily2" -> "EACH_QUORUM"
     ...
 
-#### Cluster and Keyspace
-
-* **achilles.cassandra.connection.contactPoints**: comma separated list of contact points/hosts of the cluster 
-* **achilles.cassandra.connection.port**: port for native protocole. **Default = 9042** 
-
-* **achilles.cassandra.cluster**: pre-built java driver core `Cluster` object
-* **achilles.cassandra.native.session**: pre-built java driver core `Session` object
-
-* **achilles.cassandra.cluster.name** (OPTIONAL): name of the cluster
-* **achilles.cassandra.keyspace.name** (MANDATORY): keyspace name
-
-Either **achilles.cassandra.cluster/achilles.cassandra.native.session** or **achilles.cassandra.connection.contactPoints/achilles.cassandra.connection.port** parameters should be provided 
-
-#### Compression
-
-* **achilles.cassandra.compression.type** (OPTIONAL): `Compression.SNAPPY` or `Compression.NONE`. Default = `Compression.SNAPPY`
-
-#### Policies
-
-* **achilles.cassandra.retry.policy** (OPTIONAL): retry policy. Default = `Policies.defaultRetryPolicy()` of java driver core
-* **achilles.cassandra.load.balancing.policy** (OPTIONAL): retry policy. Default = `Policies.defaultLoadBalancingPolicy()` of java driver core
-* **achilles.cassandra.reconnection.policy** (OPTIONAL): retry policy. Default = `Policies.defaultReconnectionPolicy()` of java driver core
-
-#### Credentials
-
-* **achilles.cassandra.username** (OPTIONAL): user login
-* **achilles.cassandra.password** (OPTIONAL): user password
-
-#### Metrics
-
-* **achilles.cassandra.disable.jmx** (OPTIONAL): disable JMX. **Default = false**
-* **achilles.cassandra.disable.metrics** (OPTIONAL): disable metrics. **Default = false**
-
-#### SSL
-
-* **achilles.cassandra.ssl.enabled** (OPTIONAL): enable SSL **Default = false**
-* **achilles.cassandra.ssl.options** (OPTIONAL): Instance of `com.datastax.driver.core.SSLOptions`. Should be set if the property  **achilles.cassandra.ssl.enabled** is true
-
 #### Events Interceptors 
 
-* **achilles.event.interceptors** (OPTIONAL): list of events interceptors. 
+* **EVENT_INTERCEPTORS** (OPTIONAL): list of events interceptors. 
 
+#### Lossless Schema Update
+
+* **ENABLE_SCHEMA_UPDATE** (OPTIONAL): allow `ALTER TABLE xxx ADD` statements at runtime to add missing fields to existing tables in **Cassandra**
+* **ENABLE_SCHEMA_UPDATE_FOR_TABLES** (OPTIONAL): map of <TableName,Enable schema update flag> 
+
+For more details on this feature, see **[Lossless Dynamic Schema Update]**
+ 
 #### Bean Validation
 
-* **achilles.bean.validation.enable** (OPTIONAL): whether to enable Bean Validation. 
-* **achilles.bean.validation.validator** (OPTIONAL): custom validator to be used. 
+* **BEAN_VALIDATION_ENABLE** (OPTIONAL): whether to enable Bean Validation. 
+* **BEAN_VALIDATION_VALIDATOR** (OPTIONAL): custom validator to be used. 
 
  If no validator is provided, **Achilles** will get the default validator provided by the default Validation provider.
  If Bean Validation is enabled at runtime but no default Validation provider can be found, an exception will be raised and the bootstrap is aborted
 
 #### Prepared Statements Cache
-* **achilles.prepared.statements.cache.size** (OPTIONAL): define the LRU cache size for prepared statements cache. 
+
+* **PREPARED_STATEMENTS_CACHE_SIZE** (OPTIONAL): define the LRU cache size for prepared statements cache. 
 
 By default, common operations like `persist`, `find` and `remove` are prepared before-hand for each entity class. For `update` and all operations with timestamp, since the updated fields and timestamp value are only known at runtime, **Achilless** will prepare the statements only on the fly and save them into a Guava LRU cache.
 
@@ -111,7 +81,8 @@ The default size is `10000` entries. Once the limit is reached, oldest prepared 
 You can get details on the LRU cache state by putting the logger `info.archinnov.achilles.internal.statement.cache.CacheManager` on **DEBUG**
 
 #### Proxies
-* **achilles.proxies.warm.up.disabled** (OPTIONAL): disable **CGLIB** proxies warm-up. Default = `false`
+
+* **PROXIES_WARM_UP_DISABLED** (OPTIONAL): disable **CGLIB** proxies warm-up. Default = `false`
 
 The first time **Achilles** creates a proxy for an entity class, there is a penalty of a hundreds millisecs (value may change from different plateforms) required for **CGLIB** to read bytecode and add the proxy to its cache.
 
@@ -121,16 +92,18 @@ Therefore, at bootstrap time, **Achilles** will force proxy creation for each ma
 
 If you want to speed up start up, you may disable this behavior. 
 
-#### Batches
-* **achilles.batch.force.statements.ordering** (OPTIONAL): forces the statements ordering for CQL3 atomic batches. Default value = false
-
-For more details, please check **[Batch Statements Ordering]**
-
 #### Insert Strategy
-* **achilles.insert.strategy** (OPTIONAL): choose between **`ConfigurationParameters.InsertStrategy.ALL_FIELDS`** and **`ConfigurationParameters.InsertStrategy.NOT_NULL_FIELDS`**.
+
+* **INSERT_STRATEGY** (OPTIONAL): choose between **`ConfigurationParameters.InsertStrategy.ALL_FIELDS`** and **`ConfigurationParameters.InsertStrategy.NOT_NULL_FIELDS`**.
 Default value is **`ConfigurationParameters.InsertStrategy.ALL_FIELDS`**. 
 
 For more details, please check **[Insert Strategy]**
+
+#### OSGI Class loader
+
+* **OSGI_CLASS_LOADER** (OPTIONAL): define the class loader to be use for entity introspection and proxies creation, instead of the default class loader.
+
+For more details, please check **[OSGI Support]**
 
 
 ***
@@ -138,35 +111,23 @@ For more details, please check **[Insert Strategy]**
 
 ## Configuration
 
- To configure **Achilles** with the above parameters, you need to provide a Map(String,Object) of key/value as constructor argument to the `PersistenceManagerFactory` class.
+ To configure **Achilles** with the above parameters, you need to provide a Map(info.archinnov.achilles.configuration.ConfigurationParameters,Object) of key/value as constructor argument to the `PersistenceManagerFactory` class.
 
 Example:
 
 ```java
-	Map<String,Object> configMap = new HashMap<String,Object>();
+	Map<ConfigurationParameters,Object> configMap = new HashMap<ConfigurationParameters,Object>();
 	
-	configMap.put("achilles.entity.packages","my.package1,my.package2");
-	configMap.put("achilles.cassandra.connection.contactPoints","localhost");
-	configMap.put("achilles.cassandra.connection.port",9042);
-	configMap.put("achilles.cassandra.keyspace.name","Test Keyspace");
-	configMap.put("achilles.ddl.force.column.family.creation",true);
+	Cluster cluster = Cluster.builder().contactPoints("localhost").withPort(9042).build();
+	
+	configMap.put(ENTITY_PACKAGES,"my.package1,my.package2");
+	configMap.put(FORCE_TABLE_CREATION,true);
 
-	PersistenceManagerFactory pmf = new PersistenceManagerFactory (configMap);
+	PersistenceManagerFactory pmf = PersistenceManagerFactoryBuilder.build(configMap);
+	
 ```
- For **Spring** users:
-```xml
-<bean id="achillesPersistenceManagerFactory" 
- 	class="info.archinnov.achilles.integration.spring.PersistenceManagerFactoryBean"
-	init-method="initialize">
-	<property name="entityPackages" value="my.package1,my.package2"/>
-	<property name="contactPoints" value="localhost"/>
-	<property name="port" value="9042"/>
-	<property name="keyspaceName" value="achilles"/>
-	<property name="objectMapper" ref="objectMapperFactoryBean"/>
-	<property name="consistencyLevelReadDefault" value="ONE"/>
-	<property name="consistencyLevelWriteDefault" value="ONE"/>
-	<property name="forceColumnFamilyCreation" value="true" />
-</bean>	
-```
-[Batch Statements Ordering]: https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#statements-ordering
+
+
 [Insert Strategy]: https://github.com/doanduyhai/Achilles/wiki/Insert-Strategy
+[Lossless Dynamic Schema Update]: https://github.com/doanduyhai/Achilles/wiki/Dynamic-Schema-Update 
+[OSGI Support]: https://github.com/doanduyhai/Achilles/wiki/OSGI-Support 

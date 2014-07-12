@@ -1,13 +1,15 @@
- For bean mapping, only **field annotation** (as opposed to **getter/setter annotation**) is supported by **Achilles**. Furthermore, there is no default mapping for fields. If you want a field to be mapped, you must annotate it with **`@Column`**/**`@Id`**/**`@EmbeddedId`**. All fields that are not annotated by either annotations are considered transient by **Achilles**
+ For bean mapping, only **field annotation** (as opposed to **getter/setter annotation**) is supported by **Achilles**. Furthermore, there is no default mapping for fields. If you want a field to be mapped, you must annotate it with **`@Column`** / **`@Id`** / **`@EmbeddedId`**. All fields that are not annotated by either annotations are considered transient by **Achilles**
  
  Below is a list of all **Achilles** annotations. 
 
 <br/> 
 #### @Entity
 
- Indicates that an entity is candidate for persistence. By default **Achilles** creates a table whose name is the **short class name** of the entity. If you want to specify a specific table name, set the `table` attribute.
+ Indicates that an entity is candidate for persistence. By default **Achilles** creates a table whose name is the **short class name** of the entity. 
+ If you want to define a specific table name, set the `table` attribute.
  
  Example:
+ 
 ```java
 @Entity(table="users")
 public class User 
@@ -18,7 +20,7 @@ public class User
 ```
 
 <br/>
->	**Please note that Cassandra limits the column family name to 48 characters max.**
+>	**Please note that Cassandra limits the column family name to 48 characters max (because of limitations in Windows for file path max lengths)**
 
 <br/>	
 #### @Id
@@ -47,15 +49,14 @@ Indicates a field to be mapped by **Achilles**. When the `name` attribute of **`
 ```java
 @Column(name = "age_in_years")
 private Long age; 
-```
+``` 
 
-<br/>
-#### @Lazy
+ To define a **[static column]**, just set the attribute **`staticColumn`** to `true`:
 
- When put on a **`@Column`** field, this annotation makes it lazy. When an entity is loaded by **Achilles**, only eager fields are loaded. Lazy fields will be loaded at runtime when the getter is invoked.
-
-  
- A *lazy* Collection or Map field will be loaded entirely when the getter is invoked.
+```java
+@Column(staticColumn = true)
+private String name; 
+``` 
  
 
 <br/>
@@ -219,6 +220,29 @@ Therefore if you save an empty list, it is equivalent to setting `null` to this 
 > Please note that **Achilles** exposes the same behavior if the **`javax.validation.constraints.NotNull`** annotation is set on a collection/map
 
 
+<br/>
+#### @Strategy
 
+Define the insert strategy on an entity. Right now only 2 values are possible: `info.archinnov.achilles.type.InsertStrategy.NOT_NULL_FIELDS` and  `info.archinnov.achilles.type.InsertStrategy.ALL_FIELDS`
+
+ Upon call to `persist()`, depending on the chosen strategy **Achilles** will
+ 
+ 1. insert all fields on the entity, even if they are null
+ 2. insert only **non null** fields of the entity 
+
+```java
+@Entity
+@Strategy(insert = InsertStrategy.ALL_FIELDS)
+public class MyBean 
+{
+	@Id
+	private Long id;	
+	...
+```
+	 
+Check here for more details on the **[Insert strategy]**
+
+[static column]: https://github.com/doanduyhai/Achilles/wiki/Static-Columns 
 [Clustered Entity]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#clustered-entity
 [Timeuuid functions]: http://www.datastax.com/documentation/cql/3.0/webhelp/index.html#cql/cql_reference/cql_data_types_c.html#reference_ds_axc_xk5_yj
+[Insert strategy]: https://github.com/doanduyhai/Achilles/wiki/Insert-Strategy

@@ -31,9 +31,10 @@
     * [Achilles Annotations]
     * [Entity Mapping]
         * [Common rules][Common mapping rules]
+        * [Static columns]
         * [Collection & Map support][Entity collection and map support] 
         * [Enum Type]
-        * [Counter type]
+        * [Counter Type]
         * [Consistency Level]
         * [Clustered Entity]
         * [Composite Partition Key]
@@ -43,7 +44,11 @@
         * [Inheritance Mapping]
 
     * [DDL Script Generation]
-    * [DML Statement Display]
+    * [Statement Logging and Tracing]    
+        * [Dynamic Statement Logging]
+        * [Dynamic Queries Tracing] 
+<br/><br/>
+* **[Schema Builder]**
 <br/><br/>
 * **Persistence Manager**
     * [Thread-safety & State]
@@ -71,6 +76,7 @@
     * [API][Counter API]
     * [Implementation][Counter Implementation]
     * [Lazy Loading And Delayed Flushing][Counter Flushing]
+    * [Static counters]
     * [Technical limitations][Counter technical limitations]
 <br/><br/>
 * **Consistency Level**
@@ -89,6 +95,7 @@
     * [CAS for insert]
     * [CAS for conditional updates]
     * [CAS result listener]
+    * [CAS Serial consistency]
 <br/><br/>
 * **Batch Mode**
     * [Batch mutations]
@@ -149,9 +156,10 @@
 
 [Entity Mapping]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping
 [Common mapping rules]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#common-rules
+[Static columns]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#static-columns 
 [Entity collection and map support]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#collection-and-map-support
 [Enum Type]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#enum-type
-[Counter type]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#counter-type
+[Counter Type]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#counter-type
 [Consistency Level]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#consistency-level
 [Clustered Entity]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#clustered-entity
 [Composite Partition Key]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#composite-partition-key
@@ -161,7 +169,12 @@
 [Inheritance Mapping]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#inheritance-strategy
 
 [DDL Script Generation]: https://github.com/doanduyhai/Achilles/wiki/DDL-Scripts-Generation
-[DML Statement Display]: https://github.com/doanduyhai/Achilles/wiki/DML-Statement-Display
+
+[Statement Logging and Tracing]: https://github.com/doanduyhai/Achilles/wiki/Statements-Logging-and-Tracing
+[Dynamic Statement Logging]: https://github.com/doanduyhai/Achilles/wiki/Statements-Logging-and-Tracing#dynamic-statements-logging
+[Dynamic Queries Tracing]: https://github.com/doanduyhai/Achilles/wiki/Statements-Logging-and-Tracing#dynamic-queries-tracing
+
+[Schema Builder]: https://github.com/doanduyhai/Achilles/wiki/SchemaBuilder
 
 [Thread-safety & State]: https://github.com/doanduyhai/Achilles/wiki/Thread-safety-and-state
 
@@ -190,6 +203,7 @@
 [Counter API]: https://github.com/doanduyhai/Achilles/wiki/Counters#api
 [Counter implementation]: https://github.com/doanduyhai/Achilles/wiki/Counters#implementation
 [Counter Flushing]: https://github.com/doanduyhai/Achilles/wiki/Counters#lazy-loading-and-delayed-flushing
+[Static counters]: https://github.com/doanduyhai/Achilles/wiki/Counters#static-counters 
 [Counter technical limitations]: https://github.com/doanduyhai/Achilles/wiki/Counters#technical-limitation
 
 [Consistency static definition]: https://github.com/doanduyhai/Achilles/wiki/Consistency-Level#static-definition
@@ -206,6 +220,7 @@
 [CAS for insert]: https://github.com/doanduyhai/Achilles/wiki/Distributed-CAS#cas-for-insertions
 [CAS for conditional updates]: https://github.com/doanduyhai/Achilles/wiki/Distributed-CAS#cas-for-conditional-updates
 [CAS result listener]: https://github.com/doanduyhai/Achilles/wiki/Distributed-CAS#cas-result-listener
+[CAS Serial consistency]: https://github.com/doanduyhai/Achilles/wiki/Distributed-CAS#cas-serial-consistency
 
 [Batch mutations]: https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#batch-mutations
 [Batch implementation details]: https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#implementation-details

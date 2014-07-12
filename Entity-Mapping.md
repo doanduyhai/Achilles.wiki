@@ -1,4 +1,4 @@
- For bean mapping, only **field-based access type** is supported by **Achilles**. Furthermore, there is no default mapping for fields. If you want a field to be mapped, you must annotate it with **`@Column`**/**`@Id`**/**`@EmbeddedId`**. All fields that are not annotated by either annotations is considered transient by **Achilles**
+ For bean mapping, only **field-based access type** is supported by **Achilles**. Furthermore, there is no default mapping for fields. If you want a field to be mapped, you must annotate it with **`@Column`** / **`@Id`** / **`@EmbeddedId`**. All fields that are not annotated by either annotations is considered transient by **Achilles**
 <br/>
 ## Common rules
 
@@ -8,7 +8,7 @@
   
 ### Entity matching
 * **Achilles** entities must conform to _JavaBean convention_ with respect to accessors.
-* A Java bean is candidate to be an **Achilles** entity if it is annotated with **`@Entity`**/**`@Table`** or both
+* A Java bean is candidate to be an **Achilles** entity if it is annotated with **`@Entity`**
 * All entities must have at least one field annotated with **`@Id`** or **`@EmbeddedId`**. This represents the entity primary key and maps to **Cassandra** partition key/compound primary key
 
 <br/>
@@ -47,7 +47,8 @@ Inferred table/column family name = **another_entity**
 <br/>
 ### Field mapping
 
-* A field is managed by **Achilles** if it is annotated with **`@Column`**/**`@Id`**/**`@EmbeddedId`**
+* A field is managed by **Achilles** if it is annotated with **`@Column`** / **`@Id`** / **`@EmbeddedId`**
+* For embedded id, a field is managed by **Achilles** if it is annotated by **`@Column`** / **`@Order`** 
 * Below is the mapping between Java types and **Cassandra** serializers by **Achilles**:
 
 <table border="1">
@@ -74,10 +75,6 @@ Inferred table/column family name = **another_entity**
 		<tr>
 			<td>Date</td>
 			<td>DateSerializer</td>
-		</tr>
-		<tr>
-			<td>ByteBuffer</td>
-			<td>ByteBufferSerializer</td>
 		</tr>
 		<tr>
 			<td>Double/double</td>
@@ -128,7 +125,7 @@ Inferred table/column family name = **another_entity**
 </table>
 
 <br/>
-Any object that does not belong to supported native types will be serialized as String by **Achilles** using Jackson Mapper library. For more details on Object serialization, see **[JSON Serialization]**
+Any object that does not belong to supported native types will be serialized as String by **Achilles** using **Jackson Mapper** library. For more details on Object serialization, see **[JSON Serialization]**
 
 <br/>
 ##### Column name
@@ -157,6 +154,8 @@ Column name in **Cassandra** = **name**
 	...
 ```
 Column name in **Cassandra** = **age_in_year**
+
+
 <br/>
 <br/>
 
@@ -164,6 +163,26 @@ Column name in **Cassandra** = **age_in_year**
 
  It is possible to have values stored in **Cassandra** that is not mapped to any field/property of the entity.
 In this case **Achilles** will simply ignore them
+
+<br/><br/>
+## Static columns
+
+Since **Cassandra** 2.0.6 it is possible to define **static columns**. A static column is a column which is related to the partition key(s).
+There is only one distinct value of static column per partition key.
+ 
+Consequently it is only possible to define static column within a **clustered entity** (see below)
+
+To define a static column, you just need to set the **`staticColumn`** attribute to **true** on the **`@Column`** annotation
+ 
+```java
+  ...
+  @Column(staticColumn = true)
+  private Integer age;
+  ...
+```
+ 
+> Remark: it is not possible to define a **clustered counter entity** with only static counter columns. 
+
 
 <br/><br/>
 ## Collection and Map support
@@ -178,6 +197,11 @@ Example:
 	private List<String> addresses;
 	...
 ```
+
+ In the **CQL3** semantics, a **null** collection/map or an **empty** collection/map is equivalent. This is not the case in Java.
+To avoid null check in client code, you can add the **`@EmptyCollectionIfNull`** annotation on the collection/map. This way when deserializing values
+from **Cassandra**, **Achilles** will instanciate an empty collection/map instead of **`null`**   
+  
 <br/>
 ## Enum type
 
@@ -205,16 +229,14 @@ For more details, see **[Counters]**
 <br/>
 ## Consistency Level
 
-* Consistency levels can be defined on the entity or a field using the **`@Consistency`** annotation
-* Consistency levels defined on the entity apply to all fields 
+* Consistency levels can be defined on the entity using the **`@Consistency`** annotation. This applies to all fields
 * Consistency levels can be overriden on **Counter** fields and only those fields
 * Consistency levels can be overriden at runtime
 
 Example:
 
 ```java
-@Entity
-@Table(name="user_tweets")
+@Entity(table = "user_tweets")
 @Consistency(read = QUORUM, write = QUORUM)
 public class UseEntity {
 
@@ -230,20 +252,22 @@ public class UseEntity {
 	...
 }
 ```
+ 
  In the above example:
 
- * the entity is read using **QUORUM** and persisted with **QUORUM** consistency levels
+ * the entity is read using **QUORUM** and persisted using **QUORUM** consistency levels
  * the _tweetCount_ counter is read and persisted using **ONE** consistency levels
 
 <br/>
 ## Clustered Entity
 
- Apart from classic entity mapping, **Achilless** does also support **Cassandra** wide row structures. For this you need to define a clustered entity.
+ Apart from classic entity mapping, **Achilles** does also support **Cassandra** wide row structures. For this you need to define a clustered entity.
 
- A **clustered entity** is an entity having an **`@EmbeddedId`** field representing a compound primary key. The **`@EmbeddedId`** class should exposes at least 2 fields annotated with the **`@Order`** annotation, defining the respective clustering components and partition key.  
+ A **clustered entity** is an entity having an **`@EmbeddedId`** field representing a compound primary key. The **`@EmbeddedId`** class should exposes at least 2 fields annotated with the **`@Order`** annotation, defining the respective partition and clustering keys.  
 
 
 Example:
+
 ```java
 @Entity
 public class TimelineEntity {
@@ -265,7 +289,8 @@ public class TimelineEntity {
 	}
 }
 ```
-In the above exaple, the TimelineEntity has:
+
+In the above example, the **`TimelineEntity`** has:
 
 1. A partition key `userId` of type `Long`
 2. A clustering key `tweetId` of type `UUID`
@@ -295,12 +320,13 @@ CREATE TABLE TimeLineEntity (
 
 <br/><br/>
 ## Composite Partition Key
-It is possible to define composite partition key with **Achilles**. First you need to define a compound primary key class with **`@EmbeddedId`**, then use the **`@PartitionKey`** annotation on each component which is part of the composite partition key.
+It is possible to define composite partition keys with **Achilles**. First you need to define a compound primary key class with **`@EmbeddedId`**, then use the **`@PartitionKey`** annotation on each component which is part of the composite partition key.
 
 > It is possible to define a composite partition key on normal or clustered entity
 
 <br/>
 **Non clustered entity with composite partition key**
+
 ```java
 @Entity
 public class EntityWithCompositePartitionKey {
@@ -355,7 +381,7 @@ public class EntityWithCompositePartitionKey {
 <br/>
 ## Value-less Entity
 
- **Achilles** does support entity with only **`@Id`**/**`@EmbeddedId`** fields. They are called **value-less** entities. A common use case for value-less entities is indexing data.
+ **Achilles** does support entity with only **`@Id`** / **`@EmbeddedId`** fields. They are called **value-less** entities. A common use case for value-less entities is indexing data.
 
 <br/>
 ## Time UUID
@@ -365,7 +391,7 @@ To map a Java `UUID` type to **Cassandra** `timeuuid` type, you need to add the 
 <br/>
 ## Secondary Index
 
-**Achilles** provides limited support for Secondary indices. To add a secondary index on a column, use the **`@Index`** annotation. For more information on the usage, check **[here]**
+**Achilles** provides limited support for secondary indices. To add a secondary index on a column, use the **`@Index`** annotation. For more information on the usage, check **[here]**
 
 <br/>
 ## Inheritance strategy
@@ -380,22 +406,22 @@ Examples:
 
 ```java
 @Entity(table = "parent")
-public ParentEntity {
+public class ParentEntity {
   @Id 
-  public Long id;
+  private Long id;
 
   @Column
-  public String name;
+  private String name;
 }
 
 @Entity(table = "child")
-public ChildEntity extends ParentEntity {
+public class ChildEntity extends ParentEntity {
   @Column
-  public String type;
+  private String type;
 }
 ```
 
- In the above example, **Achilles** will create the following tables:
+ With the above example, **Achilles** will create the following tables:
 
 ```sql
 CREATE TABLE parent(
@@ -413,22 +439,22 @@ CREATE TABLE child(
 **Case 2**:
 
 ```java
-public ParentEntity {
+public class ParentEntity {
   @Id 
-  public Long id;
+  private Long id;
 }
 
 @Entity(table = "child1")
-public Child1Entity extends ParentEntity {
+public class Child1Entity extends ParentEntity {
   @Column
-  public String name;
+  private String name;
 }
 
 
 @Entity(table = "child2")
-public Child2Entity extends ParentEntity {
+public class Child2Entity extends ParentEntity {
   @Column
-  public String type;
+  private String type;
 }
 ```
 
@@ -448,6 +474,65 @@ CREATE TABLE child2(
 
 **Achilles** also supports inheritance for **`@EmbeddedId`** classes.
 
+Example:
+
+```java
+public class Embedded {
+
+  @Order(1)
+  private Long userId;
+  
+}
+
+@Entity
+public Timeline {
+  
+  @EmbeddedId 
+  private TimelineKey id;
+  
+  @Column
+  private String tweetContent;
+  
+  
+  public static class TimelineKey extends Embedded {}
+  
+}
+
+@Entity
+public Friendline {
+  
+  @EmbeddedId 
+  private FrienlineKey id;
+  
+  @Column
+  private User friend;
+  
+  
+  public static class FriendlineKey extends Embedded {
+  
+    @Order(2)
+    private String friendLogin;
+  
+  }
+}
+```
+
+Resulting DDL script:
+
+```sql
+
+CREATE TABLE timeline (
+  userid bigint,
+  tweetcontent text,
+  PRIMARY KEY(userid));
+  
+
+CREATE TABLE timeline (
+  userid bigint,
+  friendlogin text,
+  friend text, // serialized to JSON
+  PRIMARY KEY(userid,friendlogin));
+```
 
 [Slice Queries]: https://github.com/doanduyhai/Achilles/wiki/Queries#slice-query
 [Join columns]: https://github.com/doanduyhai/Achilles/wiki/Join-Columns-&-Cascading

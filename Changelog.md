@@ -1,3 +1,20 @@
+* **3.0.4**:
+    * Fixes #75 Add support for static columns
+    * Fixes #88 Add SchemaBuilder
+    * Fixes #77 Add support for Serial consistency level for CAS operations
+    * Fixes #81 Rename BatchingPersistentManager to Batch
+    * Fixes #76 Enable 2 batchingPersistenceManager types: Ordered and UnOrdered
+    * Fixes #83 Per table consistency level not used
+    * Fixes #54 Support for OSGI
+    * Fixes #82 Data lossless automatic schema modification
+    * Fixes #66 Trace query time from achilles pov
+    * Upgrade to **Cassandra 2.0.8**
+    * Fixes #63: Cannot find matching property meta for the type class java.nio.HeapByteBuffer
+    * Fixes #72 Use enum for Configuration parameters instead of plain text
+    * Fixes #74 Cluster should be injected into Achilles, not built by Achilles
+    * Fixes #69 Make insert strategy overridable on an entity
+    * Fixes #68 Add support for LOCAL_ONE consistency level
+    * Fixes #71 Migrates to Jackson 2.3.3
 * **3.0.3**:
     * Upgrade to **Cassandra 2.0.7** and **Java Driver 2.0.2**
     * Disable the batch statement ordering by default

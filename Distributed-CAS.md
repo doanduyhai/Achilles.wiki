@@ -88,6 +88,21 @@ Had you registered a **[CASResultListener]**, the returned **[TypedMap]** of **`
 * key: "[applied]", value: false (boolean)
 * key: "login", value: "johndoe" (String)
 
+<br/>
+### CAS Serial Consistency
+
+To use **LOCAL_SERIAL** consistency in a multi-datacenter infrastructure instead of the **SERIAL** consistency for **CAS** operations, you can call
+`casLocalSerial()` on the `OptionsBuilder`
+  
+```java
+
+persistenceManager.update(user, OptionsBuilder.
+		ifConditions(Arrays.asList(
+			new CASCondition("login","jdoe")))
+		.casLocalSerial());
+		  
+```  
+ 
 
 
 [Options API]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#options

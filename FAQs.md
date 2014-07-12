@@ -26,7 +26,10 @@
 
 5. How can I make **Achilles** work inside an **OSGi** container ?
 
-	There are known issues to make **CGLib** work inside **OSGi** container. Since **Achilles** is using **OSGi** underneath for proxy generation, you'll run into the same issues. There is an experimental **`OSGI`** branch whereyou can inject your own `ClassLoader` to make **Achilles** work with **OSGi**.
+	There are known issues to make **CGLib** work inside **OSGi** container. Since **Achilles** is using **OSGi** underneath for proxy generation, you'll run into the same issues.
+	 
+	 
+	To make **Achilles** work inside an **OSGI** container you can inject your own **`ClassLoader`** with the **OSGI_CLASS_LOADER** parameter to make **Achilles** work with **OSGi**.
 
 [Apache Solr]: http://www.datastax.com/what-we-offer/products-services/datastax-enterprise/apache-solr
 [mailing list]: https://groups.google.com/forum/?hl=fr#!forum/cassandra-achilles

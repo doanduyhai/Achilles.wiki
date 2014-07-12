@@ -6,9 +6,10 @@ Internally, **Achilles** stores data in JSON format using the **Jackson Mapper**
  
  By default, **Achilles** sets up an internal **Object Mapper** with the following feature config:
  
-  1. Serialization Inclusion = NON NULL
-  2. Deserialization FAIL_ON_UNKNOWN_PROPERTIES = false
-  3. JacksonAnnotationIntrospector + JaxbAnnotationIntrospector
+  1. SerializationInclusion = JsonInclude.Include.NON_NULL 
+  2. DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES = false 
+  3. AnnotationIntrospector pair : primary = JacksonAnnotationIntrospector, secondary = JaxbAnnotationIntrospector 
+
   
 **Jackson** will serialize all your entities even if they do not have any JSON annotations. You can also 
  use **JAXB** annotations.
@@ -16,21 +17,22 @@ Internally, **Achilles** stores data in JSON format using the **Jackson Mapper**
 <br/> 
 ## Custom Object Mapper
 
-It is possible to inject a pre-configured **Jackson Object Mapper** as configuration parameter to bootstrap the `PersistenceManagerFactory` class using the _**"achilles.json.object.mapper"**_ parameter.
+It is possible to inject a pre-configured **Jackson Object Mapper** as configuration parameter to bootstrap the `PersistenceManagerFactory` class using the **OBJECT_MAPPER** parameter.
 
 ```java
-Map<String,Object> configMap = new HashMap<String,Object>();
-configMap.put("achilles.json.object.mapper", preConfiguredObjectMapper);
+Map<ConfigurationParameters,Object> configMap = new HashMap<>();
+configMap.put(OBJECT_MAPPER, preConfiguredObjectMapper);
 
 ...
 
-CQLPersistenceManagerFactory emf = new CQLPersistenceManagerFactory(configMap);
+PersistenceManagerFactory pmf = PersistenceManagerFactoryBuilder.build(configMap);
 ```
 
 <br/> 
 ## Custom Object Mapper Factory
  
-Last but not least, it is possible to further custom JSON serialization using the `ObjectMapperFactory` interface using the _**"achilles.json.object.mapper.factory"**_ parameter:
+Last but not least, it is possible to further custom JSON serialization using the `ObjectMapperFactory` interface using the **OBJECT_MAPPER_FACTORY** parameter:
+
 ```java
 public interface ObjectMapperFactory
 {
@@ -38,12 +40,12 @@ public interface ObjectMapperFactory
 } 
 
 
-Map<String,Object> configMap = new HashMap<String,Object>();
-configMap.put("achilles.json.object.mapper.factory", customObjectMapperFactoryImpl);
+Map<ConfigurationParameters,Object> configMap = new HashMap<>();
+configMap.put(OBJECT_MAPPER, customObjectMapperFactoryImpl);
 
 ...
 
-CQLPersistenceManagerFactory emf = new CQLPersistenceManagerFactory(configMap);
+PersistenceManagerFactory pmf = PersistenceManagerFactoryBuilder.build(configMap);
 ```
 
-> When both _**"achilles.json.object.mapper.factory"**_ and _**"achilles.json.object.mapper"**_ params are provided for configuration, **Achilles** will ignore the _**"achilles.json.object.mapper"**_ param and only use the _**"achilles.json.object.mapper.factory"**_ one
+> When both **OBJECT_MAPPER_FACTORY** and **OBJECT_MAPPER** params are provided for configuration, **Achilles** will ignore the **OBJECT_MAPPER** param and only use the **OBJECT_MAPPER_FACTORY** one

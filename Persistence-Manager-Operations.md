@@ -6,7 +6,9 @@ Below is a list of operations supported by **Achilles** `PersistenceManager`:
 `<T> T persist(T entity, Options options)` : persist an entity with the given **options**. More details on **[Options]**
 
 
-> Remark: If you persist twice two instances of the same entity class and same primary key, all previous values will be removed or replaced by new ones. Example is better than words
+Using InsertStrategy.ALL_FIELDS, if you persist twice two instances of the same entity class and same primary key, all previous values will be removed or replaced by new ones
+
+Example is better than words
 
 ```java
 @Entity 
@@ -26,18 +28,39 @@ public class UserEntity
 }    
 
 manager.persist(new UserEntity(10L,"jdoe","John","Doe",32));
-manager.persist(new UserEntity(10L,"jdoe"));
+manager.persist(new UserEntity(10L,"pnewton"));
 ```
 
  After the second `manager.persist()`, the `UserEntity` table will contain only 2 values : `userId` and `login`. Setting a value to **null** is equivalent to removing the corresponding column in Cassandra.
+In the table, we'll have:
+ 
+```sql
+SELECT * FROM userentity WHERE userid = 10;
+
+ userid | login    | firstname | lastname | age
+--------+----------+-----------+----------+-----
+ 10     | pnewton  | null      | null     | null
+``` 
+
+If we were using **`InsertStrategy.NOT_NULL_FIELDS`**, after the 2<sup>nd</sup> persist we'll have:
+
+```sql
+SELECT * FROM userentity WHERE userid = 10;
+
+ userid | login    | firstname | lastname | age
+--------+----------+-----------+----------+-----
+ 10     | pnewton  | John      | DOE      | 32l
+```  
+
+See **[Insert Strategy]** for more details
 
 <br/>
 
-### Find entities & Get Proxy on entities
+### Find entities & get Proxy on entities
 
 `find(Class<T> clazz,Object primaryKey)`: find an entity by its primary key. Quite straightforward. The returned entity is in *managed* state
 
-`find(Class<T> clazz,Object primaryKey, Options options)`: find an entity by its primary key using the given **options**. Only Consistency level is used. TTL and timestamp values are ignored if set. More details on **[Options]**
+`find(Class<T> clazz,Object primaryKey, Options options)`: find an entity by its primary key using the given **options**. Only Consistency level is used. All other values are ignored if set. More details on **[Options]**
 
 <br/>
 <br/>
@@ -55,7 +78,7 @@ Basically, calling `getProxy()` will not hit the database thus there is **no gua
 there will be an unnecessary read from **Cassandra** to load the entity first
 - Access **Counter** proxy fields. In this case you don't need loading the entity at all
 
-`T getProxy(Class<T> entityClass, Object primaryKey, Options options)`: same as _T getReference(Class<T> entityClass, Object primaryKey)_ but using the given **options**. Only Consistency level is used. TTL and timestamp values are ignored if set. More details on **[Options]**
+`T getProxy(Class<T> entityClass, Object primaryKey, Options options)`: same as _T getReference(Class<T> entityClass, Object primaryKey)_ but using the given **options**. Only Consistency level is used. All other values are ignored if set. More details on **[Options]**
 
 <br/>
 
@@ -63,6 +86,7 @@ there will be an unnecessary read from **Cassandra** to load the entity first
 `update(Object entity)`: update the state of a *managed* entity. Flush the changes to **Cassandra** 
 
 Example:
+
 ```java
     User user = manager.find(User.class,1L);
     user.setFirstname("DuyHai");
@@ -81,6 +105,7 @@ One common use case of this operation is to assign one particular field of an en
 In the below example, we want to add a TTL to the `firstname` property of an user
 
 Example:
+
 ```java
     User user = new User();
     user.setLastname("DOAN");
@@ -169,5 +194,6 @@ object. A common pattern is to call `initialize(proxy)` first before removing pr
 
 `<T> T deserializeJson(Class<T> type, String serialized)`: deserialize an object from JSON using the pre-configured or default `Object Mapper`
 
+[Insert Strategy]: https://github.com/doanduyhai/Achilles/wiki/Insert-Strategy 
 [Options]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#options
 [Working with proxified entities]: https://github.com/doanduyhai/Achilles/wiki/Working-with-proxified-entities

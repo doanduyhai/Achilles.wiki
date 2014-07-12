@@ -352,7 +352,7 @@ public class UserEntity {
 }
 ```
 
-To query with secondary index, **Achilles** exposes the `<T> TypedQueryBuilder<T> indexedQuery(Class<T> entityClass, IndexCondition indexCondition)` method on the **`CQLPersistenceManager`**
+To query with secondary index, **Achilles** exposes the `<T> TypedQueryBuilder<T> indexedQuery(Class<T> entityClass, IndexCondition indexCondition)` method on the **`PersistenceManager`**
 
 ```java
 

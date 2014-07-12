@@ -47,12 +47,13 @@ If we fetch all data from **Cassandra** for this user, we will end up with incon
 
 ### Configuration
 
-To choose between one or other strategy, just use the **`ConfigurationParameters.InsertStrategy`** enum and pass it to the configuration map using **achilles.insert.strategy** as key
+Insert strategy can be customized for each entity. To choose between one or other strategy, annotate your entity with **`@Strategy(insert = ...)`**. There are 2 possible values
+ 
 
-* ALL_FIELDS
+* **`info.archinnov.achilles.type.InsertStrategy.ALL_FIELDS`**
     * Pros: data consistency
     * Cons: may generate a lot of `tombstones`
-* NOT_NULL_FIELDS
-    * Pros: creates no useless `tombstone` 
-    * Cons: may introduce data inconsistency
+* **`info.archinnov.achilles.type.InsertStrategy.NOT_NULL_FIELDS`**
+    * Pros: does not create useless `tombstone` 
+    * Cons: may introduce data inconsistency when overwriting existing partition with new value
 

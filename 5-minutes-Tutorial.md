@@ -13,7 +13,7 @@ PersistenceManagerFactory persistenceManagerFactory = PersistenceManagerFactory.
 
 ```
 
- The *"achilles.ddl.force.table.creation"* parameter instructs **Achilles** to force the column families creation if they do not exist or not. 
+ The `forceTableCreation(true)`  parameter instructs **Achilles** to force the tables creation if they do not exist or not. 
 
  This flag should be set to **false** most of the time when going to Prod. Set it to **true** during development phase  because **Achilles** creates its own column family structure for persistence and it is very unlikely that your existing column families are compatible with **Achilles** structure (but it can be in some cases, check **[DDL Scripts Generation]**)
 
@@ -33,7 +33,6 @@ PersistenceManagerFactory persistenceManagerFactory = PersistenceManagerFactory.
 ```java
 import info.archinnov.achilles.annotations.Column;
 import info.archinnov.achilles.annotations.Id;
-import info.archinnov.achilles.annotations.Lazy;
  
 @Entity(table="users") 
 public class User 
@@ -53,7 +52,6 @@ public class User
 	@Column
 	private Biography bio;
 		
-	@Lazy
 	@Column
 	private List<String> favoriteTags;
 		
@@ -72,8 +70,6 @@ public class Biography
 	//Getters and Setters
 }
 ```
- All fields are eagerly fetched except the *favoriteTags* list annotated by **`@Lazy`**. 
- The list will be loaded **entirely** when calling *getFavoriteTags()*.
 	
 ### Usage #
 
@@ -126,10 +122,12 @@ manager.update(foundUser);
 
 ### Clustered entities
 
- To use **Cassandra** native wide rows structure, you can define a **clustered entity**. An entity is **clustered** when it has an **`@EmbeddedId`** which is an object representing a compound primary key:
-
+ To use **Cassandra** native wide rows structure, you can define a **clustered entity**. An entity is **clustered** when it has an **`@EmbeddedId`** and the following properties:
+                                          
 1. the first component represents the partition key (or row id in term of storage engine)
 2. the following components are called **clustering** components and represent column name in the storage engine
+3. the order of each component can be defined using `@Order`
+4. if you want to define composite partition keys, use the `@PartitionKey` annotation
 
 
 

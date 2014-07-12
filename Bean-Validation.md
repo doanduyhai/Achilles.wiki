@@ -3,12 +3,11 @@
  **Achilles** allows you to apply Bean Validation (JSR-303) to entities before save or update action.
  
  To activate bean validation, all you need to do is:
- - set **achilles.bean.validation.enable** to `true`
+ - set **BEAN_VALIDATION_ENABLE** parameter to `true`
  - annotate your entities with proper validation annotations
- - add a bean validation implementation as dependency of your project. You can use the reference implementation (Hibernate Validator)
+ - add a bean validation implementation as dependency of your project. You can use the reference implementation ( **Hibernate Validator** )
  
- A special **[Interceptor]** is built when bean validation is enabled. This interceptor will be the last interceptor to be triggered if more interceptors are registered for an entity.
- This way, you can perform functional logic on the entity before invoking bean validation. The interceptor is bound to the `PRE_PERSIST` and `PRE_UPDATE` events of the entity lifecycle.
+ A special **[Interceptor]** is built when bean validation is enabled. This interceptor will be the last interceptor to be triggered if more interceptors are registered for an entity. This way, you can perform functional logic on the entity before invoking bean validation. The interceptor is bound to the `PRE_PERSIST` and `PRE_UPDATE` events of the entity lifecycle.
 
  **Achilles** will apply validation on entity having constraints on field, property or class (custom validation). Right now **Achilles** does not validate method arguments or return values.
  

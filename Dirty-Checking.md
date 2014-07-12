@@ -2,7 +2,7 @@
  
  Internally, **Achilles** intercepts all setter invocations upon mapped fields of *managed* entities and flag them as dirty. At flush time , when calling `update()`, all dirty fields are persisted in **Cassandra**. This is done using atomic batch in **CQL3**. All the changes will be sent at once to **Cassandra**. 
 
-> **As a consequence of this design, internal calls inside an entity cannot be intercepted and will escape dirty check mechanism. It is thus recommended to change state of the entities using accessors**
+> **As a consequence of this design, internal calls inside an entity cannot be intercepted and will escape dirty check mechanism. It is thus recommended to change state of the entities using setters**
  
 
 For **collections** and **maps**, **Achilles** tracks every change to collections and maps and will replay them in an unlogged batch at flush time.
