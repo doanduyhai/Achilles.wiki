@@ -1,18 +1,18 @@
 * **3.0.4**:
-    * Fixes #75 Add support for static columns
-    * Fixes #88 Add SchemaBuilder
+    * Fixes #75 Add support for **[static columns]**
+    * Fixes #88 Add **[SchemaBuilder]**
     * Fixes #77 Add support for Serial consistency level for CAS operations
     * Fixes #81 Rename BatchingPersistentManager to Batch
     * Fixes #76 Enable 2 batchingPersistenceManager types: Ordered and UnOrdered
     * Fixes #83 Per table consistency level not used
-    * Fixes #54 Support for OSGI
-    * Fixes #82 Data lossless automatic schema modification
-    * Fixes #66 Trace query time from achilles pov
+    * Fixes #54 **[Support for OSGI]**
+    * Fixes #82 **[Data lossless automatic schema modification]**
+    * Fixes #66 **[Trace query time from achilles pov]**
     * Upgrade to **Cassandra 2.0.8**
     * Fixes #63: Cannot find matching property meta for the type class java.nio.HeapByteBuffer
-    * Fixes #72 Use enum for Configuration parameters instead of plain text
+    * Fixes #72 Use enum for **[Configuration parameters]** instead of plain text
     * Fixes #74 Cluster should be injected into Achilles, not built by Achilles
-    * Fixes #69 Make insert strategy overridable on an entity
+    * Fixes #69 Make **[insert strategy]** overridable on an entity
     * Fixes #68 Add support for LOCAL_ONE consistency level
     * Fixes #71 Migrates to Jackson 2.3.3
 * **3.0.3**:
@@ -169,3 +169,11 @@
 * **1.7.1**: fix bug because key validation class & comparator type has changed from Cassandra 1.1 to 1.
 
 * **1.7**: stable release
+
+[static columns]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#static-columns
+[SchemaBuilder]: https://github.com/doanduyhai/Achilles/wiki/SchemaBuilder
+[Support for OSGI]: https://github.com/doanduyhai/Achilles/wiki/OSGI-Support
+[Data lossless automatic schema modification]: https://github.com/doanduyhai/Achilles/wiki/Dynamic-Schema-Update
+[Trace query time from achilles pov]: https://github.com/doanduyhai/Achilles/wiki/Statements-Logging-and-Tracing
+[insert strategy]: https://github.com/doanduyhai/Achilles/wiki/Insert-Strategy
+[Configuration parameters]: https://github.com/doanduyhai/Achilles/wiki/Configuration-Parameters#arameters
