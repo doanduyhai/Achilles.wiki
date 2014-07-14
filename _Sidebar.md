@@ -126,6 +126,9 @@
     * [Configuration][Bean Validation Configuration]
     * [Validation Group][Validation Group]
     * [Extending validation to others lifecycle events][Extending Validation]
+<br/><br/>
+* **[Support for OSGI]**
+<br/><br/>    
 * [FAQs]
 
 [Home]: https://github.com/doanduyhai/Achilles/wiki
@@ -170,7 +173,7 @@
 [Inheritance Mapping]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#inheritance-strategy
 
 [DDL Script Generation]: https://github.com/doanduyhai/Achilles/wiki/DDL-Scripts-Generation
-[Dynamic Schema Update]: https://github.com/doanduyhai/Achilles/wiki/Dynamic-Schema-Update 
+[Dynamic Schema Update]: https://github.com/doanduyhai/Achilles/wiki/Dynamic-Schema-Update
 
 [Statement Logging and Tracing]: https://github.com/doanduyhai/Achilles/wiki/Statements-Logging-and-Tracing
 [Dynamic Statement Logging]: https://github.com/doanduyhai/Achilles/wiki/Statements-Logging-and-Tracing#dynamic-statements-logging
@@ -247,6 +250,8 @@
 [Bean Validation Configuration]: https://github.com/doanduyhai/Achilles/wiki/Bean-Validation#configuration
 [Validation Group]: https://github.com/doanduyhai/Achilles/wiki/Bean-Validation#validation-group
 [Extending Validation]: https://github.com/doanduyhai/Achilles/wiki/Bean-Validation#extending-validation-to-others-lifecycle-events
+
+[Support for OSGI]: https://github.com/doanduyhai/Achilles/wiki/OSGI-Support
 
 [FAQs]: https://github.com/doanduyhai/Achilles/wiki/FAQs
 
