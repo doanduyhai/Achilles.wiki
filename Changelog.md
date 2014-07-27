@@ -1,3 +1,26 @@
+* **3.0.5**:
+    * Fixes #103 Refactor PersistenceManager & Batch hierarchy design
+    * Fixes #87 @Index validation failing deploy
+    * Fixes #107 DML statement not logs when dynamic logging is activated for an entity
+    * Fixes #96 Use user comment as comment on table when generating DDL
+    * Fixes #99 Stop using **Obgenesis** for object instantiation
+    * Fixes #84 Enhance native query to be added to batch manager
+    * Fixes #106 CAS Result not decoding properly collection and map types
+    * Fixes #100 Apply @EmptyCollectionIfNull to lazy loaded collections/map too
+    * Fixes #91 Accept `RegularStatement` object instead of String type for **[native query]** & **[typed query]** API
+    * Fixes #102 Make it possible to create Batch directly from PersistenceManager
+    * **RENAMING** Fixes #105 Rename `persist()` to `insert()`
+    * **RENAMING** Fixes #101 Normalize naming for `jsonSerialize()` and `deserializeJson()`
+    * Fixes #86 PersistenceManager.typedQuery force lower case
+    * Fixes #90 Add new `insertOrUpdate()` method
+    * Fixes #97 SliceQuery.iterator(fetchSize) doesn't seem to work
+    * Fixes #98 NPE on proxy when invoking super
+    * **RENAMING** Fixes #104 Rename parameters OBJECT_MAPPER to JACKSON_MAPPER
+    * Fixes #78 Improve JavaDoc
+    * Fixes #73 TimeUUID is handled incorrectly in SliceQuery
+    * Fixes #46 Remove limitation on slice query with several clustering columns
+    * Fixes #79 Refactor the **[Slice Query API]**
+    
 * **3.0.4**:
     * Fixes #75 Add support for **[static columns]**
     * Fixes #88 Add **[SchemaBuilder]**
@@ -177,3 +200,6 @@
 [Trace query time from achilles pov]: https://github.com/doanduyhai/Achilles/wiki/Statements-Logging-and-Tracing
 [insert strategy]: https://github.com/doanduyhai/Achilles/wiki/Insert-Strategy
 [Configuration parameters]: https://github.com/doanduyhai/Achilles/wiki/Configuration-Parameters#arameters
+[Slice Query API]: https://github.com/doanduyhai/Achilles/wiki/Queries#slice-query
+[native query]: https://github.com/doanduyhai/Achilles/wiki/Queries#native-query
+[typed query]: https://github.com/doanduyhai/Achilles/wiki/Queries#typed-query

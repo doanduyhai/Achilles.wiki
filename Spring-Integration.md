@@ -45,7 +45,7 @@ public class PersistenceManagerJavaConfigSample
     private String keyspaceName;
 
     @Autowired
-    private ObjectMapperFactory objecMapperFactory;
+    private JacksonMapperFactory jacksonMapperFactory;
 
     @Autowired
     private List<Interceptor<?>> eventInterceptors;

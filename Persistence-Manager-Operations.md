@@ -1,12 +1,12 @@
 Below is a list of operations supported by **Achilles** `PersistenceManager`:
 
-### Persist transient entity
-`<T> T persist(T entity)` : Persist a transient entity and return a proxified entity.
+### Insert transient entity
+`<T> T insert(T entity)` : insert a transient entity and return a proxified entity.
 
-`<T> T persist(T entity, Options options)` : persist an entity with the given **options**. More details on **[Options]**
+`<T> T insert(T entity, Options options)` : insert an entity with the given **options**. More details on **[Options]**
 
 
-Using InsertStrategy.ALL_FIELDS, if you persist twice two instances of the same entity class and same primary key, all previous values will be removed or replaced by new ones
+Using InsertStrategy.ALL_FIELDS, if you insert twice two instances of the same entity class and same primary key, all previous values will be removed or replaced by new ones
 
 Example is better than words
 
@@ -14,24 +14,27 @@ Example is better than words
 @Entity 
 public class UserEntity 
 {
+    //Default constructor
+    public UserEntity() {}
+    
     //First constructor with login
     public UserEntity(Long userId,String login)
     {
         ...
     }
 
-    //Second constructore more comprehensive
+    //Second constructor more comprehensive
     public UserEntity(Long userId,String login,String firstname,String lastname,Long age)
     {
         ...
     }
 }    
 
-manager.persist(new UserEntity(10L,"jdoe","John","Doe",32));
-manager.persist(new UserEntity(10L,"pnewton"));
+manager.insert(new UserEntity(10L,"jdoe","John","Doe",32));
+manager.insert(new UserEntity(10L,"pnewton"));
 ```
 
- After the second `manager.persist()`, the `UserEntity` table will contain only 2 values : `userId` and `login`. Setting a value to **null** is equivalent to removing the corresponding column in Cassandra.
+ After the second `manager.insert()`, the `UserEntity` table will contain only 2 values : `userId` and `login`. Setting a value to **null** is equivalent to removing the corresponding column in Cassandra.
 In the table, we'll have:
  
 ```sql
@@ -42,7 +45,7 @@ SELECT * FROM userentity WHERE userid = 10;
  10     | pnewton  | null      | null     | null
 ``` 
 
-If we were using **`InsertStrategy.NOT_NULL_FIELDS`**, after the 2<sup>nd</sup> persist we'll have:
+If we were using **`InsertStrategy.NOT_NULL_FIELDS`**, after the 2<sup>nd</sup> insert we'll have:
 
 ```sql
 SELECT * FROM userentity WHERE userid = 10;
@@ -53,32 +56,6 @@ SELECT * FROM userentity WHERE userid = 10;
 ```  
 
 See **[Insert Strategy]** for more details
-
-<br/>
-
-### Find entities & get Proxy on entities
-
-`find(Class<T> clazz,Object primaryKey)`: find an entity by its primary key. Quite straightforward. The returned entity is in *managed* state
-
-`find(Class<T> clazz,Object primaryKey, Options options)`: find an entity by its primary key using the given **options**. Only Consistency level is used. All other values are ignored if set. More details on **[Options]**
-
-<br/>
-<br/>
-`T getProxy(Class<T> entityClass, Object primaryKey)`: 
-
-1. Create a new instance of type T
-2. Assign the provided `primaryKey` to this instance
-3. Return the **proxified** instance
-
-Basically, calling `getProxy()` will not hit the database thus there is **no guarantee** that the instance with `primaryKey` really exists in **Cassandra**. 
-
- The main use-cases for `getProxy()` are:
-
-- Update of entities for which you know the primary key and you are sure they exist. If `find()` is used
-there will be an unnecessary read from **Cassandra** to load the entity first
-- Access **Counter** proxy fields. In this case you don't need loading the entity at all
-
-`T getProxy(Class<T> entityClass, Object primaryKey, Options options)`: same as _T getReference(Class<T> entityClass, Object primaryKey)_ but using the given **options**. Only Consistency level is used. All other values are ignored if set. More details on **[Options]**
 
 <br/>
 
@@ -111,7 +88,7 @@ Example:
     user.setLastname("DOAN");
     user.setFirstname("DuyHai");
 
-    User managedUser = manager.persist(user);
+    User managedUser = manager.insert(user);
 
     // Make firstname dirty by setting the same value
     managedUser.setFirstname(managedUser.getFirstname());
@@ -129,6 +106,16 @@ Example:
     assertTrue(managedUser.getFirstname() == null);
 ```
 
+<br/>
+
+### Insert or update
+
+ To save you the hassle to switch beetween the `insert()` and `update()` operations, you can use `insertOrUpdate()`.
+ This method is just a shortcut and will call
+ <ul>
+    <li>`insert()` if the passed entity is transient</li>
+    <li>`update()` if the passed entity is in _managed_ state</li>
+ </ul>
 
 <br/>
 
@@ -144,6 +131,30 @@ Example:
 `removeById(T entity, Object primaryKey, Options options)`: same as _removeByUd(T entity,Object primaryKey)_ but using the given **options**.
 
 <br/>
+
+### Find entities & get Proxy on entities
+
+`find(Class<T> clazz,Object primaryKey)`: find an entity by its primary key. Quite straightforward. The returned entity is in *managed* state
+
+`find(Class<T> clazz,Object primaryKey, Options options)`: find an entity by its primary key using the given **options**. Only Consistency level is used. All other values are ignored if set. More details on **[Options]**
+
+<br/>
+<br/>
+`T getProxy(Class<T> entityClass, Object primaryKey)`: 
+
+1. Create a new instance of type T
+2. Assign the provided `primaryKey` to this instance
+3. Return the **proxified** instance
+
+Basically, calling `getProxy()` will not hit the database thus there is **no guarantee** that the instance with `primaryKey` really exists in **Cassandra**. 
+
+ The main use-cases for `getProxy()` are:
+
+- Update of entities for which you know the primary key and you are sure they exist. If `find()` is used
+there will be an unnecessary read from **Cassandra** to load the entity first
+- Access **Counter** proxy fields. In this case you don't need loading the entity at all
+
+`T getProxy(Class<T> entityClass, Object primaryKey, Options options)`: same as _T getReference(Class<T> entityClass, Object primaryKey)_ but using the given **options**. Only Consistency level is used. All other values are ignored if set. More details on **[Options]**
 
 ### Refreshing managed entities
 `refresh(Object entity)`: refresh a *managed* etity. If the entity is *transient*, the methods will raise an **IllegalStateException**.
@@ -186,13 +197,11 @@ object. A common pattern is to call `initialize(proxy)` first before removing pr
 <br/>
 
 ### Misc
-`Object getDelegate()`: simply return the current PersistenceManager instance.
-
 `Session getNativeSession()`: return the underlying Java Driver core Session object
 
-`Object jsonSerialize(Object entity)`: serialize to JSON an entity using the pre-configured or default `Object Mapper`
+`Object serialiseToJSON(Object entity)`: serialize to JSON an entity using the pre-configured or default `Object Mapper`
 
-`<T> T deserializeJson(Class<T> type, String serialized)`: deserialize an object from JSON using the pre-configured or default `Object Mapper`
+`<T> T deserializeFromJSON(Class<T> type, String serialized)`: deserialize an object from JSON using the pre-configured or default `Object Mapper`
 
 [Insert Strategy]: https://github.com/doanduyhai/Achilles/wiki/Insert-Strategy 
 [Options]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#options

@@ -14,7 +14,9 @@ public <T> T find(Class<T> entityClass, Object primaryKey, Options options);
 
 public <T> T getProxy(Class<T> entityClass, Object primaryKey, Options options);
 
-public <T> T persist(T entity, Options options);
+public <T> T insert(T entity, Options options);
+
+public <T> T insertOrUpdate(T entity, Options options);
 
 public void update(T entity, Options options);
 

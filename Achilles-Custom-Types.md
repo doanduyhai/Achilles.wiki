@@ -39,7 +39,7 @@ This type represents a **Cassandra** counter column. It exposes the following me
 <br/>
 #### CounterBuilder
 
- The above `Counter` type can be retrieved only from a _managed_ entity. If you want to persist a transient entity having counter fields, you should use the `CounterBuilder` type provided by **Achilles**
+ The above `Counter` type can be retrieved only from a _managed_ entity. If you want to insert a transient entity having counter fields, you should use the `CounterBuilder` type provided by **Achilles**
 and call the `get()` method to have a handle on the counter proxy. 
 
  The builder exposes the following static methods:
@@ -76,7 +76,7 @@ public class UserEntity
 }
 
  // Creating a new user with initial popularity value set to 100
- manager.persist(new UserEntity(10L,....,CounterBuilder.incr(100L));
+ manager.insert(new UserEntity(10L,....,CounterBuilder.incr(100L));
 ```
 
 <br/>
@@ -135,7 +135,7 @@ class Options {
 }
 ```
  
- Options are used in conjunction with common Persistence Manager operations `persist()`, `update()`, `find()`, `getProxy()` and `remove()`.
+ Options are used in conjunction with common Persistence Manager operations `insert()`, `update()`, `find()`, `getProxy()` and `remove()`.
 
  Normally you cannot instantiate an `Options` object yourself, you need to use the `OptionsBuilder` instead, check below.
 
@@ -148,58 +148,35 @@ class Options {
 
 ```java
 Options options;
-// With Consistency, TTL and timstamp
-options = OptionsBuilder.withConsistency(QUORUM)
-                .ttl(10)
-                .timestamp(100L);
 
-// Consistency and TTL only
-options = OptionsBuilder.withConsistency(QUORUM)
-                .ttl(10);
+// Consistency
+options = OptionsBuilder.withConsistency(QUORUM);
 
-// Consistency and Timestamp only
-options = OptionsBuilder.withConsistency(QUORUM)
-                .timestamp(100L);
+// TTL
+options = OptionsBuilder.withTtl(10);
 
-//TTL, Consistency and Timestamp
-options = OptionsBuilder.withTtl(11)
-                .consistency(ANY)
-                .timestamp(111L);
+// Timestamp 
+options = OptionsBuilder.withTimestamp(100L);
 
-// TTL and Consistency only
-options = OptionsBuilder.withTtl(11)
-                .consistency(ANY);
 
-// TTL and Timestamp only
-options = OptionsBuilder.withTtl(11)
-                .timestamp(111L);
-
-// Timestamp, Consistency and TTL 
-options = OptionsBuilder.withTimestamp(122L)
-                .consistency(ONE)
-                .ttl(12);
-
-// Timestamp and Consistency only
-options = OptionsBuilder.withTimestamp(122L)
-                .consistency(ONE);
-
-// Timestamp and TTL only
-options = OptionsBuilder.withTimestamp(122L)
-                .ttl(12);
-
-// With CAS 'IF NOT EXISTS'
+// CAS 'IF NOT EXISTS'
 options = OptionsBuilder.ifNotExists();
 
-// With CAS update conditions
+// CAS update conditions
 options = OptionsBuilder.ifConditions(Arrays.asList(
 		new CASCondition("name","John"),
 		new CASCondition("age_in_years",33L));
  
-// With CAS result listener
+// CAS result listener
 options = OptionsBuilder.casResultListener(listener);
 
-// Use CAS LOCAL_SERIAL instead of the default SERIAL value
+// CAS LOCAL_SERIAL instead of the default SERIAL value
 options = OptionsBuilder.casLocalSerial();
+
+// Multiple options
+options = OptionsBuilder.withTtl(11)
+                .withConsistency(ANY)
+                .withTimestamp(111L);
 ```
 
 <br/>
@@ -367,7 +344,7 @@ Define the insert strategy on an entity. Right now only 2 values are possible:
  1. `info.archinnov.achilles.type.InsertStrategy.NOT_NULL_FIELDS`
  2. `info.archinnov.achilles.type.InsertStrategy.ALL_FIELDS`
 
- Upon call to `persist()`, depending on the chosen strategy **Achilles** will
+ Upon call to `insert()`, depending on the chosen strategy **Achilles** will
  
  1. insert all fields on the entity, even if they are null
  2. insert only **non null** fields of the entity 

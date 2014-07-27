@@ -21,7 +21,7 @@ It is possible to inject a pre-configured **Jackson Object Mapper** as configura
 
 ```java
 Map<ConfigurationParameters,Object> configMap = new HashMap<>();
-configMap.put(OBJECT_MAPPER, preConfiguredObjectMapper);
+configMap.put(JACKSON_MAPPER, preConfiguredObjectMapper);
 
 ...
 
@@ -29,23 +29,23 @@ PersistenceManagerFactory pmf = PersistenceManagerFactoryBuilder.build(configMap
 ```
 
 <br/> 
-## Custom Object Mapper Factory
+## Custom Jackson Mapper Factory
  
-Last but not least, it is possible to further custom JSON serialization using the `ObjectMapperFactory` interface using the **OBJECT_MAPPER_FACTORY** parameter:
+Last but not least, it is possible to further custom JSON serialization using the `ObjectMapperFactory` interface using the **JACKSON_MAPPER_FACTORY** parameter:
 
 ```java
-public interface ObjectMapperFactory
+public interface JacksonMapperFactory
 {
 	public <T> ObjectMapper getMapper(Class<T> type);
 } 
 
 
 Map<ConfigurationParameters,Object> configMap = new HashMap<>();
-configMap.put(OBJECT_MAPPER, customObjectMapperFactoryImpl);
+configMap.put(JACKSON_MAPPER_FACTORY, customJacksonMapperFactoryImpl);
 
 ...
 
 PersistenceManagerFactory pmf = PersistenceManagerFactoryBuilder.build(configMap);
 ```
 
-> When both **OBJECT_MAPPER_FACTORY** and **OBJECT_MAPPER** params are provided for configuration, **Achilles** will ignore the **OBJECT_MAPPER** param and only use the **OBJECT_MAPPER_FACTORY** one
+> When both **JACKSON_MAPPER_FACTORY** and **JACKSON_MAPPER** params are provided for configuration, **Achilles** will ignore the **JACKSON_MAPPER** param and only use the **JACKSON_MAPPER_FACTORY** one

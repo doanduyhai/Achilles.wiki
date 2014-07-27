@@ -18,12 +18,21 @@
 
   If set to **false** and no column family is found for any entity, **Achilles** will raise an **AchillesInvalidColumnFamilyException**
 
+
+#### Native Session
+
+* **NATIVE_SESSION** (OPTIONAL): provide a pre-configured Java driver session instead of letting **Achilles** build it 
+
+#### Keyspace
+
+* **KEYSPACE_NAME** (MANDATORY): provide the keyspace name to connect to
+
 #### JSON Serialization
 
-* **OBJECT_MAPPER_FACTORY** (OPTIONAL): an implementation of the _info.archinnov.achilles.json.ObjectMapperFactory_ interface to build custom Jackson **ObjectMapper** based on entity class
-* **OBJECT_MAPPER** (OPTIONAL): default Jackson **ObjectMapper** to use for serializing entities
+* **JACKSON_MAPPER_FACTORY** (OPTIONAL): an implementation of the _info.archinnov.achilles.json.JacksonMapperFactory_ interface to build custom Jackson **ObjectMapper** based on entity class
+* **JACKSON_MAPPER** (OPTIONAL): default Jackson **ObjectMapper** to use for serializing entities
 
-If both **OBJECT_MAPPER_FACTORY** and **OBJECT_MAPPER** parameters are provided, **Achilles** will ignore the **OBJECT_MAPPER** parameter and use **OBJECT_MAPPER_FACTORY**
+If both **JACKSON_MAPPER_FACTORY** and **JACKSON_MAPPER** parameters are provided, **Achilles** will ignore the **JACKSON_MAPPER** parameter and use **JACKSON_MAPPER_FACTORY**
 
 If none is provided, **Achilles** will use a default Jackson **ObjectMapper** with the following configuration:
 
@@ -50,6 +59,7 @@ If none is provided, **Achilles** will use a default Jackson **ObjectMapper** wi
     "columnFamily1" -> "ALL" <br/>
     "columnFamily2" -> "EACH_QUORUM"
     ...
+
 
 #### Events Interceptors 
 

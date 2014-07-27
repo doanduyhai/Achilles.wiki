@@ -20,7 +20,7 @@ To support **Cassandra** distributed counters, **Achilles** introduces the **Cou
  * a **Counter** type can only be retrieved from a _managed_ entity
  * it is not sensible to invoke setter on a **Counter** field on a _managed_ entity. You'll got an Exception anyway
  * invoking getter on a **Counter** from a _managed_ entity will **never** return null. In the background, **Achilles** hit the database to load the counter value and creates a proxy object no matter the counter value exists or not in **Cassandra**
- * to persist a transient entity with initial counter value, use **[Counter Builder]**  
+ * to insert a transient entity with initial counter value, use **[Counter Builder]**  
 
 Example:
 
@@ -54,8 +54,8 @@ Long currentTweetsCount = tweetsCount.get();
 UserEntity newUser = new UserEntity(10L);
 newUser.setTweetCounts(CounterBuilder.incr(15L));
 
-//Persist it
-newUser = manager.persist(newUser);
+//Insert it
+newUser = manager.insert(newUser);
 ```
 
 <br/>

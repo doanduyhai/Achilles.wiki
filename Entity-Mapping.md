@@ -10,6 +10,7 @@
 * **Achilles** entities must conform to _JavaBean convention_ with respect to accessors.
 * A Java bean is candidate to be an **Achilles** entity if it is annotated with **`@Entity`**
 * All entities must have at least one field annotated with **`@Id`** or **`@EmbeddedId`**. This represents the entity primary key and maps to **Cassandra** partition key/compound primary key
+* All entities must have a public constructor so that initialization block will be invoked when instantiated by **Achilles**
 
 <br/>
 ### Table name/Column family name

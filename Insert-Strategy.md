@@ -1,6 +1,6 @@
 ### Rationale
 
-Until now for the **`PersistenceManager.persist()`** operation **Achilles** generates INSERT statements with all fields of the entity. If some fields are not set (e.g. having **`null`** value), then **Achilles** just set the column to **`null`** in **Cassandra**
+Until now for the **`PersistenceManager.insert()`** operation **Achilles** generates INSERT statements with all fields of the entity. If some fields are not set (e.g. having **`null`** value), then **Achilles** just set the column to **`null`** in **Cassandra**
 
 This sounds reasonable but has a huge impact on performance. Indeed for the CQL3 semantics, **setting a column to `null` means deleting it** thus creating a `tombstone` column.
 
@@ -21,27 +21,27 @@ This is the default behavior for **Achilles**. Although creating a lot of `tombs
 Let's suppose you have the following sequence of code:
 
 ```java
-pm.persist(new User(10,'johndoe','John DOE','iamjohndoe!',32));
+pm.insert(new User(10,'johndoe','John DOE','iamjohndoe!',32));
 ...
-pm.persist(new User(10,'johndoe','John DOE','iamjohndoe!');
+pm.insert(new User(10,'johndoe','John DOE','iamjohndoe!');
 ```
 
-What we would expect is that the 2nd `persist()` operation will wipe all the data from the first `persist()` and that's the case with the default **insert all fields** strategy. 
+What we would expect is that the 2nd `insert()` operation will wipe all the data from the first `insert()` and that's the case with the default **insert all fields** strategy. 
 
-Indeed the second `persist()` will generate a `INSERT INTO user(id,login,name,password,age,...) VALUES(10,'johndoe','John DOE','iamjohndoe!',null,null....)` statement which erases the previous value for the field **`age`** and it  saves our day.
+Indeed the second `insert()` will generate a `INSERT INTO user(id,login,name,password,age,...) VALUES(10,'johndoe','John DOE','iamjohndoe!',null,null....)` statement which erases the previous value for the field **`age`** and it  saves our day.
 
 
 ### Insert not null fields
 
-This strategy only persist not null fields of an entity. If we take the previous example:
+This strategy only insert not null fields of an entity. If we take the previous example:
 
 ```java
-pm.persist(new User(10,'johndoe','John DOE','iamjohndoe!',32));
+pm.insert(new User(10,'johndoe','John DOE','iamjohndoe!',32));
 ...
-pm.persist(new User(10,'johndoe','John DOE','iamjohndoe!');
+pm.insert(new User(10,'johndoe','John DOE','iamjohndoe!');
 ```
 
- The second `persist()` now will generate a `INSERT INTO user(id,login,name,password) VALUES(10,'johndoe','John DOE','iamjohndoe!')` statement, erasing existing values for id/login/name/password but letting the old age column intact.
+ The second `insert()` now will generate a `INSERT INTO user(id,login,name,password) VALUES(10,'johndoe','John DOE','iamjohndoe!')` statement, erasing existing values for id/login/name/password but letting the old age column intact.
 
 If we fetch all data from **Cassandra** for this user, we will end up with inconsistent data. To avoid that you'll need to issue a `delete()` operation before inserting again.
 

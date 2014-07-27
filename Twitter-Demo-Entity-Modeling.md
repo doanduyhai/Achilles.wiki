@@ -80,7 +80,7 @@ public class Tweet {
 <br/>
 ## Modeling User Relationships
 
- To persist user friends and followers, we need clustered entities with an underlying wide row structure in **Cassandra**. 
+ To insert user friends and followers, we need clustered entities with an underlying wide row structure in **Cassandra**. 
 
  The idea is to create a clustered entity `UserRelation` with compound primary key `UserKey` having components:
 

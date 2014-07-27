@@ -5,7 +5,7 @@
 To insert an entity if it does not exist (the famous _IF NOT EXISTS_ clause in **CQL3**), you can use **`OptionsBuilder.ifNotExists()`** as shown below
 
 ```java
- persistenceManager.persist(new MyEntity(...), OptionsBuilder.ifNotExist());
+ manager.insert(new MyEntity(...), OptionsBuilder.ifNotExist());
 ```
 
 ### CAS for conditional updates
@@ -27,7 +27,7 @@ public class UserEntity {
 
 ... 
 
-persistenceManager.update(user, OptionsBuilder.
+manager.update(user, OptionsBuilder.
 		ifConditions(Arrays.asList(
 			new CASCondition("login","jdoe"),
 			new CASCondition("id",10L))));
@@ -61,7 +61,7 @@ CASResultListener casListener = new CASResultListener() {
 	}
 };
 
-persistenceManager.update(user, OptionsBuilder.
+manager.update(user, OptionsBuilder.
 		ifConditions(Arrays.asList(
 			new CASCondition("login","jdoe")))
 		.casResultListener(casListener));
@@ -88,6 +88,33 @@ Had you registered a **[CASResultListener]**, the returned **[TypedMap]** of **`
 * key: "[applied]", value: false (boolean)
 * key: "login", value: "johndoe" (String)
 
+
+
+Remark: it is not possible to register more than one listener but it is very easy to create a listener composite to call a list of ordered listeners yourself:
+
+```java
+public class CASResultListenerComposite implements CASResultListener {
+
+  private final List<CASResultListener> listeners = new LinkedList<>();
+  
+  public CASResultListenerComposite(CASResultListener...listeners) {
+    this.listeners = Arrays.asList(listeners);  
+  }
+             
+  public void onCASSuccess() {
+    for(CASResultListener listener:listeners) {
+      listener.onCASSuccess();
+    }
+  }
+ 
+  public void onCASError(CASResult casResult) {
+    for(CASResultListener listener:listeners) {
+      listener.onCASError(casResult);
+    }  
+  }
+}             	
+```
+
 <br/>
 ### CAS Serial Consistency
 
@@ -96,7 +123,7 @@ To use **LOCAL_SERIAL** consistency in a multi-datacenter infrastructure instead
   
 ```java
 
-persistenceManager.update(user, OptionsBuilder.
+manager.update(user, OptionsBuilder.
 		ifConditions(Arrays.asList(
 			new CASCondition("login","jdoe")))
 		.casLocalSerial());

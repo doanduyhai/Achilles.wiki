@@ -24,8 +24,12 @@ Below are listed all operations that can be intercepted:
         </thead>
         <tbody>
                 <tr>
-                        <td>`persist()`</td>
+                        <td>`insert()`</td>
                         <td>PRE_PERSIST/POST_PERSIST</td>
+                </tr>
+                <tr>
+                        <td>`insertOrUpdate()`</td>
+                        <td>PRE_PERSIST/POST_PERSIST or PRE_UPDATE/POST_UPDATE</td>
                 </tr>
                 <tr>
                         <td>`update()`</td>
@@ -138,7 +142,7 @@ Clarifying example:
 	batch.startBatch();
 
 	// PRE_PERSIST and POST_PERSIST interceptors detected, if any, but not invoked
-	User managedUser =  batch.persist(new User(10L));
+	User managedUser =  batch.insert(new User(10L));
 
 	managedUser.setAge(24L);
 

@@ -73,7 +73,7 @@ public class Biography
 	
 ### Usage #
 
- First we create an **User** and persist it
+ First we create an **User** and insert it
 
 ```java
 
@@ -106,7 +106,7 @@ preferences.put(3,"Paris");
 user.setPreferences(preferences);
 
 // Save user
-manager.persist(user);
+manager.insert(user);
 ```
  Then we can find it by id:
 
@@ -182,12 +182,12 @@ Tweet tweet1 = new Tweet(), tweet2 = new Tweet(),
 	
 	
 // Insert tweets
-manager.persist(new Timeline(userid,tweet1));
-manager.persist(new Timeline(userid,tweet2));
-manager.persist(new Timeline(userid,tweet3));
+manager.insert(new Timeline(userid,tweet1));
+manager.insert(new Timeline(userid,tweet2));
+manager.insert(new Timeline(userid,tweet3));
 	
 // Insert with TTL
-manager.persist(new Timeline(userid,tweet4),OptionsBuilder.withTtl(150));
+manager.insert(new Timeline(userid,tweet4),OptionsBuilder.withTtl(150));
 
 ...
 ...

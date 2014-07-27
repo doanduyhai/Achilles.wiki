@@ -3,7 +3,8 @@
 Sometimes it is more convenient to stack up all modifications and send them in one request to **Cassandra**. This is called batch mutations. 
 
 
- To support batching feature, **Achilles** provides a **Batch**. The **Batch** exposes the same methods than the normal `PersistenceManager` plus 5 new operations related to batch:
+ To support batching feature, **Achilles** provides a **Batch**. The **Batch** exposes the same **modification** methods (`insert()`, `update()`, `remove()`,...) 
+ than the normal `PersistenceManager` plus 6 new operations related to batch:
 
 ```java
 
@@ -11,7 +12,9 @@ public void startBatch();
 
 public void startBatch(ConsistencyLevel consistencyLevel);
 
-public void startBatch(ConsistencyLevel consistencyLevel, ConsistencyLevel serialConsistency)
+public void batchNativeStatement(RegularStatement regularStatement, Object ... boundValues);
+
+public void batchNativeStatementWithCASListener(RegularStatement regularStatement, CASResultListener casResultListener, Object... boundValues);
 
 public void endBatch();
 
@@ -20,7 +23,8 @@ public void cleanBatch();
 
 * `startBatch()`: start a new batch session with **default application-wide Consistency level**
 * `startBatch(ConsistencyLevel consistencyLevel)`: start a new batch session with custom consistency write level
-* `startBatch(ConsistencyLevel consistencyLevel, ConsistencyLevel serialConsistency)`: start a new batch session with custom consistency write level
+* `batchNativeStatement(RegularStatement regularStatement, Object ... boundValues)`: add a **CQL3** statement to this batch, optionally with bound values 
+* `batchNativeStatementWithCASListener(RegularStatement regularStatement, CASResultListener casResultListener, Object ... boundValues)`: add a **CQL3** statement to this batch with CAS result listener, optionally with bound values. This method is usefull when the native statement is using CAS 
 * `endBatch()`: end an existing batch session and flush the pending mutation to **Cassandra**
 * `cleanBatch()`: clean all pending mutations for the current batch session and reset the state
 
@@ -32,12 +36,10 @@ public void cleanBatch();
  Insert and update operations are saved in a temporary map inside the _batch flushing context_. 
 
 - The **Batch** is stateful and not thread-safe by design because of the _batch flushing context_. 
-- A **Batch** instance can be obtained by invoking `createBatch()` on the **PersistenceManagerFactory** 
+- A **Batch** instance can be obtained by invoking `createBatch()` on the **PersistenceManager** or **PersistenceManagerFactory** 
 - Any **Batch** instance should be discarded right after the end of the batch.
 - Any _managed_ entity and **Counter** proxy created by a **Batch** is bound to the _batch flushing context_ and should be discarded at the end of the batch
 - The runtime Consistency levels declared when starting a new batch will be applied to any statement **WRITE** inside the batch
-- The runtime Consistency levels declared when starting a new batch do not apply to **READ** operations (`find()` & `getProxy()` )
-
 
 <br/>
 ## Usage 
@@ -69,7 +71,7 @@ public class UserEntity
 
 ```java
 // Start batch
-Batch batch = pmf.createBatch();
+Batch batch = manager.createBatch();
 batch.startBatch();
 
 UserEntity user = batch.find(UserEntity.class,10L);
@@ -81,7 +83,7 @@ user.setLastname("new lastname");
 batch.update(user);
 
 // Create new user. No flushing yet
-batch.persist(new UserEntity(10L,"John","DOO",CounterBuilder.incr(10));
+batch.insert(new UserEntity(10L,"John","DOO",CounterBuilder.incr(10));
 
 
 // Counter value increment, immediately read from Cassandra. No flushing yet
@@ -109,7 +111,7 @@ batch.endBatch();
 
 ```java
 // Spawn new batch instance
-Batch batch = persistenceManagerFactory.createBatch();
+Batch batch = manager.createBatch();
 
 // Start batch with consistency level QUORUM for WRITE
 batch.startBatch(ConsistencyLevel.QUORUM);
@@ -120,7 +122,7 @@ batch.startBatch(ConsistencyLevel.QUORUM);
 
  If a batch session is started with custom consistency levels:
 
- * Invoking common operations like `persist()`, `update()` ... with custom consistency levels on the batch instance will raise an **AchillesException**
+ * Invoking common operations like `insert()`, `update()` ... with custom consistency levels on the batch instance will raise an **AchillesException**
  * Invoking **Counter** operations with custom consistency levels on proxies created by the batch instance is allowed though and will override the consistency level defined by the batch
 
 
@@ -148,8 +150,8 @@ To enable statement ordering you can create an **ordered batch** as follow:
 
 ```java
 
-// Spawn new batch ORDERED instance
-Batch batch = persistenceManagerFactory.createOrderedBatch();
+// Create new batch ORDERED instance
+Batch batch = manager.createOrderedBatch();
   
 ```
 

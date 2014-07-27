@@ -28,7 +28,7 @@ public class User
 ## Persisting a transient entity
 
 ```java
-	manager.persist(new User(10L,"John","DOE"));
+	manager.insert(new User(10L,"John","DOE"));
 ```
 
 <br/>
@@ -240,14 +240,14 @@ public class User
 
 **Write consistency**
 ```java
-	manager.persist(new User(10L,"John","DOE"), 
+	  manager.insert(new User(10L,"John","DOE"), 
 		OptionsBuilder.withConsistency(ConsistencyLevel.QUORUM));
 ```
 
 or
 
 ```java
-	manager.update(managedUser,
+	  manager.update(managedUser,
 		OptionsBuilder.withConsistency(ConsistencyLevel.QUORUM));
 ```
 <br/>
@@ -272,7 +272,7 @@ Check **[OptionsBuilder]** for more details on available settings.
 ## Working with TTL
 ### Setting TTL on an entity
 ```java
-	manager.persist(new User(10L,"John","DOE"),
+	  manager.insert(new User(10L,"John","DOE"),
 		OptionsBuilder.withTtl(150)); // Expire in 150 secs
 ```
 
@@ -297,8 +297,8 @@ Check **[OptionsBuilder]** for more details on available settings.
 ### Setting Timestamp on an entity
 ```java
 	// Set timestamp value on the all fields of User entity
-	manager.persist(new User(10L,"John","DOE"), 
-			OptionsBuilder.withTimestamp(1357949499999L)); 
+    manager.insert(new User(10L,"John","DOE"), 
+    OptionsBuilder.withTimestamp(1357949499999L)); 
 ```
 
 ### Setting Timestamp on individual field
@@ -321,7 +321,7 @@ Check **[OptionsBuilder]** for more details on available settings.
 To insert an entity if it does not exist (the famous _IF NOT EXISTS_ clause in **CQL3**), you can use **`OptionsBuilder.ifNotExists()`** as shown below
 
 ```java
- persistenceManager.persist(new MyEntity(...), OptionsBuilder.ifNotExist());
+ manager.insert(new MyEntity(...), OptionsBuilder.ifNotExist());
 ```
 
 ### For conditional update
@@ -343,7 +343,7 @@ public class UserEntity {
 
 ... 
 
-persistenceManager.update(user, OptionsBuilder.
+manager.update(user, OptionsBuilder.
 		ifConditions(Arrays.asList(
 			new CASCondition("login","jdoe"),
 			new CASCondition("id",10L))));
@@ -374,7 +374,7 @@ CASResultListener casListener = new CASResultListener() {
 	}
 };
 
-persistenceManager.update(user, OptionsBuilder.
+manager.update(user, OptionsBuilder.
 		ifConditions(Arrays.asList(
 			new CASCondition("login","jdoe")))
 		.casResultListener(casListener));
@@ -387,7 +387,7 @@ To use **LOCAL_SERIAL** consistency in a multi-datacenter infrastructure instead
   
 ```java
 
-persistenceManager.update(user, OptionsBuilder.
+manager.update(user, OptionsBuilder.
 		ifConditions(Arrays.asList(
 			new CASCondition("login","jdoe")))
 		.casLocalSerial());
@@ -399,7 +399,7 @@ persistenceManager.update(user, OptionsBuilder.
 Of course it is possible to specify the TTL value, timestamp and/or consistency level at the same time:
 
 ```java
-	manager.persist(new User(10L,"John","DOE"), 	 
+	manager.insert(new User(10L,"John","DOE"), 	 
       OptionsBuilder.withConsistency(QUORUM)
                 .ttl(10)
                 .timestamp(1357949499999L)
@@ -423,7 +423,7 @@ Check **[OptionsBuilder]** for more details on available settings.
 
 ```java
 	// Creating new user John DOE with 13 tweets
-	manager.persist(new User(10L,"John","DOE",CounterBuilder.incr(13L)));
+	manager.insert(new User(10L,"John","DOE",CounterBuilder.incr(13L)));
 ```
 
 ### Updating counter value from managed entity

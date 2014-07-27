@@ -7,11 +7,12 @@
 
  Indicates that an entity is candidate for persistence. By default **Achilles** creates a table whose name is the **short class name** of the entity. 
  If you want to define a specific table name, set the `table` attribute.
+ If you want to define a specific comment on this table when **Achilles** generates the DDL script, set the `comment` attribute. Please note that all simple quotes ' in the comment will be escaped according to the **CQL3** syntax
  
  Example:
  
 ```java
-@Entity(table="users")
+@Entity(table="users", comment = "table for users")
 public class User 
 {
 	...
@@ -225,7 +226,7 @@ Therefore if you save an empty list, it is equivalent to setting `null` to this 
 
 Define the insert strategy on an entity. Right now only 2 values are possible: `info.archinnov.achilles.type.InsertStrategy.NOT_NULL_FIELDS` and  `info.archinnov.achilles.type.InsertStrategy.ALL_FIELDS`
 
- Upon call to `persist()`, depending on the chosen strategy **Achilles** will
+ Upon call to `insert()`, depending on the chosen strategy **Achilles** will
  
  1. insert all fields on the entity, even if they are null
  2. insert only **non null** fields of the entity 

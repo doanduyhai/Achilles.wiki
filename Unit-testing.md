@@ -54,7 +54,7 @@ public class MyTest
 	public void should_test_something() throws Exception
 	{
 		...
-		manager.persist(myEntity);
+		manager.insert(myEntity);
 		...
 	}
 }
