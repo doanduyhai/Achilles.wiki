@@ -43,13 +43,14 @@
         * [Secondary Index]
         * [Inheritance Mapping]
 
-    * [DDL Script Generation]
     * [Dynamic Schema Update]
-    * [Statement Logging and Tracing]    
-        * [Dynamic Statement Logging]
-        * [Dynamic Queries Tracing] 
 <br/><br/>
 * **[Schema Builder]**
+<br/><br/>    
+* [DDL Script Generation]
+* [Statement Logging and Tracing]    
+    * [Dynamic Statement Logging]
+    * [Dynamic Queries Tracing] 
 <br/><br/>
 * **Persistence Manager**
     * [Thread-safety & State]
@@ -85,11 +86,13 @@
     * [Runtime setting][Consistency runtime setting]
     * [Settings priority][Consistency settings priority]
 <br/><br/>
-* **TTL & Timestamp**
+* **Cassandra Options at runtime**
+    * [Setting consistency at runtime]
     * [Setting TTL on entity]
     * [Setting TTL on field]
     * [Setting Timestamp on entity]
     * [Setting Timestamp on field]
+    * [Setting CAS options]
     * [Setting multiple options]
 <br/><br/>
 * **[Distributed CAS]**
@@ -215,10 +218,12 @@
 [Consistency runtime setting]: https://github.com/doanduyhai/Achilles/wiki/Consistency-Level#runtime-setting
 [Consistency settings priority]: https://github.com/doanduyhai/Achilles/wiki/Consistency-Level#settings-priority
 
+[Setting consistency at runtime]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#setting-consistency-level-at-runtime
 [Setting TTL on entity]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#setting-ttl-on-an-entity
 [Setting TTL on field]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#setting-ttl-on-individual-field
 [Setting Timestamp on entity]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#setting-timestamp-on-an-entity
 [Setting Timestamp on field]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#setting-timestamp-on-individual-field
+[Setting CAS options]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#working-with-distributed-cas--lightweight-transactions-
 [Setting multiple options]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#setting-multiple-options
 
 [Distributed CAS]: https://github.com/doanduyhai/Achilles/wiki/Distributed-CAS

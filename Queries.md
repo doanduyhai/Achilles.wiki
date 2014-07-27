@@ -16,13 +16,14 @@
 // 5. limiting the returned values to maximum 50 entities/rows
 
 List<ClusteredEntity> entities = manager.sliceQuery(ClusteredEntity.class)
-                .withPartitionComponents(10L)
-                .fromClusterings(25)
-                .toClusterings(100)
-                .fromExclusiveToInclusiveBounds()
-                .orderByDescending()
-                .limit(50)
-                .get();
+    .forSelect()
+    .withPartitionComponents(10L)
+    .fromClusterings(25)
+    .toClusterings(100)
+    .fromExclusiveToInclusiveBounds()
+    .orderByDescending()
+    .limit(50)
+    .get();
 ```
 
  With the **Slice Query Builder** you can:

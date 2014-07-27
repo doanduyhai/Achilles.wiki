@@ -198,12 +198,13 @@ manager.insert(new Timeline(userid,tweet4),OptionsBuilder.withTtl(150));
 ```java
 // Should return tweet2 & tweet3
 List<Timeline> foundRange = manager.sliceQuery(Timeline.class)
-	.partitionKey(userId)
-	.fromClustering(uuid2)
-	.toClustering(uuid4)
+  .forSelect()
+	.withPartitionComponents(userId)
+	.fromClusterings(uuid2)
+	.toClusterings(uuid4)
 	.limit(10)
-	.boundind(BoundingMode.INCLUSIVE_START_BOUND_ONLY)
-	.ordering(OrderingMode.ASCENDING)
+	.fromInclusiveToExclusiveBounds()
+	.orderByAscending() // optional, ASCENDING order is the default config anyway
 	.get();
 	
 assertEquals(foundRange.size(),2);	

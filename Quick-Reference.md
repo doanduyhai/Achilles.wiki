@@ -130,24 +130,13 @@ public class TweetLine
 
 ```java
 List<TweetLine> tweets = manager.sliceQuery(TweetLine.class)
-			.partitionKey(10L)
-			.fromClusterings(LineType.TIMELINE,lastUUID)
-			.toClusterings(LineType.TIMELINE)
-			.orderind(OrderingMode.DESCENDING)
-			.limit(10)
-			.get();
-```
-### Find by embedded ids
-
- Same as above but using `TweetKey` instead of clustering components
-
-```java
-List<TweetLine> tweets = manager.sliceQuery(TweetLine.class)
-			.fromEmbededId(new TweetKey(10L,LineType.TIMELINE,lastUUID))
-			.toClusterings(new TweetKey(10L,LineType.TIMELINE))
-			.orderind(OrderingMode.DESCENDING)
-			.limit(10)
-			.get();
+    .forSelect()
+    .withPartitionComponents(10L)
+    .fromClusterings(LineType.TIMELINE,lastUUID)
+    .toClusterings(LineType.TIMELINE)
+    .orderByDescending()
+    .limit(10)
+    .get();
 ```
 
 ### Iterating through a large set of entities
@@ -156,11 +145,12 @@ List<TweetLine> tweets = manager.sliceQuery(TweetLine.class)
  
 ```java
 Iterator<TweetLine> iterator = manager.sliceQuery(TweetLine.class)
-			.partitionKey(10L)
-			.fromClusterings(LineType.TIMELINE,lastUUID)
-			.toClusterings(LineType.TIMELINE)
-			.orderind(OrderingMode.DESCENDING)
-			.iterator(100);
+    .forIteration()
+    .withPartitionComponents(10L)
+    .fromClusterings(LineType.TIMELINE,lastUUID)
+    .toClusterings(LineType.TIMELINE)
+    .orderByDescending()
+    .iterator(100);
 
 while(iterator.hasNext())
 {
@@ -172,12 +162,12 @@ while(iterator.hasNext())
 ### Removing clustered entities  
 
 Removing all timeline tweets
+
 ```java
-	manager.sliceQuery(TweetLine.class)
-		.partitionKey(10L)
-		.fromClusterings(LineType.TIMELINE)
-		.toClusterings(LineType.TIMELINE)
-		.remove();
+manager.sliceQuery(TweetLine.class)
+  .forDeletion()
+  .withPartitionComponents(10L)
+  .deleteMatching(LineType.TIMELINE);
 ```
 
 > Right now, due some technical limitation on the protocol side (internally it's feasible) it is not possible to perform range deletion. This limitation may be lifted in a near future when the native protocol will support range deletion.
@@ -458,5 +448,33 @@ Check **[OptionsBuilder]** for more details on available settings.
 
  The `removeProxy()` method also accept `List` or `Set` of entities as argument
 
+<br/>
+## Generating DDL scripts
+
+Sometime it is nice to let **Achilles** generate for you the `CREATE TABLE` script. To do that:
+
+* Set up unit test using **[Achilles JUnit test resource]** 
+* Activate the DDL logging by setting **DEBUG** level on the logger `ACHILLES_DDL_SCRIPT` 
+
+```xml
+    <logger name="ACHILLES_DDL_SCRIPT">
+        <level value="DEBUG" />
+    </logger>
+```
+
+<br/>
+## Generating DML statements
+
+To debug **Achilles** behavior, you can enable DML statements logging by setting **DEBUG** level on the logger `ACHILLES_DML_STATEMENT`
+ 
+```xml
+    <logger name="ACHILLES_DML_STATEMENT">
+        <level value="DEBUG" />
+    </logger>
+```
+ 
+
+
 [OptionsBuilder]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#optionsbuilder
 [CASCondition]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#cascondition
+[Achilles JUnit test resource]: https://github.com/doanduyhai/Achilles/wiki/Unit-testing#test-resources
