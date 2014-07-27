@@ -3,7 +3,7 @@
     * Fixes #87 @Index validation failing deploy
     * Fixes #107 DML statement not logs when dynamic logging is activated for an entity
     * Fixes #96 Use user comment as comment on table when generating DDL
-    * Fixes #99 Stop using **Obgenesis** for object instantiation
+    * Fixes #99 Stop using **Objenesis** for object instantiation
     * Fixes #84 Enhance native query to be added to batch manager
     * Fixes #106 CAS Result not decoding properly collection and map types
     * Fixes #100 Apply @EmptyCollectionIfNull to lazy loaded collections/map too
