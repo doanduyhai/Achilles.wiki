@@ -205,11 +205,62 @@ from **Cassandra**, **Achilles** will instanciate an empty collection/map instea
   
 <br/>
 ## Enum type
+ Let's consider the following enums
 
- **Achilles** does support enum types. **Enums** are serialized for now as String using the `name()` method. **Consequently, the ordering for enum types is based on their name, and not their natural ordering in Java (based on declaration order).**
+```java
+
+   public enum Country {  
+        USA, CANADA, FRANCE, UNITED_KINGDOM, GERMANY ...
+    }
+    
+    public enum Pricing {
+        PREMIUM, VALUE, ECONOMIC ...
+    }
+
+```
+
+ **Achilles** does support enum types using the **`@Enumerated`** annotation. By default enums are serialized as String using the `name()` method. 
+ **Consequently, the ordering for enum types is based on their name, and not their natural ordering in Java (based on declaration order).**
+ 
+```java
+
+    @Column(name = "pricing")
+    @Enumerated  // or @Enumerated(Encoding.NAME)
+    private Pricing pricing;
+
+```
+ 
 
  This is an important detail and can be a gotcha if you don't pay attention while working with **[Slice Queries]** and compound primary keys having enums as component.
+ 
+ **Achilles** also lets you serialize the enums using their ordinal. In this case, you must change the value to **`Encoding.ORDINAL`**
+ 
+```java
 
+    @Column(name = "pricing")
+    @Enumerated(Encoding.ORDINAL)
+    private Pricing pricing;
+
+``` 
+
+ The **`@Enumerated`** annotation also works on collections & maps.
+  
+```java
+
+    @Column(name = "pricings")
+    @Enumerated(Encoding.NAME)
+    private List<Pricing> pricings;
+    
+    @Column(name = "pricing_per_country")
+    @Enumerated(key = Encoding.ORDINAL, value = Encoding.NAME)
+    private Map<Country, PricingType> pricingPerCountry;    
+
+```   
+
+ On collections, the **`@Enumerated`** annotation applies to the `value` of the collection. For maps, you can use the `key` attribute to specify map keys encoding
+ 
+> Please note that when **Achilles** encounters an enum without the **`@Enumerated`** annotation (on simple value, collections or maps), it will encode it using the name. This is the default behavior
+ 
 <br/>
 ## Counter type
 

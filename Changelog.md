@@ -1,3 +1,15 @@
+* **3.0.6**
+    * Upgrade to Java Driver **2.0.4**
+    * **RENAMING** Rename AchillesCASException to AchillesLightweightTransactionException
+    * Fixes #110 Fix JSON serialization/deserialization of Counter
+    * Fixes #122 Support name & ordinal encoding for Enums
+    * Fixes #108 : Slice query partition components and clustering keys should be encoded properly
+    * Fixes #113 Apply `Tell, Don't Ask` to meta data
+    * Pull request #121 Fixes #119 Validation of PartitionComponents fails for simple types
+    * Pull request #117 Added enableSchemaUpdate and enableSchemaUpdateForTables to PersistenceManagerFactoryBean
+    * Pull request  #116 NPE when entity not managed for slice query
+    * Pull request #115 fixes #114 where batch native queries did not accept DELETE statements
+
 * **3.0.5**:
     * Fixes #103 Refactor PersistenceManager & Batch hierarchy design
     * Fixes #87 @Index validation failing deploy
@@ -20,7 +32,7 @@
     * Fixes #73 TimeUUID is handled incorrectly in SliceQuery
     * Fixes #46 Remove limitation on slice query with several clustering columns
     * Fixes #79 Refactor the **[Slice Query API]**
-    
+
 * **3.0.4**:
     * Fixes #75 Add support for **[static columns]**
     * Fixes #88 Add **[SchemaBuilder]**

@@ -351,9 +351,21 @@ Define the insert strategy on an entity. Right now only 2 values are possible:
 
 Check here for more details on the **[Insert strategy]**
 
+<br/>
+#### Encoding
+
+Define the encoding type for enum values. 2 choices are available:
+
+ 1. `info.archinnov.achilles.annotations.Enumerated.Encoding.NAME` encode enum using their `name()`
+ 1. `info.archinnov.achilles.annotations.Enumerated.Encoding.ORDINAL` encode enum using their `ordinal()`
+
+ More details on **[Enum type]**
+ 
+ 
 [Consistency Level]: https://github.com/doanduyhai/Achilles/wiki/Consistency-Level
 [Counter type]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#counter-type
 [Indexed Query]: https://github.com/doanduyhai/Achilles/wiki/Queries#indexed-query
 [Interceptors]: https://github.com/doanduyhai/Achilles/wiki/Interceptors#introduction
 [Distributed CAS]: https://github.com/doanduyhai/Achilles/wiki/Distributed-CAS
 [Insert strategy]: https://github.com/doanduyhai/Achilles/wiki/Insert-Strategy
+[Enum type]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#enum-type 

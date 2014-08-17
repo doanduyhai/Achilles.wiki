@@ -243,7 +243,41 @@ public class MyBean
 	 
 Check here for more details on the **[Insert strategy]**
 
+
+<br/>
+#### @Enumerated
+
+Define the encoding for enum values. This annotation applies on simple field, on value of collections and on key & value of map.
+The enum exposes 2 attributes:
+
+ 1. `key`: defines the encoding for maps key. Only applies to map types
+ 2. `value`: defines the encoding for simple types and values of collections (list/set)
+ 
+ 
+There are 2 defined encoding types: **`Encoding.NAME`** and **`Encoding.ORDINAL`**, which use respectively the enum name & ordinal
+for encoding.
+
+Example:
+
+```java
+
+    @Column(name = "pricing")
+    @Enumerated(Encoding.ORDINAL)
+    private Pricing pricing;
+    
+    @Column(name = "pricings")
+    @Enumerated(Encoding.NAME)
+    private List<Pricing> pricings;
+    
+    @Column(name = "pricing_per_country")
+    @Enumerated(key = Encoding.ORDINAL, value = Encoding.NAME)
+    private Map<Country, PricingType> pricingPerCountry;    
+
+```   
+ More details on **[Enum type]**
+ 
 [static column]: https://github.com/doanduyhai/Achilles/wiki/Static-Columns 
 [Clustered Entity]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#clustered-entity
 [Timeuuid functions]: http://www.datastax.com/documentation/cql/3.0/webhelp/index.html#cql/cql_reference/cql_data_types_c.html#reference_ds_axc_xk5_yj
 [Insert strategy]: https://github.com/doanduyhai/Achilles/wiki/Insert-Strategy
+[Enum type]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#enum-type 
