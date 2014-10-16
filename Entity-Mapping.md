@@ -607,27 +607,6 @@ The naming strategy can be defined at 2 places, by their ascending order of prio
 
 However, all those strategies are overriden if you set the name on the column manually using the `name` attribute of the **`@Column`** annotation
 
-Example:
-
-```java
-
-@Entity(keyspace="myKeyspace", table="myTable")
-@Strategy(naming = NamingStrategy.SNAKE_CASE)
-//final keyspace name will be transformed to 'my_keyspace' and table name to 'my_table'
-public class MyBean 
-{
-	@Id
-	private Long id;	
-	
-	@Column
-	private String firstName;  //column name transformed to 'first_name'
-	
-	@Column(name = "misc")
-	private String customInfo; //column name will be 'misc' because name defined on @Column will override any NamingStrategy
-	...
-
-```
-
 <strong><u>Naming Strategy priority</u></strong>
 
 <table border="1">
@@ -653,7 +632,26 @@ public class MyBean
 	</body>
 </table>
 
-<br/>
+Example:
+
+```java
+@Entity(keyspace="myKeyspace", table="myTable)
+@Strategy(naming = NamingStrategy.SNAKE_CASE)
+// final keyspace name will be transformed to 'my_keyspace' and table name to 'my_table'
+public class MyBean 
+{
+	@Id
+	private Long id;	
+	
+	@Column
+	private String firstName;  //column name transformed to 'first_name'
+	
+	@Column(name = "misc")
+	private String customInfo; //column name will be 'misc' because name defined on @Column will override any NamingStrategy
+	...
+	
+```
+
 [Slice Queries]: https://github.com/doanduyhai/Achilles/wiki/Queries#slice-query
 [Join columns]: https://github.com/doanduyhai/Achilles/wiki/Join-Columns-&-Cascading
 [Counters]: https://github.com/doanduyhai/Achilles/wiki/Counters

@@ -259,7 +259,7 @@ Check here for more details on the **[Insert strategy]**
  If not set, the strategy defaults to `info.archinnov.achilles.type.NamingStrategy.LOWER_CASE`
  
 ```java
-@Entity(keyspace="myKeyspace", table="myTable")
+@Entity(keyspace="myKeyspace", table="myTable)
 @Strategy(naming = NamingStrategy.SNAKE_CASE)
 // final keyspace name will be transformed to 'my_keyspace' and table name to 'my_table'
 public class MyBean 
@@ -393,7 +393,6 @@ Example of key Map transformation: <strong>Map&lt;Long,Double&gt;</strong> to <s
     private Map<Long,Double> mapKeyTransformation;
 
 ```
-
 <br/>
 Example of value Map transformation: <strong>Map&lt;Integer,Long&gt;</strong> to <strong>Map&lt;Integer,String&gt;</strong>
 
@@ -404,7 +403,7 @@ Example of value Map transformation: <strong>Map&lt;Integer,Long&gt;</strong> to
     private Map<Integer,Long> mapValueTransformation;
 
 ```
-   
+    
 [static column]: https://github.com/doanduyhai/Achilles/wiki/Static-Columns 
 [Clustered Entity]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#clustered-entity
 [Timeuuid functions]: http://www.datastax.com/documentation/cql/3.0/webhelp/index.html#cql/cql_reference/cql_data_types_c.html#reference_ds_axc_xk5_yj
