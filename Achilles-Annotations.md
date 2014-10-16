@@ -5,14 +5,15 @@
 <br/> 
 #### @Entity
 
- Indicates that an entity is candidate for persistence. By default **Achilles** creates a table whose name is the **short class name** of the entity. 
+ Indicates that an entity is candidate for persistence. By default **Achilles** creates a table whose name is the **short class name** of the entity.
+ If you want to define a specific keyspace name, set the `keyspace` attribute. 
  If you want to define a specific table name, set the `table` attribute.
  If you want to define a specific comment on this table when **Achilles** generates the DDL script, set the `comment` attribute. Please note that all simple quotes ' in the comment will be escaped according to the **CQL3** syntax
  
  Example:
  
 ```java
-@Entity(table="users", comment = "table for users")
+@Entity(keyspace = "back_end", table="users", comment = "table for users")
 public class User 
 {
 	...
@@ -51,6 +52,7 @@ Indicates a field to be mapped by **Achilles**. When the `name` attribute of **`
 @Column(name = "age_in_years")
 private Long age; 
 ``` 
+> Remark: the custom `name` set on a column will override any **NamingStrategy** defined on the table/globally
 
  To define a **[static column]**, just set the attribute **`staticColumn`** to `true`:
 
@@ -224,7 +226,9 @@ Therefore if you save an empty list, it is equivalent to setting `null` to this 
 <br/>
 #### @Strategy
 
-Define the insert strategy on an entity. Right now only 2 values are possible: `info.archinnov.achilles.type.InsertStrategy.NOT_NULL_FIELDS` and  `info.archinnov.achilles.type.InsertStrategy.ALL_FIELDS`
+Define the insert and naming strategy on an entity.
+<br/> 
+ For the insert strategy, 2 values are possible: `info.archinnov.achilles.type.InsertStrategy.NOT_NULL_FIELDS` and  `info.archinnov.achilles.type.InsertStrategy.ALL_FIELDS`
 
  Upon call to `insert()`, depending on the chosen strategy **Achilles** will
  
@@ -243,7 +247,36 @@ public class MyBean
 	 
 Check here for more details on the **[Insert strategy]**
 
+<br/>
+ For the naming strategy, 3 values are possible: `info.archinnov.achilles.type.NamingStrategy.SNAKE_CASE`, `info.archinnov.achilles.type.NamingStrategy.LOWER_CASE` and `info.archinnov.achilles.type.NamingStrategy.CASE_SENSITIVE`
 
+<ul>
+    <li><strong>SNAKE_CASE</strong>: transform all schema name using <a href="http://en.wikipedia.org/wiki/Snake_case" target="blank_">snake case</a></li>
+    <li><strong>CASE_SENSITIVE</strong>: enclose the name between double quotes (") for escaping the case</li>
+    <li><strong>LOWER_CASE</strong>: transform the name to lower case</li>
+</ul>
+
+ If not set, the strategy defaults to `info.archinnov.achilles.type.NamingStrategy.LOWER_CASE`
+ 
+```java
+@Entity(keyspace="myKeyspace", table="myTable")
+@Strategy(naming = NamingStrategy.SNAKE_CASE)
+// final keyspace name will be transformed to 'my_keyspace' and table name to 'my_table'
+public class MyBean 
+{
+	@Id
+	private Long id;	
+	
+	@Column
+	private String firstName;  //column name transformed to 'first_name'
+	
+	@Column(name = "misc")
+	private String customInfo; //column name will be 'misc' because name defined on @Column will override any NamingStrategy
+	...
+	
+```
+ 
+Check here for more details on the **[Naming strategy]** 
 <br/>
 #### @Enumerated
 
@@ -276,8 +309,106 @@ Example:
 ```   
  More details on **[Enum type]**
  
+
+<br/>
+#### @TypeTransformer
+
+Transform a custom Java type into one of native types supported by the Java driver
+<br/>
+This annotation defines 2 attributes:
+<ul>
+  <li>keyCodecClass: class of Codec for Map key type transformation. <strong>Only useful for Map types</strong></li>
+  <li>valueCodecClass: class of Codec for simple, List and Set type transformation. Please note that in case of List & Set, the transformation applies to the values inside the List/Set, not to the List/Set itself</li>
+</ul>
+
+The Codec class provided should implement the **[Codec]** interface.
+
+<br/>
+<br/>
+Let's consider the following codec transforming a <strong>Long</strong> to a <strong>String</strong>
+
+```java
+public class LongToString implements Codec<Long,String> {
+    @Override
+    public Class<Long> sourceType() {
+        return Long.class;
+    }
+
+    @Override
+    public Class<String> targetType() {
+       return String.class;
+    }
+
+    @Override
+    public String encode(Long fromJava) throws AchillesTranscodingException {
+       return fromJava.toString();
+    }
+
+    @Override
+    public Long decode(String fromCassandra) throws AchillesTranscodingException {
+       return Long.parseLong(fromCassandra);
+    }
+}
+```
+  
+<br/>
+Example of <strong>simple Long</strong> type to <strong>String</strong> type transformation
+
+```java
+
+    @Column
+    @TypeTransformer(valueCodecClass = LongToString.class)
+    private Long longToString;
+```
+
+<br/>
+Example of <strong>List&lt;Long&gt;</strong> to <strong>List&lt;String&gt;</strong> transformation
+
+```java
+
+    @Column
+    @TypeTransformer(valueCodecClass = LongToString.class)
+    private List<Long> listOfLong;
+
+```
+
+<br/>
+Example of <strong>Set&lt;Long&gt;</strong> to <strong>Set&lt;String&gt;</strong> transformation
+
+```java
+    
+    @Column
+    @TypeTransformer(valueCodecClass = LongToString.class)
+    private Set<Long> setOfLong;
+
+```
+
+<br/>
+Example of key Map transformation: <strong>Map&lt;Long,Double&gt;</strong> to <strong>Map&lt;String,Double&gt;</strong>
+
+```java
+
+    @Column
+    @TypeTransformer(keyCodecClass = LongToString.class)
+    private Map<Long,Double> mapKeyTransformation;
+
+```
+
+<br/>
+Example of value Map transformation: <strong>Map&lt;Integer,Long&gt;</strong> to <strong>Map&lt;Integer,String&gt;</strong>
+
+```java
+
+    @Column
+    @TypeTransformer(valueCodecClass = LongToString.class)
+    private Map<Integer,Long> mapValueTransformation;
+
+```
+   
 [static column]: https://github.com/doanduyhai/Achilles/wiki/Static-Columns 
 [Clustered Entity]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#clustered-entity
 [Timeuuid functions]: http://www.datastax.com/documentation/cql/3.0/webhelp/index.html#cql/cql_reference/cql_data_types_c.html#reference_ds_axc_xk5_yj
 [Insert strategy]: https://github.com/doanduyhai/Achilles/wiki/Insert-Strategy
 [Enum type]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#enum-type 
+[Naming Strategy]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#naming-strategy
+[Codec]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#codec

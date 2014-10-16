@@ -586,6 +586,74 @@ CREATE TABLE timeline (
   PRIMARY KEY(userid,friendlogin));
 ```
 
+
+<br/>
+## Naming Strategy
+
+You can define a strategy to transform the keyspace name, table name and column name defined on your entities. Available strategies are:
+
+<ul>
+    <li><strong>SNAKE_CASE</strong>: transform all schema name using <a href="http://en.wikipedia.org/wiki/Snake_case" target="blank_">snake case</a></li>
+    <li><strong>CASE_SENSITIVE</strong>: enclose the name between double quotes (") for escaping the case</li>
+    <li><strong>LOWER_CASE</strong>: transform the name to lower case</li>
+</ul>
+
+The naming strategy can be defined at 2 places, by their ascending order of priority:
+
+<ol>
+    <li>globally using the configuration parameter <strong>NAMING_STRATEGY</strong>: this strategy will apply to all entities</li>
+    <li>locally on each class using the <strong>@Strategy</strong> annotation</li>
+</ol>
+
+However, all those strategies are overriden if you set the name on the column manually using the `name` attribute of the **`@Column`** annotation
+
+Example:
+
+```java
+
+@Entity(keyspace="myKeyspace", table="myTable")
+@Strategy(naming = NamingStrategy.SNAKE_CASE)
+//final keyspace name will be transformed to 'my_keyspace' and table name to 'my_table'
+public class MyBean 
+{
+	@Id
+	private Long id;	
+	
+	@Column
+	private String firstName;  //column name transformed to 'first_name'
+	
+	@Column(name = "misc")
+	private String customInfo; //column name will be 'misc' because name defined on @Column will override any NamingStrategy
+	...
+
+```
+
+<strong><u>Naming Strategy priority</u></strong>
+
+<table border="1">
+	<thead>
+		<tr>
+			<th>Priority</th>
+			<th>Description</th>
+		</tr>
+	</thead>
+	<tbody>
+		<tr>
+			<td>Low</td>
+			<td>Global naming strategy defined by configuration</td>
+		</tr>
+		<tr>
+			<td>Normal</td>
+			<td>Locally on each entity using the <strong>@Strategy</strong> annotation</td>
+		</tr>
+		<tr>
+			<td>High</td>
+			<td>Defined using the <em>name</em> attribute on the <strong>@Column</strong> annotation</td>
+		</tr>
+	</body>
+</table>
+
+<br/>
 [Slice Queries]: https://github.com/doanduyhai/Achilles/wiki/Queries#slice-query
 [Join columns]: https://github.com/doanduyhai/Achilles/wiki/Join-Columns-&-Cascading
 [Counters]: https://github.com/doanduyhai/Achilles/wiki/Counters

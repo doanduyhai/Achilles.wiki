@@ -360,6 +360,72 @@ Define the encoding type for enum values. 2 choices are available:
  1. `info.archinnov.achilles.annotations.Enumerated.Encoding.ORDINAL` encode enum using their `ordinal()`
 
  More details on **[Enum type]**
+
+<br/>
+#### NamingStrategy
+
+Define the naming strategy for the keyspace, table and column name. There are 3 possible strategies:
+ 
+<ol>
+    <li><strong>SNAKE_CASE</strong>: transform all schema name using <a href="http://en.wikipedia.org/wiki/Snake_case" target="blank_">snake case</a></li>
+    <li><strong>CASE_SENSITIVE</strong>: enclose the name between double quotes (") for escaping the case</li>
+    <li><strong>LOWER_CASE</strong>: transform the name to lower case</li>
+</ol>
+  
+
+Check here for more details on the **[Naming strategy]**
+ 
+<br/>
+#### Codec
+
+Define a codec to transform a source type into a target type. <br/>
+The source type can be any Java type. The target type should be a Java type supported by Cassandra <br/>
+
+```java
+
+public interface Codec<FROM, TO> {
+
+    Class<FROM> sourceType();
+
+    Class<TO> targetType();
+
+    TO encode(FROM fromJava) throws AchillesTranscodingException;
+
+    FROM decode(TO fromCassandra) throws AchillesTranscodingException;
+}
+```
+
+<br/>
+<br/>
+Example of <strong>LongToString</strong> codec:
+
+```java
+
+public class LongToString implements Codec<Long,String> {
+    @Override
+    public Class<Long> sourceType() {
+        return Long.class;
+    }
+
+    @Override
+    public Class<String> targetType() {
+        return String.class;
+    }
+
+    @Override
+    public String encode(Long fromJava) throws AchillesTranscodingException {
+        return fromJava.toString();
+    }
+    
+    @Override
+    public Long decode(String fromCassandra) throws AchillesTranscodingException {
+        return Long.parseLong(fromCassandra);
+    }
+}
+```
+
+The codecs are necessary to define **[TypeTransformer]**
+ 
  
  
 [Consistency Level]: https://github.com/doanduyhai/Achilles/wiki/Consistency-Level
@@ -369,3 +435,5 @@ Define the encoding type for enum values. 2 choices are available:
 [Distributed CAS]: https://github.com/doanduyhai/Achilles/wiki/Distributed-CAS
 [Insert strategy]: https://github.com/doanduyhai/Achilles/wiki/Insert-Strategy
 [Enum type]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#enum-type 
+[TypeTransformer]: https://github.com/doanduyhai/Achilles/wiki/Type-Transformer
+[Naming strategy]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#naming-strategy

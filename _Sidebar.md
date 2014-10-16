@@ -42,7 +42,9 @@
         * [TimeUUID]
         * [Secondary Index]
         * [Inheritance Mapping]
+        * [Naming Strategy]        
 
+    * [Type Transformer]
     * [Dynamic Schema Update]
 <br/><br/>
 * **[Schema Builder]**
@@ -174,8 +176,10 @@
 [TimeUUID]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#time-uuid
 [Secondary Index]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#secondary-index
 [Inheritance Mapping]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#inheritance-strategy
+[Naming Strategy]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#naming-strategy
 
 [DDL Script Generation]: https://github.com/doanduyhai/Achilles/wiki/DDL-Scripts-Generation
+[Type Transformer]: https://github.com/doanduyhai/Achilles/wiki/Type-Transformer
 [Dynamic Schema Update]: https://github.com/doanduyhai/Achilles/wiki/Dynamic-Schema-Update
 
 [Statement Logging and Tracing]: https://github.com/doanduyhai/Achilles/wiki/Statements-Logging-and-Tracing

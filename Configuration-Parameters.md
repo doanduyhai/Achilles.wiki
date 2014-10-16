@@ -23,9 +23,9 @@
 
 * **NATIVE_SESSION** (OPTIONAL): provide a pre-configured Java driver session instead of letting **Achilles** build it 
 
-#### Keyspace
+#### Keyspace name
 
-* **KEYSPACE_NAME** (MANDATORY): provide the keyspace name to connect to
+* **KEYSPACE_NAME** (OPTIONAL): provide the keyspace name to connect to. If not provided, **Achilles** will use the keyspace name defined on each entity using the `keyspace` attribute of the **`@Entity`** annotation
 
 #### JSON Serialization
 
@@ -49,14 +49,14 @@ If none is provided, **Achilles** will use a default Jackson **ObjectMapper** wi
 
   Example:
 
-    "columnFamily1" -> "ONE" <br/>
+    "columnFamily1" -> "ONE" 
     "columnFamily2" -> "QUORUM"
     ...
 * **CONSISTENCY_LEVEL_WRITE_MAP** (OPTIONAL): map(String,String) of write consistency levels for column families
 
   Example:
 
-    "columnFamily1" -> "ALL" <br/>
+    "columnFamily1" -> "ALL" 
     "columnFamily2" -> "EACH_QUORUM"
     ...
 
@@ -68,7 +68,9 @@ If none is provided, **Achilles** will use a default Jackson **ObjectMapper** wi
 #### Lossless Schema Update
 
 * **ENABLE_SCHEMA_UPDATE** (OPTIONAL): allow `ALTER TABLE xxx ADD` statements at runtime to add missing fields to existing tables in **Cassandra**
-* **ENABLE_SCHEMA_UPDATE_FOR_TABLES** (OPTIONAL): map of <TableName,Enable schema update flag> 
+* **ENABLE_SCHEMA_UPDATE_FOR_TABLES** (OPTIONAL): map of <KeyspaceName.TableName,Enable schema update flag>
+ 
+> **Important**: you should provide fully qualified table name with their corresponding keyspace for this feature to work
 
 For more details on this feature, see **[Lossless Dynamic Schema Update]**
  
@@ -104,7 +106,7 @@ If you want to speed up start up, you may disable this behavior.
 
 #### Insert Strategy
 
-* **INSERT_STRATEGY** (OPTIONAL): choose between **`ConfigurationParameters.InsertStrategy.ALL_FIELDS`** and **`ConfigurationParameters.InsertStrategy.NOT_NULL_FIELDS`**.
+* **INSERT_STRATEGY** (OPTIONAL): define the global insert strategy for all entities. Choose between **`ConfigurationParameters.InsertStrategy.ALL_FIELDS`** and **`ConfigurationParameters.InsertStrategy.NOT_NULL_FIELDS`**.
 Default value is **`ConfigurationParameters.InsertStrategy.ALL_FIELDS`**. 
 
 For more details, please check **[Insert Strategy]**
@@ -115,6 +117,13 @@ For more details, please check **[Insert Strategy]**
 
 For more details, please check **[OSGI Support]**
 
+
+#### Naming Strategy
+
+* **NAMING_STRATEGY** (OPTIONAL): define the global naming strategy to be applied to keyspace, table and column names.
+If no strategy is defined, **Achilles** will fallback to  **`NamingStrategy.LOWER_CASE`**
+
+For more details, please check **[Naming Strategy]**
 
 ***
 
@@ -141,3 +150,4 @@ Example:
 [Insert Strategy]: https://github.com/doanduyhai/Achilles/wiki/Insert-Strategy
 [Lossless Dynamic Schema Update]: https://github.com/doanduyhai/Achilles/wiki/Dynamic-Schema-Update 
 [OSGI Support]: https://github.com/doanduyhai/Achilles/wiki/OSGI-Support 
+[Naming Strategy]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#naming-strategy
