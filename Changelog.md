@@ -1,13 +1,13 @@
 * **3.0.7**
     * Upgrade to Java Driver 2.0.6 and Cassandra 2.0.10
-    * Fixes #95 Type transformer
+    * Fixes #95 **[Type transformer]**
     * Fixes #136 Achilles is consuming too many resources
-    * Fixes #42 Add a naming strategy to @Entity
+    * Fixes #42 Add a **[naming strategy]** to @Entity
     * Fixes #111 Reoganize Maven dependencies
     * Fixes #127 NativeQuery should expose Iterator&th;TypedMap&gt;
     * Fixes #112 Use Set instead of List for lifecycle interceptors to avoid duplicate
     * Fixes #129 Switch to commons-lang3
-    * Fixes #128 Support multi keyspaces
+    * Fixes #128 Support **[multi keyspaces]**
     * Fixes #133 Achilles fails with NPE in case of difference between the actual column families and the achilles mappings
     * Fixes #125 BatchedNativeQuery error with multiple statements in batch
     
@@ -228,3 +228,6 @@
 [Slice Query API]: https://github.com/doanduyhai/Achilles/wiki/Queries#slice-query
 [native query]: https://github.com/doanduyhai/Achilles/wiki/Queries#native-query
 [typed query]: https://github.com/doanduyhai/Achilles/wiki/Queries#typed-query
+[multi keyspaces]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Annotations#entity
+[naming strategy]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#naming-strategy
+[Type transformer]: https://github.com/doanduyhai/Achilles/wiki/Type-Transformer
