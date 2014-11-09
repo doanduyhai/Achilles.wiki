@@ -119,16 +119,16 @@ Example:
 
 <br/>
 
-### Removing entities
-`remove(T entity)`: remove a *managed* entity. All counters values related to this entity are also removed. If the entity is *transient*, the methods will raise an **IllegalStateException**.
+### Deleting entities
+`delete(T entity)`: delete a *managed* entity. All counters values related to this entity are also deleted. If the entity is *transient*, the methods will raise an **IllegalStateException**.
 
-`remove(T entity, Options options)`: same as _remove(T entity)_ but using the given **options**. Only Consistency level is used. TTL and timestamp values are ignored if set. More details on **[Options]**
+`delete(T entity, Options options)`: same as _delete(T entity)_ but using the given **options**. Only Consistency level is used. TTL and timestamp values are ignored if set. More details on **[Options]**
 
 <br/>
 <br/>
-`removeById(T entity, Object primaryKey)`: remove an entity by its primary key. This method proves to be quite convenient because you need not load the entity before removing it as with `remove()`
+`deleteById(T entity, Object primaryKey)`: delete an entity by its primary key. This method proves to be quite convenient because you need not load the entity before deleting it as with `delete()`
 
-`removeById(T entity, Object primaryKey, Options options)`: same as _removeByUd(T entity,Object primaryKey)_ but using the given **options**.
+`deleteById(T entity, Object primaryKey, Options options)`: same as _deleteById(T entity,Object primaryKey)_ but using the given **options**.
 
 <br/>
 

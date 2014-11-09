@@ -286,7 +286,7 @@ UPDATE tweet_counters SET version = version + 1 WHERE userid=10;  // CORRECT
 
  * it is not possible to set a **[TTL]** on a counter value, because counter type has no tombstone
  * it is not possible to set a counter value to an arbitrary value. Only increment and decrement operations are allowed
- * it is not possible to **delete/reset** a counter value. However, it is possible to remove the entire counter column, though it is not really recommended. While removing a counter column, you may get non null value if you performs a read immediately after the removal
+ * it is not possible to **delete/reset** a counter value. However, it is possible to delete the entire counter column, though it is not really recommended. While removing a counter column, you may get non null value if you performs a read immediately after the removal
 
 [Batch mode]: https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#batch-mutations
 [TTL]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#setting-ttl-on-an-entity

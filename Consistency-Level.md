@@ -22,7 +22,7 @@ public void update(T entity, Options options);
 
 public void refresh(Object entity, Options options);
 
-public void remove(Object entity, Options options);
+public void delete(Object entity, Options options);
 ```
 
  For more details, please refer to **[Options]**

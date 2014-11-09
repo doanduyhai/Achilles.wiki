@@ -25,7 +25,7 @@ public class User
 ```
 
 <br/>
-## Persisting a transient entity
+## Inserting a transient entity
 
 ```java
 	manager.insert(new User(10L,"John","DOE"));
@@ -58,34 +58,34 @@ public class User
  If you are sure that you entity does exist in Cassandra, prefer `getProxy()` to `find()`
 
 <br/>
-## Removing an entity
-### Removing a managed entity
+## Deleting an entity
+### Deleting a managed entity
 ```java
 	User user = manager.find(User.class,10L);
-	manager.remove(user);
+	manager.delete(user);
 ```
-### Direct removal
+### Direct deletion
 ```java
-	manager.removeById(User.class,10L);
+	manager.deleteById(User.class,10L);
 ```
 <br/>
-## Removing a property for an entity
-### From a managed enity
+## Deleting a property for an entity
+### From a managed entity
 ```java
 	User user = manager.find(User.class,10L);
 
-  // Remove the bio, activate dirty checking here
+  // Delete the bio, activate dirty checking here
   user.setBiography(null);
 
   // Flush modification to Cassandra
 	manager.update(user);
 ```
 <br/>
-### Direct removal
+### Direct deletion
 ```java
 	User user = manager.getProxy(User.class,10L);
 
-  // Remove the bio, activate dirty checking here
+  // Delete the bio, activate dirty checking here
   user.setBiography(null);
 
   // Flush modification to Cassandra
@@ -409,7 +409,7 @@ Check **[OptionsBuilder]** for more details on available settings.
 
 <br/>
 ## Using counter type
-### Persisting new counter value
+### Inserting a new counter value
 
 ```java
 	// Creating new user John DOE with 13 tweets

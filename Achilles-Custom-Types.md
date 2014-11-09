@@ -135,7 +135,7 @@ class Options {
 }
 ```
  
- Options are used in conjunction with common Persistence Manager operations `insert()`, `update()`, `find()`, `getProxy()` and `remove()`.
+ Options are used in conjunction with common PersistenceManager operations `insert()`, `update()`, `find()`, `getProxy()` and `delete()`.
 
  Normally you cannot instantiate an `Options` object yourself, you need to use the `OptionsBuilder` instead, check below.
 

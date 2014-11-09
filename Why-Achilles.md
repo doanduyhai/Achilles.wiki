@@ -14,11 +14,11 @@
 
  I then decided to start a writing my own tool, **Achilles**.
 
- The name itself was choosen quite lamely, I wanted a name related with the Greek mythology and since all characters related to **Cassandra** were chosen (Kundera, Hector, Helenus to name the few), I decided to go with **Achilles** but there is really no relationship with **Cassandra**, at least with regards to the Greek mythology.
+ The name itself was chosen quite lamely, I wanted a name related with the Greek mythology and since all characters related to **Cassandra** were chosen (Kundera, Hector, Helenus to name the few), I decided to go with **Achilles** but there is really no relationship with **Cassandra**, at least with regards to the Greek mythology.
 
  So please don't ask me _what is the Achilles heel ?_, I can't really tell.
 
- The first generation (Achilles 1.x) were implemented using **Hector**. It was a great effort, but the implementation and design is somehow awkward. It was very hard to rely just on **Hector** API to build up an object mapper and persistence manager. The code base was quite huge.
+ The first generation (Achilles 1.x) were implemented using **Hector**. It was a great effort, but the implementation and design is somehow awkward. It was very hard to rely just on **Hector** API to build up an object mapper and PersistenceManager. The code base was quite huge.
 
  The second generation (Achilles 2.x) adds support for **CQL3** relying on the brand new Java Driver from Datastax. Coding was much easier, a lot of new features have been added (advanced mapping for compound primary key, clustered entity, batch mode ...)
 

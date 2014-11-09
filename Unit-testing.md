@@ -19,22 +19,30 @@ To obtain a resource, you should use the `AchillesResourceBuilder` builder which
 
 
 
-1. `withEntityPackage(entityPackages)`: provide a list of packages, separated by comma, for entity discovery.
+1. `withEntityPackages(entityPackages)`: provide a list of packages, separated by comma, for entity discovery.
     Example: `com.myproject.entity,com.myproject.core.entity`
 
-2. `noEntityPackages()`:  You can bootstrap **Achilles** without any mapped entity and use it as a plain data mapper for your native CQL3 queries
+2. `withEntityClasses(List<Class<?>> entityClasses)`: provide a list of entity classes to parse for entity discovery.
 
-3. `noEntityPackages(String keyspaceName)`: same as above but using the provided keyspace name
+3. `noEntityPackages()`:  you can bootstrap **Achilles** without any mapped entity and use it as a plain data mapper for your native CQL3 queries
 
-4. `keyspaceName(String keyspaceName)`: use the provided keyspace name instead of the default **achilles_test** keyspace
+4. `noEntityPackages(String keyspaceName)`: same as above but using the provided keyspace name
 
-5. `tablesToTruncate(String...tables)`: list all tables to be truncated before or/and after each test
+5. `withKeyspaceName(String keyspaceName)`: use the provided keyspace name instead of the default **achilles_test** keyspace
 
-4. `truncateBeforeTest()`: self-explanatory
+6. `withAchillesConfig(Map<ConfigurationParameters, Object> achillesConfig)`: bootstrap **Achilles** with the given configuration map
 
-5. `truncateAfterTest()`: self-explanatory
+7. `withBeanValidation()`: activate Bean Validation
 
-6. `truncateBeforeAndAfterTest()`: self-explanatory. **DEFAULT** value
+8. `withInterceptors(List<Interceptor<?>> interceptors)`: define a list of event interceptors 
+
+9. `tablesToTruncate(String...tables)`: list all tables to be truncated before or/and after each test
+
+10. `truncateBeforeTest()`: self-explanatory
+
+11. `truncateAfterTest()`: self-explanatory
+
+12. `truncateBeforeAndAfterTest()`: self-explanatory. **DEFAULT** value
 
 <br/>
 ### Usage 

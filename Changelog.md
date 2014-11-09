@@ -1,3 +1,12 @@
+* **3.0.8**
+    * Upgrade to Java Driver 2.0.7 and Cassandra 2.0.11
+    * Fixes #139 Avoid useless array objects creation for loggers at DEBUG/TRACE level
+    * Fixes #144 FromClusterings/ToClusterings methods of SliceQuery API should take into account the clustering order
+    * Merge #141 Make Achilles proxies not intercepting `finalize method
+    * Fixes #138 Wrong regexp validation for SELECT * from table
+    * **RENAMING** Renaming Event enum and rename remove/removeById to delete/deleteById
+    * Add new config options for JUnit Achilles Resource
+
 * **3.0.7**
     * Upgrade to Java Driver 2.0.6 and Cassandra 2.0.10
     * Fixes #95 **[Type transformer]**

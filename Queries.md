@@ -38,7 +38,7 @@ List<ClusteredEntity> entities = manager.sliceQuery(ClusteredEntity.class)
  * Clustering keys are optional and can be skipped. 
  * Default ordering is ASCENDING
  * Default bounding mode is INCLUSIVE BOUNDS 
- * Default limit is set to 100 rows (to avoid OutOfMemoryException). If you expect to fetch more than 100 rows, just set it explicitely. To remove limit, use `noLimit()` at your own risk
+ * Default limit is set to 100 rows (to avoid OutOfMemoryException). If you expect to fetch more than 100 rows, just set it explicitly. To remove limit, use `noLimit()` at your own risk
 
 <br/>
 ### API
@@ -612,7 +612,7 @@ assertThat(result.get("unixTimestampOf(date)")).isNotNull().isInstanceOf(Long.cl
 
  **Achilles** is acting as a super data mapper for native CQL3 queries. 
 
-> Please note that the returned entities are in _managed_ state, meaning that you can invoke `update()`, `remove()` or `refresh()` on the manager. Only fields matching declared columns in the request are put into the entities
+> Please note that the returned entities are in _managed_ state, meaning that you can invoke `update()`, `delete()` or `refresh()` on the manager. Only fields matching declared columns in the request are put into the entities
 
  There is a mandatory requirement though on typed queries compared to native queries: **the primary key or all components of compound primary key of the entity should be present in the projection clause of the query**. This requirement is necessary because returned entities are _managed_ by **Achilles**, thus needing the primary key to be present.
 

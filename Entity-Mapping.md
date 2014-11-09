@@ -307,8 +307,8 @@ public class UseEntity {
  
  In the above example:
 
- * the entity is read using **QUORUM** and persisted using **QUORUM** consistency levels
- * the _tweetCount_ counter is read and persisted using **ONE** consistency levels
+ * the entity is read using **QUORUM** and inserted using **QUORUM** consistency levels
+ * the _tweetCount_ counter is read and inserted using **ONE** consistency levels
 
 <br/>
 ## Clustered Entity

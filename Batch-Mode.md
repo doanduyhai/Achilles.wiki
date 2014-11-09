@@ -3,7 +3,7 @@
 Sometimes it is more convenient to stack up all modifications and send them in one request to **Cassandra**. This is called batch mutations. 
 
 
- To support batching feature, **Achilles** provides a **Batch**. The **Batch** exposes the same **modification** methods (`insert()`, `update()`, `remove()`,...) 
+ To support batching feature, **Achilles** provides a **Batch**. The **Batch** exposes the same **modification** methods (`insert()`, `update()`, `delete()`,...) 
  than the normal `PersistenceManager` plus 6 new operations related to batch:
 
 ```java

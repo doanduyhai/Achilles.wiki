@@ -4,12 +4,12 @@ To have tighter control on the persistence lifecycle of an entity, you can rely 
 
 Below is the list of all possible _lifecycle events_:
 
-1. PRE_PERSIST
-2. POST_PERSIST
+1. PRE_INSERT
+2. POST_INSERT
 3. PRE_UPDATE
 4. POST_UPDATE
-5. PRE_REMOVE
-6. POST_REMOVE
+5. PRE_DELETE
+6. POST_DELETE
 7. POST_LOAD
 
 Below are listed all operations that can be intercepted:
@@ -25,19 +25,19 @@ Below are listed all operations that can be intercepted:
         <tbody>
                 <tr>
                         <td>`insert()`</td>
-                        <td>PRE_PERSIST/POST_PERSIST</td>
+                        <td>PRE_INSERT/POST_INSERT</td>
                 </tr>
                 <tr>
                         <td>`insertOrUpdate()`</td>
-                        <td>PRE_PERSIST/POST_PERSIST or PRE_UPDATE/POST_UPDATE</td>
+                        <td>PRE_INSERT/POST_INSERT or PRE_UPDATE/POST_UPDATE</td>
                 </tr>
                 <tr>
                         <td>`update()`</td>
                         <td>PRE_UPDATE/POST_UPDATE</td>
                 </tr>
                 <tr>
-                        <td>`remove()`</td>
-                        <td>PRE_REMOVE/POST_REMOVE</td>
+                        <td>`delete()`</td>
+                        <td>PRE_DELETE/POST_DELETE</td>
                 </tr>
                 <tr>
                         <td>`find()`</td>
@@ -75,7 +75,7 @@ public interface Interceptor<T>
 
 public enum Event 
 {
-  PRE_PERSIST, POST_PERSIST, PRE_UPDATE, POST_UPDATE, PRE_REMOVE, POST_REMOVE, POST_LOAD;
+  PRE_INSERT, POST_INSERT, PRE_UPDATE, POST_UPDATE, PRE_DELETE, POST_DELETE, POST_LOAD;
 }
 ```
 The `onEvent(T entity)` method should be implemented to perform functional logic. The whole raw entity (not proxy) is provided as method argument. 
@@ -95,7 +95,7 @@ public class UserInterceptor extends Interceptor<User>
 	}
 
 	public List<Event> events() {
-		return Arrays.asList(PRE_PERSIST,PRE_UPDATE);
+		return Arrays.asList(PRE_INSERT,PRE_UPDATE);
 	}
 }
 ```
@@ -141,7 +141,7 @@ Clarifying example:
 ```java
 	batch.startBatch();
 
-	// PRE_PERSIST and POST_PERSIST interceptors detected, if any, but not invoked
+	// PRE_INSERT and POST_INSERT interceptors detected, if any, but not invoked
 	User managedUser =  batch.insert(new User(10L));
 
 	managedUser.setAge(24L);
@@ -149,6 +149,6 @@ Clarifying example:
 	// PRE_UPDATE and POST_UPDATE interceptors detected, but not invoked
 	batch.update(managedUser);
 
-	// Flush time, PRE_PERSIST, POST_PERSIST, PRE_UPDATE and POST_UPDATE interceptors are invoked
+	// Flush time, PRE_INSERT, POST_INSERT, PRE_UPDATE and POST_UPDATE interceptors are invoked
 	batch.endBatch();
 ```

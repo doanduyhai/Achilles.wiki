@@ -15,7 +15,7 @@ PersistenceManagerFactory persistenceManagerFactory = PersistenceManagerFactory.
 
  The `forceTableCreation(true)`  parameter instructs **Achilles** to force the tables creation if they do not exist or not. 
 
- This flag should be set to **false** most of the time when going to Prod. Set it to **true** during development phase  because **Achilles** creates its own column family structure for persistence and it is very unlikely that your existing column families are compatible with **Achilles** structure (but it can be in some cases, check **[DDL Scripts Generation]**)
+ This flag should be set to **false** most of the time when going to Prod. Set it to **true** during development phase  because **Achilles** creates its own column family structure for insertion and it is very unlikely that your existing column families are compatible with **Achilles** structure (but it can be in some cases, check **[DDL Scripts Generation]**)
 
  Once the factory bean is defined, you can just inject the `PersistenceManager` into any of your service
 
