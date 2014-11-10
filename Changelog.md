@@ -1,3 +1,6 @@
+* **3.0.9**
+    * Add support for Asynchronous operations
+    
 * **3.0.8**
     * Upgrade to Java Driver 2.0.7 and Cassandra 2.0.11
     * Fixes #139 Avoid useless array objects creation for loggers at DEBUG/TRACE level
