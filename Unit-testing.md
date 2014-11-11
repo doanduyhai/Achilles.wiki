@@ -54,7 +54,7 @@ public class MyTest
 
 	@Rule
 	public AchillesResource resource = AchillesResourceBuilder.withEntityPackages
-	("com.project.entity").keyspaceName("myKeyspace").tablesToTruncate("table1","anotherTable").build();
+	("com.project.entity").withKeyspaceName("myKeyspace").tablesToTruncate("table1","anotherTable").build();
 
 	private PersistenceManager manager = resource.getPersistenceManager();
 
