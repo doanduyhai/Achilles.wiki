@@ -125,6 +125,16 @@ If no strategy is defined, **Achilles** will fallback to  **`NamingStrategy.LOWE
 
 For more details, please check **[Naming Strategy]**
 
+#### Asynchronous Operations
+
+* **EXECUTOR_SERVICE** (OPTIONAL): define the executor service (thread pool) to be used by **Achilles** for its internal asynchronous operations
+* **DEFAULT_EXECUTOR_SERVICE_MIN_THREAD** (OPTIONAL): define the minimum thread count for the executor service used by **Achilles** for its internal asynchronous operations.
+* **DEFAULT_EXECUTOR_SERVICE_MAX_THREAD** (OPTIONAL): define the maximum thread count for the executor service used by **Achilles** for its internal asynchronous operations.
+* **DEFAULT_EXECUTOR_SERVICE_THREAD_KEEPALIVE** (OPTIONAL): define the duration in seconds during which a thread is kept alive before being destroyed, on the executor service used by **Achilles** for its internal asynchronous operations.
+* **DEFAULT_EXECUTOR_SERVICE_QUEUE_SIZE** (OPTIONAL): define the size of the **LinkedBlockingQueue** used by the executor service used by **Achilles** for its internal asynchronous operations
+
+For more details, please check **[Asynchronous Operations]**
+
 ***
 
 
@@ -151,3 +161,4 @@ Example:
 [Lossless Dynamic Schema Update]: https://github.com/doanduyhai/Achilles/wiki/Dynamic-Schema-Update 
 [OSGI Support]: https://github.com/doanduyhai/Achilles/wiki/OSGI-Support 
 [Naming Strategy]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#naming-strategy
+[Asynchronous Operations]: https://github.com/doanduyhai/Achilles/wiki/Asynchronous-Operations
