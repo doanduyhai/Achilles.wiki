@@ -73,7 +73,7 @@ a **[ListenableFuture]** (from **Guava**) wrapping the result.
 			<td>createOrderedBatch()</td>
 			<td>AsyncBatch</td>
 		</tr>													
-	</body>
+	</tbody>
 </table>
 
 

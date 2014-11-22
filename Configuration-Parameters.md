@@ -166,6 +166,22 @@ Example:
 	
 ```
 
+ Alternatively, you can use the the builder API from the PersistenceManagerFactory:
+ 
+```java
+ 
+    PersistenceManagerFactory pmFactory = PersistenceManagerFactoryBuilder.builder(cqlCluster)
+                 .withEntityPackages("com.my.company.entity")
+                 .withDefaultReadConsistency(ConsistencyLevel.QUORUM)
+                 .withDefaultWriteConsistency(ConsistencyLevel.QUORUM)
+                 .withKeyspaceName("my_keyspace")
+                 .withExecutorServiceMinThreadCount(5)
+                 .withExecutorServiceMaxThreadCount(10)
+                 .forceTableCreation(false)
+                 .build();
+                 
+``` 
+
 
 [Insert Strategy]: https://github.com/doanduyhai/Achilles/wiki/Insert-Strategy
 [Lossless Dynamic Schema Update]: https://github.com/doanduyhai/Achilles/wiki/Dynamic-Schema-Update 

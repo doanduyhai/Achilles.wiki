@@ -63,7 +63,7 @@
 <br/><br/>
 * **[Asynchronous Operations]**    
     * [AsyncManager API]
-    * [SliceQueryBuilderAsync API]
+    * [AsyncSliceQueryBuilder API]
     * [AsyncTypedQuery API]
     * [AsyncNativeQuery API]
     * [AsyncBatch API]
@@ -207,6 +207,7 @@
 [Asynchronous Operations]: https://github.com/doanduyhai/Achilles/wiki/Asynchronous-Operations
 [AsyncManager API]: https://github.com/doanduyhai/Achilles/wiki/Asynchronous-Operations#asyncmanager-api
 [AsyncSliceQueryBuilder API]: https://github.com/doanduyhai/Achilles/wiki/Asynchronous-Operations#asyncslicequerybuilder-api
+[AsyncTypedQuery API]: https://github.com/doanduyhai/Achilles/wiki/Asynchronous-Operations#asynctypedqueryt-api
 [AsyncNativeQuery API]: https://github.com/doanduyhai/Achilles/wiki/Asynchronous-Operations#asyncnativequery-api
 [AsyncBatch API]: https://github.com/doanduyhai/Achilles/wiki/Asynchronous-Operations#asyncbatch-api
 [Custom Future Classes]: https://github.com/doanduyhai/Achilles/wiki/Asynchronous-Operations#custom-future-classes
