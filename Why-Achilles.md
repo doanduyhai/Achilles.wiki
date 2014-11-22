@@ -20,9 +20,9 @@
 
  The first generation (Achilles 1.x) were implemented using **Hector**. It was a great effort, but the implementation and design is somehow awkward. It was very hard to rely just on **Hector** API to build up an object mapper and PersistenceManager. The code base was quite huge.
 
- The second generation (Achilles 2.x) adds support for **CQL3** relying on the brand new Java Driver from Datastax. Coding was much easier, a lot of new features have been added (advanced mapping for compound primary key, clustered entity, batch mode ...)
+ The second generation (Achilles 2.x) adds support for **CQL** relying on the brand new Java Driver from Datastax. Coding was much easier, a lot of new features have been added (advanced mapping for compound primary key, clustered entity, batch mode ...)
 
- The third generation (Achilles 3.x) drops the **Thrift** implementation to move on with **CQL3** and offers support for all new features in **Cassandra 2.x**
+ The third generation (Achilles 3.x) drops the **Thrift** implementation to move on with **CQL** and offers support for all new features in **Cassandra 2.x**
 
 
 

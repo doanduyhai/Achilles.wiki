@@ -1,3 +1,30 @@
+* **3.0.11**
+    * Migrate to Java Driver 2.1.2
+    * Fixes #162 Log DML statements before executing the query
+    * Fixes #160 Improve the thread pool usage by using MoreExecutors.sameThreadExecutor() for simple transformation
+    * Fixes #159 Rename CQL3 to CQL internally
+    * Fixes #161 Polish the Asynchronous API
+    * Fixes #158 Rename all CAS in the API to LWT
+        * **RENAMING**: CasCondition -> LWTCondition
+        * **RENAMING**: CASResultListener -> LWTResultListener
+        * **RENAMING**: CASResult -> LWTResult
+        * **RENAMING**: CASResultListener.onCASSuccess() -> LWTResultListener.onSuccess()
+        * **RENAMING**: CASResultListener.onCASError(...) -> LWTResultListener.onError(...)
+        * **RENAMING**: OptionsBuilder.casResultListener(...) -> OptionsBuilder.lwtResultListener(...)
+        * **RENAMING**: OptionsBuilder.casLocalSerial() -> OptionsBuilder.lwtLocalSerial()
+    * Fixes #157 Add shutdown hook to the internal ExecutorService
+    * Fixes #153 Allow inserting rows in clustered table with static columns without clustering columns
+    * Fixes #149 Make JSON serialization more explicit with a new @JsonType annotation
+    * Fixes #155 CassandraEmbeddedServer fails in maven multi-module project
+    * Fixes #126 NativeQuery API should also accept Statement instead of only RegularStatement
+    * Fixes #156 Allow @TypeTransformer on partition and clustering columns
+    
+* **3.0.10**
+    * Fixes #152 Allow PersistenceManagerFactoryBuilder to pass in arbitrary parameter
+    * Better defaults for the asynchronous Thread Pool
+    * Add perf bench with SynchronousQueue and LBQ
+    * Memory consumption improvement
+
 * **3.0.9**
     * Add support for Asynchronous operations
     
@@ -112,7 +139,7 @@
     * Rename `merge()` to `update()`, `getReference()` to `getProxy()`, `unwrap()` to `removeProxy()` and `initAndUnwrap()` to `initAndRemoveProxy()`  
     * Add dependency to **Objenesis** to instanciate entities without requiring default constructor to  remove constraint on the mandatory default constructor for entities
     * Add lifecycle interceptors
-    * Add support for **CQL3 paging feature** with slice query iterators
+    * Add support for **CQL paging feature** with slice query iterators
     * Add support for **parameterized query** to typed, raw typed and native queries
     * Migrate to Cassandra 2.0.3 and Java Driver 2.0.0-rc2
     * Migrate to **Java 7** 
@@ -145,11 +172,11 @@
     * Fixes #30 Create partition row key
     * **BREAKING CHANGE** Remove join feature. Is usage is not relevant enough in real use-cases
     * Fixes #29 [All] Separate Achilles annotations and custom types in a dedicated **achilles-model** Maven module
-    * Allow injection of **CQL3** cluster and session object into `CQLEntityManagerFactory`
+    * Allow injection of **CQL** cluster and session object into `CQLEntityManagerFactory`
     * Fixes #27 [CQL] Cannot map compound primary key from CQL resulset back to entity for typed queries
     * Fixes #25 [CQL] Introduce new @TimeUUID annotation to translate into timeuuid in Cassandra enhancement
-    * Fix #26 Lift the constraint on mandatory "entityPackages" parameters and mandatory entity class to bootstrap Achilles in **CQL3**
-    * Fixes #13 Redesign collections & map impl to match the one used in CQL3
+    * Fix #26 Lift the constraint on mandatory "entityPackages" parameters and mandatory entity class to bootstrap Achilles in **CQL**
+    * Fixes #13 Redesign collections & map impl to match the one used in CQL
     * Add Eclipse cleanUp, codeTemplates and formatter for contributors
 * **2.0.6**:
     * Add cleaning of embedded Cassandra data files before launching the server in JUnit rule
@@ -179,7 +206,7 @@
     * Fix bug on Thrift clustered entity validation
     * Fix small bug on CQL RawTyped queries
 * **2.0.0**:
-    * **Official support for CQL3**. See docs for more details    
+    * **Official support for CQL**. See docs for more details    
     * Remove custom `Pair` type, use the one provided by Cassandra
     * Fixes bug during entities parsing when List/Set/Map have parameterized typse
     * Add `removeById()` to EntityManager to avoid read-before-write pattern

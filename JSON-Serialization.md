@@ -1,6 +1,15 @@
 ## Default configuration
  
-Internally, **Achilles** stores data in JSON format using the **Jackson Mapper** library.
+ It is possible to tell **Achilles** to serialize any unsupported data type into an JSON string using the **`@JSON`** annotation.
+ 
+```java
+
+    @Column
+    @JSON
+    private MyPOJO pojoAsJson;
+ 
+```
+ 
  JSON serialization is way faster than the old plain Object serialization since only data are serialized,
  not class structure.
  

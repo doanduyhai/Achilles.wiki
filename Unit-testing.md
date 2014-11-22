@@ -24,7 +24,7 @@ To obtain a resource, you should use the `AchillesResourceBuilder` builder which
 
 2. `withEntityClasses(List<Class<?>> entityClasses)`: provide a list of entity classes to parse for entity discovery.
 
-3. `noEntityPackages()`:  you can bootstrap **Achilles** without any mapped entity and use it as a plain data mapper for your native CQL3 queries
+3. `noEntityPackages()`:  you can bootstrap **Achilles** without any mapped entity and use it as a plain data mapper for your native CQL queries
 
 4. `noEntityPackages(String keyspaceName)`: same as above but using the provided keyspace name
 

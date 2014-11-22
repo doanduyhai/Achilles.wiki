@@ -305,10 +305,10 @@ Check **[OptionsBuilder]** for more details on available settings.
 Check **[OptionsBuilder]** for more details on available settings.
 
 <br/>
-## Working with Distributed CAS ( **lightweight transactions** )
+## Working with Lightweight Transaction (**LWT**)
 ### For insertion
 
-To insert an entity if it does not exist (the famous _IF NOT EXISTS_ clause in **CQL3**), you can use **`OptionsBuilder.ifNotExists()`** as shown below
+To insert an entity if it does not exist (the famous _IF NOT EXISTS_ clause in **CQL**), you can use **`OptionsBuilder.ifNotExists()`** as shown below
 
 ```java
  manager.insert(new MyEntity(...), OptionsBuilder.ifNotExist());
@@ -316,7 +316,7 @@ To insert an entity if it does not exist (the famous _IF NOT EXISTS_ clause in *
 
 ### For conditional update
 
-For conditional CAS updates, you can inject as many **[CASCondition]** as needed using the **`OptionsBuilder.ifConditions()`** API. 
+For conditional LWT updates, you can inject as many **[LWTCondition]** as needed using the **`OptionsBuilder.ifConditions()`** API. 
 
 ```java
 @Entity(table = "user")
@@ -335,29 +335,29 @@ public class UserEntity {
 
 manager.update(user, OptionsBuilder.
 		ifConditions(Arrays.asList(
-			new CASCondition("login","jdoe"),
-			new CASCondition("id",10L))));
+			new LWTCondition("login","jdoe"),
+			new LWTCondition("id",10L))));
 ```
 
-### CAS Result Listener
+### LWT Result Listener
 
-To have tighter control on CAS updates or inserts, **Achilles** lets you inject a listener for CAS operations result. Again the **`OptionsBuilder.casResultListener()`** API comes to the rescue.
+To have tighter control on LWT updates or inserts, **Achilles** lets you inject a listener for LWT operations result. Again the **`OptionsBuilder.casResultListener()`** API comes to the rescue.
 
 ```java
 
-CASResultListener casListener = new CASResultListener() {
+LWTResultListener lwtListener = new LWTResultListener() {
 
-	public void onCASSuccess() {
+	public void onSuccess() {
 		// Do something on success
 	}
 
-	public void onCASError(CASResult casResult) {
+	public void onError(LWTResult lwtResult) {
 	
-		//Get type of CAS operation that fails
-		CASResult.Operation operation = casResult.operation();
+		//Get type of LWT operation that fails
+		LWTResult.Operation operation = lwtResult.operation();
 		
 		// Print out current values
-		TypedMap currentValues = casResult.currentValues(); 
+		TypedMap currentValues = lwtResult.currentValues(); 
 		for(Entry<String,Object> entry: currentValues.entrySet()) {
 			System.out.println(String.format("%s = %s",entry.getKey(), entry.getValue()));			
 		}
@@ -366,21 +366,21 @@ CASResultListener casListener = new CASResultListener() {
 
 manager.update(user, OptionsBuilder.
 		ifConditions(Arrays.asList(
-			new CASCondition("login","jdoe")))
-		.casResultListener(casListener));
+			new LWTCondition("login","jdoe")))
+		.lwtResultListener(lwtListener));
 ```
 
-### CAS Serial Consistency
+### LWT Serial Consistency
 
-To use **LOCAL_SERIAL** consistency in a multi-datacenter infrastructure instead of the **SERIAL** consistency for **CAS** operations, you can call
+To use **LOCAL_SERIAL** consistency in a multi-datacenter infrastructure instead of the **SERIAL** consistency for **LWT** operations, you can call
 `casLocalSerial()` on the `OptionsBuilder`
   
 ```java
 
 manager.update(user, OptionsBuilder.
 		ifConditions(Arrays.asList(
-			new CASCondition("login","jdoe")))
-		.casLocalSerial());
+			new LWTCondition("login","jdoe")))
+		.lwtLocalSerial());
 		  
 ```  
 
@@ -399,7 +399,7 @@ or
 
 ```java
 	manager.update(managedUser, OptionsBuilder
-	              .ifConditions(Arrays.asList(new CASCondition("login","jdoe"))
+	            .ifConditions(Arrays.asList(new LWTLocalSerialCondition("login","jdoe"))
                 .withConsistency(QUORUM)
                 .ttl(10)
                 .timestamp(1357949499999L)); 
@@ -476,5 +476,5 @@ To debug **Achilles** behavior, you can enable DML statements logging by setting
 
 
 [OptionsBuilder]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#optionsbuilder
-[CASCondition]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#cascondition
+[LWTLocalSerialCondition]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#lwtcondition
 [Achilles JUnit test resource]: https://github.com/doanduyhai/Achilles/wiki/Unit-testing#test-resources

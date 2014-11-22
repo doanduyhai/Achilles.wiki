@@ -8,7 +8,7 @@
  Indicates that an entity is candidate for persistence. By default **Achilles** creates a table whose name is the **short class name** of the entity.
  If you want to define a specific keyspace name, set the `keyspace` attribute. 
  If you want to define a specific table name, set the `table` attribute.
- If you want to define a specific comment on this table when **Achilles** generates the DDL script, set the `comment` attribute. Please note that all simple quotes ' in the comment will be escaped according to the **CQL3** syntax
+ If you want to define a specific comment on this table when **Achilles** generates the DDL script, set the `comment` attribute. Please note that all simple quotes ' in the comment will be escaped according to the **CQL** syntax
  
  Example:
  
@@ -69,7 +69,7 @@ private String name;
 
  If you want to store the data in reversed order on disk in SSTables, set the attribute `reversed` to **true**
 
-> Please note that you can only set `reversed` order to **true** only on the **first** clustering component in CQL3. 
+> Please note that you can only set `reversed` order to **true** only on the **first** clustering component in CQL. 
  
  The annotation requires the value attribute to indicates the order of the current component in the key. Example:
 
@@ -209,7 +209,7 @@ public class MyBean
 	...
 ```
 
-This is especially useful in **CQL3** to map to `timeuuid` type so you can use **[Timeuuid functions]** like `dateOf()`/`now()`/`minTimeuuid()`/`maxTimeuuid()` or `unixTimestampOf()` on native queries
+This is especially useful in **CQL** to map to `timeuuid` type so you can use **[Timeuuid functions]** like `dateOf()`/`now()`/`minTimeuuid()`/`maxTimeuuid()` or `unixTimestampOf()` on native queries
 
 <br/>
 #### @EmptyCollectionIfNull
@@ -221,6 +221,19 @@ Therefore if you save an empty list, it is equivalent to setting `null` to this 
  To avoid having to check for null, you can add the **`@EmptyCollectionIfNull`** annotation on a **collection or map**, **Achilles** will then map `null` value to an empty instance of the collection/map.
 
 > Please note that **Achilles** exposes the same behavior if the **`javax.validation.constraints.NotNull`** annotation is set on a collection/map
+
+<br/>
+#### @JSON
+
+Tell **Achilles** to serialize an un-supported data type into JSON string. Example:
+
+```java
+
+    @Column
+    @JSON
+    private MyPOJO pojoAsJson;
+ 
+```
 
 
 <br/>

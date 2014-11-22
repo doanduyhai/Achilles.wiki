@@ -188,7 +188,7 @@ To define a static column, you just need to set the **`staticColumn`** attribute
 <br/><br/>
 ## Collection and Map support
 
- With **CQL3**, collection and maps are supported natively so there is nothing special to do for **Achilles**
+ With **CQL**, collection and maps are supported natively so there is nothing special to do for **Achilles**
 
 Example:
 
@@ -199,7 +199,7 @@ Example:
 	...
 ```
 
- In the **CQL3** semantics, a **null** collection/map or an **empty** collection/map is equivalent. This is not the case in Java.
+ In the **CQL** semantics, a **null** collection/map or an **empty** collection/map is equivalent. This is not the case in Java.
 To avoid null check in client code, you can add the **`@EmptyCollectionIfNull`** annotation on the collection/map. This way when deserializing values
 from **Cassandra**, **Achilles** will instanciate an empty collection/map instead of **`null`**   
   
@@ -368,7 +368,7 @@ CREATE TABLE TimeLineEntity (
 
 > The **`@Order(n)`** index *n* is 1-based (starts at 1) and not 0-based
 
-> Please notice that column names are **case-insensitive** in CQL3
+> Please notice that column names are **case-insensitive** in CQL
 
 <br/><br/>
 ## Composite Partition Key

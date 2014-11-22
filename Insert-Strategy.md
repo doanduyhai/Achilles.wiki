@@ -2,7 +2,7 @@
 
 Until now for the **`PersistenceManager.insert()`** operation **Achilles** generates INSERT statements with all fields of the entity. If some fields are not set (e.g. having **`null`** value), then **Achilles** just set the column to **`null`** in **Cassandra**
 
-This sounds reasonable but has a huge impact on performance. Indeed for the CQL3 semantics, **setting a column to `null` means deleting it** thus creating a `tombstone` column.
+This sounds reasonable but has a huge impact on performance. Indeed for the CQL semantics, **setting a column to `null` means deleting it** thus creating a `tombstone` column.
 
 Let's say you have an **`UserEntity`**  with around 10 fields representing user details. It is obvious that on user account creation not all of them are provided, probably only login/name/password fields are filled.
 

@@ -95,9 +95,9 @@ class Options {
 
     boolean ifNotExists;
 
-    List<CasCondition> casConditions;
+    List<LWTCondition> lwtConditions;
 
-    Optional<CASResultListener> casResultListenerO = Optional.absent();
+    Optional<LWTResultListener> lwtResultListenerO = Optional.absent();
     
     Optional<com.datastax.driver.core.ConsistencyLevel> serialConsistencyO = Optional.absent();
 
@@ -121,11 +121,11 @@ class Options {
         return casConditions;
     }
 
-    public boolean hasCasConditions() {
+    public boolean hasLWTConditions() {
         return CollectionUtils.isNotEmpty(casConditions);
     }
 
-    public Optional<CASResultListener> getCasResultListener() {
+    public Optional<LWTResultListener> getLWTResultListener() {
         return casResultListenerO;
     }
     
@@ -159,19 +159,19 @@ options = OptionsBuilder.withTtl(10);
 options = OptionsBuilder.withTimestamp(100L);
 
 
-// CAS 'IF NOT EXISTS'
+// LWT 'IF NOT EXISTS'
 options = OptionsBuilder.ifNotExists();
 
-// CAS update conditions
+// LWT update conditions
 options = OptionsBuilder.ifConditions(Arrays.asList(
-		new CASCondition("name","John"),
-		new CASCondition("age_in_years",33L));
+		new LWTCondition("name","John"),
+		new LWTCondition("age_in_years",33L));
  
-// CAS result listener
-options = OptionsBuilder.casResultListener(listener);
+// LWT result listener
+options = OptionsBuilder.lwtResultListener(listener);
 
-// CAS LOCAL_SERIAL instead of the default SERIAL value
-options = OptionsBuilder.casLocalSerial();
+// LWT LOCAL_SERIAL instead of the default SERIAL value
+options = OptionsBuilder.lwtLocalSerial();
 
 // Multiple options
 options = OptionsBuilder.withTtl(11)
@@ -269,61 +269,66 @@ public interface Interceptor<T>
 ```
 
 <br/>
-#### CASCondition
+#### LWTCondition
 
-This class defines a CAS condition for conditional update
+This class defines a Lightweight Transaction ( **LWT** ) condition for conditional update
 
-Below is the public constructor of a `CasCondition` instance.
+Below is the public constructor of a `LWTCondition` instance.
 
 ```java
-public CasCondition(String columnName, Object value) {
-            this.columnName = columnName;
-            this.value = value;
-}
+
+    public LWTCondition(String columnName, Object value) {
+                this.columnName = columnName;
+                this.value = value;
+    }
+    
 ```
-The `columnName` parameter represents the **CQL3 column name**, not the field name of the entity.
+
+The `columnName` parameter represents the **CQL column name**, not the field name of the entity.
 
 Let's consider the following mapping:
 
 ```java
+
   @Column(name = "age_in_years")
   private Long age;
 
   @Column
   private String name;
+
 ```
 
-* CAS condition for `age`: `new CasCondition("age_in_years",...)`
-* CAS condition for `name`: `new CasCondition("name",...)` 
+* LWT condition for `age`: `new LWTCondition("age_in_years",...)`
+* LWT condition for `name`: `new LWTCondition("name",...)` 
 
-For more details on CAS operations, please refer to **[Distributed CAS]**
+For more details on LWT operations, please refer to **[Lightweight Transaction]**
 
 <br/>
-#### CASResultListener
+#### LWTResultListener
 
-For all CAS operations, **Cassandra** returns an `[applied]` boolean column telling whether the operation has been successful or not. If a CAS update operation failed, **Cassandra** also returns the current values that differ from the ones used by the CAS update.
+For all LWT operations, **Cassandra** returns an `[applied]` boolean column telling whether the operation has been successful or not. If a LWT update operation failed, **Cassandra** also returns the current values that differ from the ones used by the LWT update.
 
-To intercepts the CAS operation result and current values, you can register a **`CASResultListener`** using the **`Options`** API (see above)
+To intercepts the LWT operation result and current values, you can register a **`LWTResultListener`** using the **`Options`** API (see above)
 
-The signature of the **`CASResultListener`** is:
+The signature of the **`LWTResultListener`** is:
 
 ```java
-public interface CASResultListener {
+public interface LWTResultListener {
 
-    public void onCASSuccess();
+    public void onSuccess();
 
-    public void onCASError(CASResult casResult);
+    public void onError(LWTResult lwtResult);
 }
 ```
 
-The **`CASResult`** type is defined as:
+The **`LWTResult`** type is defined as:
 
 ```java
-public class CASResult {
+public class LWTResult {
         private final Operation operation;
         private final TypedMap currentValues;
 
-        public CASResult(Operation operation, TypedMap currentValues) {
+        public LWTResult(Operation operation, TypedMap currentValues) {
             this.operation = operation;
             this.currentValues = currentValues;
         }
@@ -334,7 +339,7 @@ public class CASResult {
     }
 ```
 
-For more details on CAS operations, please refer to **[Distributed CAS]**
+For more details on LWT operations, please refer to **[Lightweight Transaction]**
 
 <br/>
 #### InsertStrategy
@@ -425,15 +430,40 @@ public class LongToString implements Codec<Long,String> {
 ```
 
 The codecs are necessary to define **[TypeTransformer]**
+
+<br/>
+#### AchillesFuture&lt;T&gt;
+
+This class simply extends the **[ListenableFuture]** class with one method **`getImmediately()`**. This method intercepts
+all exceptions that could be raised during the blocking call to `get()` and return the following runtime exception
+
+* DriverException
+* DriverInternalError
+* AchillesLightWeightTransactionException
+* AchillesBeanValidationException
+* AchillesInvalidTableException
+* AchillesStaleObjectStateException
+* AchillesException
+
+For more details, please check **[Asynchronous Operations]** 
  
+<br/>
+#### Empty
+
+It is just a marker enum for asynchronous operations. Sometimes an operation does not return any meaningful result (like `delete()` or `endBatch()`). 
+Still we need to be able to ensure that the asynchronous operation has been executed correctly by calling `get()`. 
+If the execution has been successful, the singleton Empty is returned, otherwise an exception is raised
  
+For more details, please check **[Asynchronous Operations]** 
  
 [Consistency Level]: https://github.com/doanduyhai/Achilles/wiki/Consistency-Level
 [Counter type]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#counter-type
 [Indexed Query]: https://github.com/doanduyhai/Achilles/wiki/Queries#indexed-query
 [Interceptors]: https://github.com/doanduyhai/Achilles/wiki/Interceptors#introduction
-[Distributed CAS]: https://github.com/doanduyhai/Achilles/wiki/Distributed-CAS
+[Lightweight Transaction]: https://github.com/doanduyhai/Achilles/wiki/Lightweight-Transaction
 [Insert strategy]: https://github.com/doanduyhai/Achilles/wiki/Insert-Strategy
 [Enum type]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#enum-type 
 [TypeTransformer]: https://github.com/doanduyhai/Achilles/wiki/Type-Transformer
 [Naming strategy]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#naming-strategy
+[ListenableFuture]: http://docs.guava-libraries.googlecode.com/git/javadoc/com/google/common/util/concurrent/ListenableFuture.html
+[Asynchronous Operations]: https://github.com/doanduyhai/Achilles/wiki/Asynchronous-Operations

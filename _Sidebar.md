@@ -61,6 +61,15 @@
     * [Collection & Map support]
     * [Dirty Checking]
 <br/><br/>
+* **[Asynchronous Operations]**    
+    * [AsyncManager API]
+    * [SliceQueryBuilderAsync API]
+    * [AsyncTypedQuery API]
+    * [AsyncNativeQuery API]
+    * [AsyncBatch API]
+    * [Custom Future Classes]
+    * [Thread Pooling]
+<br/><br/>
 * **Queries**
     * [Slice Query]
         * [Presentation][Slice query presentation]
@@ -70,7 +79,7 @@
         * [Known limitations][Slice query known limitations]
     * [Native Query]
         * [Usage][Native query usage]
-        * [CQL3 Functions Mapping]
+        * [CQL Functions Mapping]
     * [Typed Query]
         * [Normal][Normal typed query]
         * [Raw][Raw typed query]
@@ -94,14 +103,14 @@
     * [Setting TTL on field]
     * [Setting Timestamp on entity]
     * [Setting Timestamp on field]
-    * [Setting CAS options]
+    * [Setting Lightweight Transaction options]
     * [Setting multiple options]
 <br/><br/>
-* **[Distributed CAS]**
-    * [CAS for insert]
-    * [CAS for conditional updates]
-    * [CAS result listener]
-    * [CAS Serial consistency]
+* **[Lightweight Transaction]** (LWT)
+    * [LWT for insert]
+    * [LWT for conditional updates]
+    * [LWT result listener]
+    * [LWT Serial consistency]
 <br/><br/>
 * **Batch Mode**
     * [Batch mutations]
@@ -195,6 +204,14 @@
 [Collection & Map support]: https://github.com/doanduyhai/Achilles/wiki/Collections-and-Map-Support
 [Dirty Checking]: https://github.com/doanduyhai/Achilles/wiki/Dirty-Checking
 
+[Asynchronous Operations]: https://github.com/doanduyhai/Achilles/wiki/Asynchronous-Operations
+[AsyncManager API]: https://github.com/doanduyhai/Achilles/wiki/Asynchronous-Operations#asyncmanager-api
+[AsyncSliceQueryBuilder API]: https://github.com/doanduyhai/Achilles/wiki/Asynchronous-Operations#asyncslicequerybuilder-api
+[AsyncNativeQuery API]: https://github.com/doanduyhai/Achilles/wiki/Asynchronous-Operations#asyncnativequery-api
+[AsyncBatch API]: https://github.com/doanduyhai/Achilles/wiki/Asynchronous-Operations#asyncbatch-api
+[Custom Future Classes]: https://github.com/doanduyhai/Achilles/wiki/Asynchronous-Operations#custom-future-classes
+[Thread Pooling]: https://github.com/doanduyhai/Achilles/wiki/Asynchronous-Operations#thread-pooling
+
 [Slice Query]: https://github.com/doanduyhai/Achilles/wiki/Queries#slice-query
 [Slice query presentation]: https://github.com/doanduyhai/Achilles/wiki/Queries#presentation
 [Slice query API]: https://github.com/doanduyhai/Achilles/wiki/Queries#api
@@ -204,7 +221,7 @@
 
 [Native Query]: https://github.com/doanduyhai/Achilles/wiki/Queries#native-query
 [Native query usage]: https://github.com/doanduyhai/Achilles/wiki/Queries#usage
-[CQL3 Functions Mapping]: https://github.com/doanduyhai/Achilles/wiki/Queries#mapping-of-cql3-functions
+[CQL Functions Mapping]: https://github.com/doanduyhai/Achilles/wiki/Queries#mapping-of-cql-functions
 
 [Typed Query]: https://github.com/doanduyhai/Achilles/wiki/Queries#typed-query
 [Normal typed query]: https://github.com/doanduyhai/Achilles/wiki/Queries#normal-typed-query
@@ -227,14 +244,14 @@
 [Setting TTL on field]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#setting-ttl-on-individual-field
 [Setting Timestamp on entity]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#setting-timestamp-on-an-entity
 [Setting Timestamp on field]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#setting-timestamp-on-individual-field
-[Setting CAS options]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#working-with-distributed-cas--lightweight-transactions-
+[Setting Lightweight Transaction options]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#working-with-distributed-cas--lightweight-transactions-
 [Setting multiple options]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#setting-multiple-options
 
-[Distributed CAS]: https://github.com/doanduyhai/Achilles/wiki/Distributed-CAS
-[CAS for insert]: https://github.com/doanduyhai/Achilles/wiki/Distributed-CAS#cas-for-insertions
-[CAS for conditional updates]: https://github.com/doanduyhai/Achilles/wiki/Distributed-CAS#cas-for-conditional-updates
-[CAS result listener]: https://github.com/doanduyhai/Achilles/wiki/Distributed-CAS#cas-result-listener
-[CAS Serial consistency]: https://github.com/doanduyhai/Achilles/wiki/Distributed-CAS#cas-serial-consistency
+[Lightweight Transaction]: https://github.com/doanduyhai/Achilles/wiki/Lightweight-Transaction
+[LWT for insert]: https://github.com/doanduyhai/Achilles/wiki/Lightweight-Transaction#lwt-for-insertions
+[LWT for conditional updates]: https://github.com/doanduyhai/Achilles/wiki/Lightweight-Transaction#lwt-for-conditional-updates
+[LWT result listener]: https://github.com/doanduyhai/Achilles/wiki/Lightweight-Transaction#lwt-result-listener
+[LWT Serial consistency]: https://github.com/doanduyhai/Achilles/wiki/Lightweight-Transaction#lwt-serial-consistency
 
 [Batch mutations]: https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#batch-mutations
 [Batch implementation details]: https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#implementation-details

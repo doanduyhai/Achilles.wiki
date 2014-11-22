@@ -14,7 +14,7 @@ public void startBatch(ConsistencyLevel consistencyLevel);
 
 public void batchNativeStatement(RegularStatement regularStatement, Object ... boundValues);
 
-public void batchNativeStatementWithCASListener(RegularStatement regularStatement, CASResultListener casResultListener, Object... boundValues);
+public void batchNativeStatementWithLWTListener(RegularStatement regularStatement, LWTResultListener lwtResultListener, Object... boundValues);
 
 public void endBatch();
 
@@ -23,8 +23,8 @@ public void cleanBatch();
 
 * `startBatch()`: start a new batch session with **default application-wide Consistency level**
 * `startBatch(ConsistencyLevel consistencyLevel)`: start a new batch session with custom consistency write level
-* `batchNativeStatement(RegularStatement regularStatement, Object ... boundValues)`: add a **CQL3** statement to this batch, optionally with bound values 
-* `batchNativeStatementWithCASListener(RegularStatement regularStatement, CASResultListener casResultListener, Object ... boundValues)`: add a **CQL3** statement to this batch with CAS result listener, optionally with bound values. This method is usefull when the native statement is using CAS 
+* `batchNativeStatement(RegularStatement regularStatement, Object ... boundValues)`: add a **CQL** statement to this batch, optionally with bound values 
+* `batchNativeStatementWithLWTListener(RegularStatement regularStatement, LWTResultListener lwtResultListener, Object ... boundValues)`: add a **CQL** statement to this batch with LWT result listener, optionally with bound values. This method is useful when the native statement is using LWT 
 * `endBatch()`: end an existing batch session and flush the pending mutation to **Cassandra**
 * `cleanBatch()`: clean all pending mutations for the current batch session and reset the state
 
@@ -134,7 +134,7 @@ All batch operations are atomic _eventually_, in the sense that either all upser
 
 ## Statements Ordering
 
-Currently, **statements ordering is not supported by CQL3 batches** (see **[CASSANDRA-6426]** for more details). If you issue several updates on the same column with different values, **Cassandra** will use the following algorithm to solve conflict:
+Currently, **statements ordering is not supported by CQL batches** (see **[CASSANDRA-6426]** for more details). If you issue several updates on the same column with different values, **Cassandra** will use the following algorithm to solve conflict:
 
 1. if timestamps are different, pick the column with the largest timestamp (the value being a regular column or a tombstone)
 2. if timestamps are the same, and one of the columns is a tombstone ('null') - pick the tombstone

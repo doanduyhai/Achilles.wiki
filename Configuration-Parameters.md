@@ -132,6 +132,16 @@ For more details, please check **[Naming Strategy]**
 * **DEFAULT_EXECUTOR_SERVICE_MAX_THREAD** (OPTIONAL): define the maximum thread count for the executor service used by **Achilles** for its internal asynchronous operations.
 * **DEFAULT_EXECUTOR_SERVICE_THREAD_KEEPALIVE** (OPTIONAL): define the duration in seconds during which a thread is kept alive before being destroyed, on the executor service used by **Achilles** for its internal asynchronous operations.
 * **DEFAULT_EXECUTOR_SERVICE_QUEUE_SIZE** (OPTIONAL): define the size of the **LinkedBlockingQueue** used by the executor service used by **Achilles** for its internal asynchronous operations
+* **DEFAULT_EXECUTOR_SERVICE_THREAD_FACTORY** (OPTIONAL): define the thread factory used by **Achilles** for its internal asynchronous operations.
+
+The default thread pool will be configured as follow:
+
+```java
+    new ThreadPoolExecutor(DEFAULT_EXECUTOR_SERVICE_MIN_THREAD, DEFAULT_EXECUTOR_SERVICE_MAX_THREAD,
+        DEFAULT_EXECUTOR_SERVICE_THREAD_KEEPALIVE, TimeUnit.SECONDS,
+        new LinkedBlockingQueue<Runnable>(DEFAULT_EXECUTOR_SERVICE_QUEUE_SIZE),
+        DEFAULT_EXECUTOR_SERVICE_THREAD_FACTORY)
+```
 
 For more details, please check **[Asynchronous Operations]**
 

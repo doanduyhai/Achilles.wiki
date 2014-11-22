@@ -38,7 +38,6 @@ List<ClusteredEntity> entities = manager.sliceQuery(ClusteredEntity.class)
  * Clustering keys are optional and can be skipped. 
  * Default ordering is ASCENDING
  * Default bounding mode is INCLUSIVE BOUNDS 
- * Default limit is set to 100 rows (to avoid OutOfMemoryException). If you expect to fetch more than 100 rows, just set it explicitly. To remove limit, use `noLimit()` at your own risk
 
 <br/>
 ### API
@@ -71,7 +70,7 @@ Slice query
     .get();
 ```
 
-Generated **CQL3** query
+Generated **CQL** query
 
 ```sql
 SELECT * FROM article_rating WHERE article_id=... ORDER BY rating ASC LIMIT 20 
@@ -88,7 +87,7 @@ Slice query
     .get(20);
 ```
 
-Generated **CQL3** query
+Generated **CQL** query
 
 ```sql
 SELECT * FROM article_rating WHERE article_id=... ORDER BY rating ASC LIMIT 20 
@@ -102,11 +101,10 @@ Slice query
   manager.sliceQuery(ArticleRating.class)
     .forSelect()
     .withPartitionComponents(articleId)
-    .noLimit()
     .get();
 ```
 
-Generated **CQL3** query
+Generated **CQL** query
 
 ```sql
 SELECT * FROM article_rating WHERE article_id=... ORDER BY rating ASC 
@@ -123,7 +121,7 @@ Slice query
     .getOne();
 ```
 
-Generated **CQL3** query
+Generated **CQL** query
 
 ```sql
 SELECT * FROM article_rating WHERE article_id=... ORDER BY rating ASC LIMIT 1
@@ -140,7 +138,7 @@ Slice query
     .getOne();
 ```
 
-Generated **CQL3** query
+Generated **CQL** query
 
 ```sql
 SELECT * FROM article_rating WHERE article_id=... ORDER BY rating DESC LIMIT 1 
@@ -158,7 +156,7 @@ Slice query
     .getOneMatching(2,now);
 ```
 
-Generated **CQL3** query
+Generated **CQL** query
 
 ```sql
 SELECT * FROM article_rating WHERE article_id=... AND rating=2 AND date=... ORDER BY rating ASC LIMIT 1 
@@ -175,7 +173,7 @@ Slice query
     .getFirstMatching(10,8, now);
 ```
 
-Generated **CQL3** query
+Generated **CQL** query
 
 ```sql
 SELECT * FROM article_rating WHERE article_id=... AND rating=8 AND date=... ORDER BY rating ASC LIMIT 10 
@@ -192,7 +190,7 @@ Slice query
     .getLastMatching(10, 8, now);
 ```
 
-Generated **CQL3** query
+Generated **CQL** query
 
 ```sql
 SELECT * FROM article_rating WHERE article_id=... AND rating=8 AND date=... ORDER BY rating DESC LIMIT 10 
@@ -210,7 +208,7 @@ Slice query
     .get(5);
 ```
 
-Generated **CQL3** query
+Generated **CQL** query
 
 ```sql
 SELECT * FROM article_rating WHERE article_id=... AND rating>=2 AND date=... ORDER BY rating ASC LIMIT 5 
@@ -230,7 +228,7 @@ Slice query
     .get(5);
 ```
 
-Generated **CQL3** query
+Generated **CQL** query
 
 ```sql
 SELECT * FROM article_rating WHERE article_id=... AND (rating,date)>(2,...) ORDER BY rating DESC LIMIT 5 
@@ -250,7 +248,7 @@ Slice query
     .get(20);
 ```
 
-Generated **CQL3** query
+Generated **CQL** query
 
 ```sql
 SELECT * FROM article_rating WHERE article_id=... AND (rating,date)>(2,...) AND (rating)<=4 ORDER BY rating ASC LIMIT 20 
@@ -268,7 +266,7 @@ Slice query
     .get(12);
 ```
 
-Generated **CQL3** query
+Generated **CQL** query
 
 ```sql
 SELECT * FROM article_rating WHERE article_id=... AND rating=2 ORDER BY rating ASC LIMIT 12 
@@ -287,7 +285,7 @@ Slice query
     .get();
 ```
 
-Generated **CQL3** query
+Generated **CQL** query
 
 ```sql
 SELECT * FROM article_rating WHERE article_id=... AND rating=2 AND date IN (... , ...) ORDER BY rating ASC LIMIT 100 
@@ -304,7 +302,7 @@ Slice query
     .iterator(12);
 ```
 
-Generated **CQL3** query
+Generated **CQL** query
 
 ```sql
 SELECT * FROM article_rating WHERE article_id=... ORDER BY rating ASC LIMIT 100 
@@ -321,7 +319,7 @@ Slice query
     .iteratorWithMatching(2);
 ```
 
-Generated **CQL3** query
+Generated **CQL** query
 
 ```sql
 SELECT * FROM article_rating WHERE article_id=... AND rating=2 ORDER BY rating ASC LIMIT 100 
@@ -337,11 +335,10 @@ Slice query
     .withPartitionComponents(articleId)
     .fromClusterings(2, now)
     .toClusterings(4)
-    .noLimit()
     .iterator(20);
 ```
 
-Generated **CQL3** query
+Generated **CQL** query
 
 ```sql
 SELECT * FROM article_rating WHERE article_id=... AND (rating,date)>=(2,...) AND (rating)<=4 ORDER BY rating ASC; 
@@ -358,7 +355,7 @@ Slice query
     .delete();
 ```
 
-Generated **CQL3** query
+Generated **CQL** query
 
 ```sql
 DELETE FROM article_rating WHERE article_id=... 
@@ -375,7 +372,7 @@ Slice query
     .deleteMatching(2);
 ```
 
-Generated **CQL3** query
+Generated **CQL** query
 
 ```sql
 DELETE FROM article_rating WHERE article_id=... AND rating=2 
@@ -392,7 +389,7 @@ Slice query
     .deleteMatching(2,now);
 ```
 
-Generated **CQL3** query
+Generated **CQL** query
 
 ```sql
 DELETE FROM article_rating WHERE article_id=... AND rating=2 AND date=... 
@@ -425,11 +422,10 @@ Slice query
     .fromClusterings(february)
     .toClusterings(march)
     .fromInclusiveToExclusiveBounds()
-    .noLimit()
     .iterator();
 ```
 
-Generated **CQL3** query
+Generated **CQL** query
 
 ```sql
 SELECT * FROM messages WHERE user_id=10 AND year IN (2013,2014) AND message_id>=february AND message_id<march ORDER BY message_id ASC; 
@@ -481,12 +477,13 @@ The following are not valid:
 
 ### Usage
 
- It is possible to execute native CQL3 queries. The query execution is simply delegated by **Achilles** to the underlying Java driver and the returned rows are mapped into `List<TypedMap>`.
+ It is possible to execute native CQL queries. The query execution is simply delegated by **Achilles** to the underlying Java driver and the returned rows are mapped into `List<TypedMap>`.
 
-* Each element of the list represent one CQL3 row.
+* Each element of the list represent one CQL row.
 * The typed map is a custom type containing a collection of entries which represent the column name and column value for each row. More details about **[TypedMap]**
 * The map entries are sorted by the order in which columns are declared in the projection clause of the query
 * It is possible to use bind marker in the statement and provide the list of bound variables for the query. This relies on the **parameterized queries** feature of **Cassandra 2.0**
+* It is also possible to provide a bound query created from a prepared statement. In this case **Achilles** will display only the statement string in the log, not the bound values
 
 Example:
 
@@ -514,9 +511,9 @@ Example:
 
 
 <br/>
-### Mapping of CQL3 functions
+### Mapping of CQL functions
 
- In CQL3, in the `SELECT` clause it is possible to use native functions. These are:
+ In CQL, in the `SELECT` clause it is possible to use native functions. These are:
 
  1. `count(*)` or `count(1)`: counting the number of rows matching the selection predicate
  2. `ttl(column_name)`: time-to-live value of a given **column_name**. Value returned as `Long` type
@@ -535,7 +532,7 @@ For each of the above function, the returned column name for native query is:
 <table border="1">
 	<thead>
 		<tr>
-			<th>CQL3 function</th>
+			<th>CQL function</th>
 			<th>Returned column name</th>
 		</tr>
 	</thead>
@@ -610,7 +607,7 @@ assertThat(result.get("unixTimestampOf(date)")).isNotNull().isInstanceOf(Long.cl
         List<MyEntity> actual = manager.typedQuery(MyEntity.class, query2,3).get();
 ```
 
- **Achilles** is acting as a super data mapper for native CQL3 queries. 
+ **Achilles** is acting as a super data mapper for native CQL queries. 
 
 > Please note that the returned entities are in _managed_ state, meaning that you can invoke `update()`, `delete()` or `refresh()` on the manager. Only fields matching declared columns in the request are put into the entities
 

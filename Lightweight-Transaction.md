@@ -1,16 +1,16 @@
-**Achilles** offers a complete support for the new distributed CAS features (aka _Lightweight Transaction_) of **Cassandra 2.0** using the **[Options API]**
+**Achilles** offers a complete support for the new distributed Lightweight Transaction (**LWT**) features of **Cassandra 2.0** using the **[Options API]**
 
-### CAS for insertions
+### LWT for insertions
 
-To insert an entity if it does not exist (the famous _IF NOT EXISTS_ clause in **CQL3**), you can use **`OptionsBuilder.ifNotExists()`** as shown below
+To insert an entity if it does not exist (the famous _IF NOT EXISTS_ clause in **CQL**), you can use **`OptionsBuilder.ifNotExists()`** as shown below
 
 ```java
  manager.insert(new MyEntity(...), OptionsBuilder.ifNotExist());
 ```
 
-### CAS for conditional updates
+### LWT for conditional updates
 
-For conditional CAS updates, you can inject as many **[CASCondition]** as needed using the **`OptionsBuilder.ifConditions()`** API. 
+For conditional LWT updates, you can inject as many **[LWTCondition]** as needed using the **`OptionsBuilder.ifConditions()`** API. 
 
 ```java
 @Entity(table = "user")
@@ -29,32 +29,32 @@ public class UserEntity {
 
 manager.update(user, OptionsBuilder.
 		ifConditions(Arrays.asList(
-			new CASCondition("login","jdoe"),
-			new CASCondition("id",10L))));
+			new LWTCondition("login","jdoe"),
+			new LWTCondition("id",10L))));
 ```
 
-> Please note that for now only equality comparison is allowed in **Cassandra** for CAS conditions. Should that change in the future, **Achilles** will be updated to support new types of comparison
+> Please note that for now only equality comparison is allowed in **Cassandra** for LWT conditions. Should that change in the future, **Achilles** will be updated to support new types of comparison
 
 
-### CAS Result Listener
+### LWT Result Listener
 
-To have tighter control on CAS updates or inserts, **Achilles** lets you inject a listener for CAS operations result. Again the **`OptionsBuilder.casResultListener()`** API comes to the rescue.
+To have tighter control on LWT updates or inserts, **Achilles** lets you inject a listener for LWT operations result. Again the **`OptionsBuilder.casResultListener()`** API comes to the rescue.
 
 ```java
 
-CASResultListener casListener = new CASResultListener() {
+LWTResultListener lwtListener = new LWTResultListener() {
 
-	public void onCASSuccess() {
+	public void onSuccess() {
 		// Do something on success
 	}
 
-	public void onCASError(CASResult casResult) {
+	public void onError(LWTResult lwtResult) {
 	
-		//Get type of CAS operation that fails
-		CASResult.Operation operation = casResult.operation();
+		//Get type of LWT operation that fails
+		LWTResult.Operation operation = lwtResult.operation();
 		
 		// Print out current values
-		TypedMap currentValues = casResult.currentValues(); 
+		TypedMap currentValues = lwtResult.currentValues(); 
 		for(Entry<String,Object> entry: currentValues.entrySet()) {
 			System.out.println(String.format("%s = %s",entry.getKey(), entry.getValue()));			
 		}
@@ -63,8 +63,8 @@ CASResultListener casListener = new CASResultListener() {
 
 manager.update(user, OptionsBuilder.
 		ifConditions(Arrays.asList(
-			new CASCondition("login","jdoe")))
-		.casResultListener(casListener));
+			new LWTCondition("login","jdoe")))
+		.lwtResultListener(lwtListener));
 ```
 
 Let's take a concrete example. Suppose you have inserted in the `user` table the following data:

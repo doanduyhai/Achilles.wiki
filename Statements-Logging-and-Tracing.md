@@ -46,7 +46,7 @@ Sometime, showing statements is not enough to diagnose performance issue. We the
 </logger>
 ```
 
-Example of output of a CAS operation:
+Example of output of a Lightweight Transaction operation:
 
 <pre>
 TRACE Query tracing at host localhost/127.0.0.1:9465 with achieved consistency level null
