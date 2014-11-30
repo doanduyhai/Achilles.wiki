@@ -1,3 +1,13 @@
+* **3.0.12**
+    * Fixes #85 How do you add/remove from set using proxied object
+        * Add new `manager.forUpdate()` API
+        * Deprecate existing `manager.getProxy()` API    
+    * Add 'forceTableCreation' system property override for embedded Cassandra
+    * Fixes #165 Deactivate Bean Validation on fields which are not set on proxy
+    * Pull Request #166 Fixing issue with Achilles counter as the counter table name is not returned in the entity metadata thus it will be created at each start up.
+    * Fixes #164 Class level consistency not taken into account by slice query
+    * Fixes #163 Add 'key' and 'value' attribute on @JSON annotation for collections & map support
+
 * **3.0.11**
     * Migrate to Java Driver 2.1.2
     * Fixes #162 Log DML statements before executing the query

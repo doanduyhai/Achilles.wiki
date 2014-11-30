@@ -4,23 +4,23 @@ Let's consider the following entity for all the below examples:
 @Entity
 public class User
 {
-	@Id
-	private Long userId;
+    @Id
+    private Long userId;
 
-	@Column
-	private String firstname;
+    @Column
+    private String firstname;
 
-	@Column
-	private String lastname;
+    @Column
+    private String lastname;
 
-	@Column
-	private Counter tweetCount;
+    @Column
+    private Counter tweetCount;
 
-	public User(){}
+    public User(){}
 
-	public User(Long userId, String firstname, String lastname){...}
+    public User(Long userId, String firstname, String lastname){...}
 
-	public User(Long userId, String firstname, String lastname, Counter tweetCount){...}
+    public User(Long userId, String firstname, String lastname, Counter tweetCount){...}
 }
 ```
 
@@ -48,47 +48,55 @@ public class User
 ### Direct update
 
 ```java
-	User user = manager.getProxy(User.class,10L);
+	User user = manager.forUpdate(User.class,10L);
 	user.setFirstname("Jonathan");
 	manager.update(user);
 ```
 
- Unlike `find()`, `getProxy()` does not hit the database. **Achilles** simply instantiates a new `User` object, sets the primary key and returns a proxified version of the entity to you. Upon call to `update()`, **Achilles** updates the firstname.
+ Unlike `find()`, `forUpdate()` does not hit the database. **Achilles** simply instantiates a new `User` object, sets the primary key and returns a proxified version of the entity to you. Upon call to `update()`, **Achilles** updates the firstname.
 
- If you are sure that you entity does exist in Cassandra, prefer `getProxy()` to `find()`
+ If you are sure that you entity does exist in Cassandra, prefer `forUpdate()` to `find()`
 
 <br/>
 ## Deleting an entity
 ### Deleting a managed entity
+
 ```java
 	User user = manager.find(User.class,10L);
 	manager.delete(user);
 ```
+
 ### Direct deletion
+
 ```java
 	manager.deleteById(User.class,10L);
 ```
+
 <br/>
 ## Deleting a property for an entity
 ### From a managed entity
+
 ```java
-	User user = manager.find(User.class,10L);
 
-  // Delete the bio, activate dirty checking here
-  user.setBiography(null);
+    User user = manager.find(User.class,10L);
 
-  // Flush modification to Cassandra
+    // Delete the bio, activate dirty checking here
+    user.setBiography(null);
+
+    // Flush modification to Cassandra
 	manager.update(user);
 ```
+
 <br/>
 ### Direct deletion
 ```java
-	User user = manager.getProxy(User.class,10L);
+	
+	User user = manager.forUpdate(User.class,10L);
 
-  // Delete the bio, activate dirty checking here
-  user.setBiography(null);
+    // Delete the bio, activate dirty checking here
+    user.setBiography(null);
 
-  // Flush modification to Cassandra
+    // Flush modification to Cassandra
 	manager.update(user);
 ```
 <br/>
@@ -244,14 +252,14 @@ or
 **Read consistency**
 ```java
 	User user = manager.find(User.class,10L,
-		OptionsBuilder.withConsistency(ConsistencyLevel.QUORUM));
+	OptionsBuilder.withConsistency(ConsistencyLevel.QUORUM));
 ```
 
 or
 
 ```java
-	User user = manager.getProxy(User.class,10L,
-		OptionsBuilder.withConsistency(ConsistencyLevel.QUORUM));
+	User user = manager.forUpdate(User.class,10L,
+	OptionsBuilder.withConsistency(ConsistencyLevel.QUORUM));
 ```
 
 > The default consistency level is ONE when not set
@@ -268,7 +276,7 @@ Check **[OptionsBuilder]** for more details on available settings.
 
 ### Setting TTL on individual field
 ```java
-	User managedUser = manager.getProxy(User.class,10L);
+	User managedUser = manager.forUpdate(User.class,10L);
 	managedUser.setFirstname("temporary firstname");
 
 	/* Firstname value will expire in 150 secs, 
@@ -278,7 +286,7 @@ Check **[OptionsBuilder]** for more details on available settings.
 	manager.update(managedUser,OptionsBuilder.withTtl(150));
 ```
 
-Please notice the usage of `getProxy()` to save a read from **Cassandra**
+Please notice the usage of `forUpdate()` to avoid reading beforehand from **Cassandra**
 
 Check **[OptionsBuilder]** for more details on available settings.
 
@@ -293,7 +301,7 @@ Check **[OptionsBuilder]** for more details on available settings.
 
 ### Setting Timestamp on individual field
 ```java
-	User managedUser = manager.getProxy(User.class,10L);
+	User managedUser = manager.forUpdate(User.class,10L);
 	managedUser.setFirstname("temporary firstname");
 
 	/* Only firstname value will have timestamp set 
@@ -428,14 +436,32 @@ Check **[OptionsBuilder]** for more details on available settings.
 
 ### Direct update of counter value
 ```java
-	User user = manager.getProxy(User.class,10L);
+	User user = manager.forUpdate(User.class,10L);
 
 	// Increment tweet count by 2
 	user.getTweetCount().incr(2L);
 
   manager.update(managedUser);
 ```
- Again, direct update using `getProxy()` is much more efficient than the `find()` version
+ Again, direct update using `forUpdate()` is much more efficient than the `find()` version
+
+<br/>
+## Asynchronous operations
+
+To perform all operations asynchronously, you should use the `AsyncManager` instead of the `PersistenceManager`:
+
+```java
+
+    AsyncManager asyncManager = persistenceManagerFactory.createAsyncManager();
+    
+    AchillesFuture<User> futureUser = asyncManager.insert(new User(...));
+    ...
+    AchillesFuture<User> futureFoundUser = asyncManager.find(User.class, userId);
+    ...
+
+```
+
+For more details, check **[Asynchronous Operations]**
 
 <br/>
 ## Removing proxies from entities
@@ -478,3 +504,4 @@ To debug **Achilles** behavior, you can enable DML statements logging by setting
 [OptionsBuilder]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#optionsbuilder
 [LWTLocalSerialCondition]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#lwtcondition
 [Achilles JUnit test resource]: https://github.com/doanduyhai/Achilles/wiki/Unit-testing#test-resources
+[Asynchronous Operations]: https://github.com/doanduyhai/Achilles/wiki/Asynchronous-Operations

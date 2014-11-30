@@ -58,8 +58,6 @@ Below are listed all operations that can be intercepted:
         </tbody>
 </table>
 
-> Please note that `getProxy()` cannot be intercepted by the event **POST_LOAD** because the proxy object is **empty** so it is not sensible to have functional logic upon its creation (since all fields are NULL except the primary key)
-
 ## Usage
 
 To use interceptors, you must provide your own implementation of the interface `Interceptor<T>`:

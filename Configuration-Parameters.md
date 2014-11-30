@@ -96,7 +96,7 @@ You can get details on the LRU cache state by putting the logger `info.archinnov
 
 * **PROXIES_WARM_UP_DISABLED** (OPTIONAL): disable **CGLIB** proxies warm-up. Default = `false`
 
-The first time **Achilles** creates a proxy for an entity class, there is a penalty of a hundreds millisecs (value may change from different plateforms) required for **CGLIB** to read bytecode and add the proxy to its cache.
+The first time **Achilles** creates a proxy for an entity class, there is a penalty of a hundreds milli-secs (value may change from different plateforms) required for **CGLIB** to read bytecode and add the proxy to its cache.
 
 This delay may be detrimental for real time applications that need very fast response-time.
 

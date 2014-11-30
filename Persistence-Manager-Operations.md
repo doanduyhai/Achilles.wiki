@@ -72,6 +72,7 @@ Example:
 ```
 
 <br/>
+
 > **Calling `update()` after setting a property of an entity to `null` will trigger removal of this entity from Cassandra**
 
 <br/>
@@ -85,6 +86,7 @@ Example:
 
 ```java
     User user = new User();
+    user.setId(10L);
     user.setLastname("DOAN");
     user.setFirstname("DuyHai");
 
@@ -107,7 +109,34 @@ Example:
 ```
 
 <br/>
+### Direct Update (without prior reading from Cassandra)
 
+`T forUpdate(Class<T> entityClass, Object primaryKey)`: 
+
+1. Create a new instance of type T
+2. Assign the provided `primaryKey` to this instance
+3. Return the **proxified** instance
+
+Basically, calling `forUpdate()` will not hit the database thus there is **no guarantee** that the instance with `primaryKey` really exists in **Cassandra**. 
+
+ The main use-cases for `forUpdate()` are:
+
+- Update of entities for which you know the primary key and you are sure they exist. If `find()` is used there will be an unnecessary read from **Cassandra** to load the entity first
+- Access **Counter** proxy fields. In this case you don't need loading the entity at all
+
+Example:
+
+```java
+
+    User proxy = manager.forUpdate(User.class,10L);
+    
+    proxy.setAge(33);
+    
+    manager.update(proxy); //Will generate an UPDATE statement
+```
+
+
+<br/>
 ### Insert or update
 
  To save you the hassle to switch beetween the `insert()` and `update()` operations, you can use `insertOrUpdate()`.
@@ -132,29 +161,11 @@ Example:
 
 <br/>
 
-### Find entities & get Proxy on entities
+### Find entities
 
 `find(Class<T> clazz,Object primaryKey)`: find an entity by its primary key. Quite straightforward. The returned entity is in *managed* state
 
 `find(Class<T> clazz,Object primaryKey, Options options)`: find an entity by its primary key using the given **options**. Only Consistency level is used. All other values are ignored if set. More details on **[Options]**
-
-<br/>
-<br/>
-`T getProxy(Class<T> entityClass, Object primaryKey)`: 
-
-1. Create a new instance of type T
-2. Assign the provided `primaryKey` to this instance
-3. Return the **proxified** instance
-
-Basically, calling `getProxy()` will not hit the database thus there is **no guarantee** that the instance with `primaryKey` really exists in **Cassandra**. 
-
- The main use-cases for `getProxy()` are:
-
-- Update of entities for which you know the primary key and you are sure they exist. If `find()` is used
-there will be an unnecessary read from **Cassandra** to load the entity first
-- Access **Counter** proxy fields. In this case you don't need loading the entity at all
-
-`T getProxy(Class<T> entityClass, Object primaryKey, Options options)`: same as _T getReference(Class<T> entityClass, Object primaryKey)_ but using the given **options**. Only Consistency level is used. All other values are ignored if set. More details on **[Options]**
 
 ### Refreshing managed entities
 `refresh(Object entity)`: refresh a *managed* etity. If the entity is *transient*, the methods will raise an **IllegalStateException**.

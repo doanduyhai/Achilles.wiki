@@ -12,8 +12,6 @@ For each operations on the PersistenceManager, **Achilles** extends it to suppor
 ```java
 public <T> T find(Class<T> entityClass, Object primaryKey, Options options);
 
-public <T> T getProxy(Class<T> entityClass, Object primaryKey, Options options);
-
 public <T> T insert(T entity, Options options);
 
 public <T> T insertOrUpdate(T entity, Options options);
