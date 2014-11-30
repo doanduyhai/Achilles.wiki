@@ -1,6 +1,9 @@
+* **3.0.13**
+    * Fixes buggy implementation of `manager.forUpdate()` 
+    
 * **3.0.12**
     * Fixes #85 How do you add/remove from set using proxied object
-        * Add new `manager.forUpdate()` API
+        * Add new `manager.forUpdate()` API. More details here at **[Direct Update Proxy]**
         * Deprecate existing `manager.getProxy()` API    
     * Add 'forceTableCreation' system property override for embedded Cassandra
     * Fixes #165 Deactivate Bean Validation on fields which are not set on proxy
@@ -280,3 +283,4 @@
 [multi keyspaces]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Annotations#entity
 [naming strategy]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#naming-strategy
 [Type transformer]: https://github.com/doanduyhai/Achilles/wiki/Type-Transformer
+[Direct Update Proxy]: https://github.com/doanduyhai/Achilles/wiki/Direct-Update-Proxy

@@ -59,6 +59,7 @@
     * [Operations]
     * [Insert Strategy]	
     * [Collection & Map support]
+    * [Direct Update Proxy]
     * [Dirty Checking]
 <br/><br/>
 * **[Asynchronous Operations]**    
@@ -202,6 +203,7 @@
 [Operations]: https://github.com/doanduyhai/Achilles/wiki/Persistence-Manager-Operations
 [Insert Strategy]: https://github.com/doanduyhai/Achilles/wiki/Insert-Strategy
 [Collection & Map support]: https://github.com/doanduyhai/Achilles/wiki/Collections-and-Map-Support
+[Direct Update Proxy]: https://github.com/doanduyhai/Achilles/wiki/Direct-Update-Proxy
 [Dirty Checking]: https://github.com/doanduyhai/Achilles/wiki/Dirty-Checking
 
 [Asynchronous Operations]: https://github.com/doanduyhai/Achilles/wiki/Asynchronous-Operations

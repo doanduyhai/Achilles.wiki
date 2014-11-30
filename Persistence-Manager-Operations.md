@@ -135,6 +135,7 @@ Example:
     manager.update(proxy); //Will generate an UPDATE statement
 ```
 
+For more details, please check **[Direct Update Proxy]**
 
 <br/>
 ### Insert or update
@@ -217,3 +218,4 @@ object. A common pattern is to call `initialize(proxy)` first before removing pr
 [Insert Strategy]: https://github.com/doanduyhai/Achilles/wiki/Insert-Strategy 
 [Options]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#options
 [Working with proxified entities]: https://github.com/doanduyhai/Achilles/wiki/Working-with-proxified-entities
+[Direct Update Proxy]: https://github.com/doanduyhai/Achilles/wiki/Direct-Update-Proxy
