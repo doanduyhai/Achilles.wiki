@@ -1,3 +1,11 @@
+## Branch 3.1.x
+* **3.1.0**
+    * Remove deprecated 'manager.getProxy()' API
+    * Replace Log4J by LogBack because of Cassandra 2.1.2
+    * Migrate Guava to 16.0 because of Cassandra 2.1.2
+    * Migrate Cassandra to 2.1.2
+
+## Branch 3.0.x
 * **3.0.13**
     * Fixes buggy implementation of `manager.forUpdate()` 
     
