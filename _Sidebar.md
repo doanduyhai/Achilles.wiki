@@ -16,6 +16,8 @@
 
 * [CQL Embedded Cassandra Server]
 
+* [Achilles Versioning]
+
 * **Bootstraping Achilles**
     * **Configuration Parameters** 
         * [Parameters]
@@ -164,6 +166,8 @@
 
 [CQL Embedded Cassandra Server]: https://github.com/doanduyhai/Achilles/wiki/CQL-embedded-cassandra-server
 
+[Achilles Versioning]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Versioning
+
 [Parameters]: https://github.com/doanduyhai/Achilles/wiki/Configuration-Parameters#arameters
 [Configuration]: https://github.com/doanduyhai/Achilles/wiki/Configuration-Parameters#configuration
 
@@ -247,7 +251,7 @@
 [Setting TTL on field]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#setting-ttl-on-individual-field
 [Setting Timestamp on entity]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#setting-timestamp-on-an-entity
 [Setting Timestamp on field]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#setting-timestamp-on-individual-field
-[Setting Lightweight Transaction options]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#working-with-distributed-cas--lightweight-transactions-
+[Setting Lightweight Transaction options]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#working-with-lightweight-transaction-lwt
 [Setting multiple options]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#setting-multiple-options
 
 [Lightweight Transaction]: https://github.com/doanduyhai/Achilles/wiki/Lightweight-Transaction

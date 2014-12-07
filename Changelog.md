@@ -1,4 +1,17 @@
 ## Branch 3.1.x
+* **3.1.1**
+    * Un-ignore a test because CASSANDRA-7499 has been fixed
+    * Merge from **3.0.14**
+        * Add IT for forUpdate() API
+        * Fixes #171 Refactor Options internally to use Optional everywhere
+        * Fixes #172 Lowercase LWTLocalSerial() and LWTResultListener() for OptionsBuilder
+            * **DEPRECATE** `OptionsBuilder.LWTLocalSerial()` API, use `OptionsBuilder.lwtLocalSerial()` instead    
+            * **DEPRECATE** `OptionsBuilder.LWTResultListener()` API, use `OptionsBuilder.lwtResultListener()` instead    
+        * Fixes #173 Support timestamp and LWT predicates for DELETE operations
+        * Add ifExists() and refactor the LWT predicates.Introduce ifEqualCondition()
+            * **DEPRECATE** `OptionsBuilder.ifConditions()` API, use `OptionsBuilder.ifEqualCondition()` instead
+
+
 * **3.1.0**
     * Remove deprecated `manager.getProxy()` API
     * Replace Log4J by LogBack because of Cassandra 2.1.2
@@ -6,13 +19,23 @@
     * Migrate Cassandra to 2.1.2
 
 ## Branch 3.0.x
+* **3.0.14**
+    * Add IT for forUpdate() API
+    * Fixes #171 Refactor Options internally to use Optional everywhere
+    * Fixes #172 Lowercase LWTLocalSerial() and LWTResultListener() for OptionsBuilder
+        * **DEPRECATE** `OptionsBuilder.LWTLocalSerial()` API, use `OptionsBuilder.lwtLocalSerial()` instead    
+        * **DEPRECATE** `OptionsBuilder.LWTResultListener()` API, use `OptionsBuilder.lwtResultListener()` instead    
+    * Fixes #173 Support timestamp and LWT predicates for DELETE operations
+    * Add ifExists() and refactor the LWT predicates.Introduce ifEqualCondition()
+        * **DEPRECATE** `OptionsBuilder.ifConditions()` API, use `OptionsBuilder.ifEqualCondition()` instead
+            
 * **3.0.13**
     * Fixes buggy implementation of `manager.forUpdate()` 
     
 * **3.0.12**
     * Fixes #85 How do you add/remove from set using proxied object
         * Add new `manager.forUpdate()` API. More details here at **[Direct Update Proxy]**
-        * Deprecate existing `manager.getProxy()` API    
+        * **DEPRECATE** `manager.getProxy()` API    
     * Add 'forceTableCreation' system property override for embedded Cassandra
     * Fixes #165 Deactivate Bean Validation on fields which are not set on proxy
     * Pull Request #166 Fixing issue with Achilles counter as the counter table name is not returned in the entity metadata thus it will be created at each start up.

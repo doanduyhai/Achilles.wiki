@@ -313,18 +313,26 @@ Check **[OptionsBuilder]** for more details on available settings.
 Check **[OptionsBuilder]** for more details on available settings.
 
 <br/>
-## Working with Lightweight Transaction (**LWT**)
+## Working with Lightweight Transaction (LWT)
 ### For insertion
 
-To insert an entity if it does not exist (the famous _IF NOT EXISTS_ clause in **CQL**), you can use **`OptionsBuilder.ifNotExists()`** as shown below
+To insert an entity if it does not exist (using the _IF NOT EXISTS_ clause in **CQL**), you can use **`OptionsBuilder.ifNotExists()`** as shown below
 
 ```java
- manager.insert(new MyEntity(...), OptionsBuilder.ifNotExist());
+ manager.insert(new MyEntity(...), OptionsBuilder.ifNotExists());
 ```
 
-### For conditional update
+### For deletion
 
-For conditional LWT updates, you can inject as many **[LWTCondition]** as needed using the **`OptionsBuilder.ifConditions()`** API. 
+To delete an entity if it already exists (using the _IF EXISTS_ clause in **CQL**), you can use **`OptionsBuilder.ifExists()`** as shown below
+
+```java
+ manager.deleteById(MyEntity.class, primaryKey, OptionsBuilder.ifExists());
+```
+
+### For conditional update or delete
+
+For conditional LWT updates, you can inject as many **[LWTCondition]** as needed using the **`OptionsBuilder.ifEqualCondition()`** API. 
 
 ```java
 @Entity(table = "user")
@@ -341,15 +349,20 @@ public class UserEntity {
 
 ... 
 
-manager.update(user, OptionsBuilder.
-		ifConditions(Arrays.asList(
-			new LWTCondition("login","jdoe"),
-			new LWTCondition("id",10L))));
+// For update
+manager.update(user, OptionsBuilder
+		.ifEqualCondition("login","jdoe"),
+		.ifEqualCondition("id",10L));
+		
+// For delete
+manager.deleteById(UserEntity.class, OptionsBuilder
+		.ifEqualCondition("login","jdoe"));
+		
 ```
 
 ### LWT Result Listener
 
-To have tighter control on LWT updates or inserts, **Achilles** lets you inject a listener for LWT operations result. Again the **`OptionsBuilder.casResultListener()`** API comes to the rescue.
+To have tighter control on LWT updates, inserts or deletes, **Achilles** lets you inject a listener for LWT operations result. Again the **`OptionsBuilder.lwtResultListener()`** API comes to the rescue.
 
 ```java
 
@@ -372,22 +385,20 @@ LWTResultListener lwtListener = new LWTResultListener() {
 	}
 };
 
-manager.update(user, OptionsBuilder.
-		ifConditions(Arrays.asList(
-			new LWTCondition("login","jdoe")))
+manager.update(user, OptionsBuilder
+		.ifEqualCondition("login","jdoe")
 		.lwtResultListener(lwtListener));
 ```
 
 ### LWT Serial Consistency
 
-To use **LOCAL_SERIAL** consistency in a multi-datacenter infrastructure instead of the **SERIAL** consistency for **LWT** operations, you can call
-`casLocalSerial()` on the `OptionsBuilder`
+To use **LOCAL_SERIAL** consistency in a multi data-center infrastructure instead of the **SERIAL** consistency for **LWT** operations, you can call
+`lwtLocalSerial()` on the `OptionsBuilder`
   
 ```java
 
-manager.update(user, OptionsBuilder.
-		ifConditions(Arrays.asList(
-			new LWTCondition("login","jdoe")))
+manager.update(user, OptionsBuilder
+		.ifEqualCondition("login","jdoe")
 		.lwtLocalSerial());
 		  
 ```  
@@ -407,7 +418,7 @@ or
 
 ```java
 	manager.update(managedUser, OptionsBuilder
-	            .ifConditions(Arrays.asList(new LWTLocalSerialCondition("login","jdoe"))
+	            .ifEqualCondition("login","jdoe")
                 .withConsistency(QUORUM)
                 .ttl(10)
                 .timestamp(1357949499999L)); 
@@ -502,6 +513,6 @@ To debug **Achilles** behavior, you can enable DML statements logging by setting
 
 
 [OptionsBuilder]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#optionsbuilder
-[LWTLocalSerialCondition]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#lwtcondition
+[LWTCondition]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#lwtcondition
 [Achilles JUnit test resource]: https://github.com/doanduyhai/Achilles/wiki/Unit-testing#test-resources
 [Asynchronous Operations]: https://github.com/doanduyhai/Achilles/wiki/Asynchronous-Operations

@@ -87,15 +87,13 @@ public class UserEntity
 ```java
 class Options {
 
-    ConsistencyLevel consistency;
+    Optional<ConsistencyLevel> consistency;
 
-    Integer ttl;
+    Optional<Integer> ttl;
 
-    Long timestamp;
+    Optional<Long> timestamp;
 
-    boolean ifNotExists;
-
-    List<LWTCondition> lwtConditions;
+    List<LWTPredicate> lwtPredicates;
 
     Optional<LWTResultListener> lwtResultListenerO = Optional.absent();
     
@@ -106,27 +104,37 @@ class Options {
     }
 
     public Optional<Integer> getTtl() {
-        return Optional.fromNullable(ttl);
+        return ttl;
     }
 
     public Optional<Long> getTimestamp() {
-        return Optional.fromNullable(timestamp);
+        return timestamp;
     }
 
     public boolean isIfNotExists() {
-        return ifNotExists;
+        return lwtPredicates.size() == 1 && lwtPredicates.get(0).type() == LWTPredicate.LWTType.IF_NOT_EXISTS;
     }
 
-    public List<CasCondition> getCasConditions() {
-        return casConditions;
+    public boolean isIfExists() {
+        return lwtPredicates.size() == 1 && lwtPredicates.get(0).type() == LWTPredicate.LWTType.IF_EXISTS;
+    }
+
+    public List<LWTCondition> getLwtConditions() {
+        final List<?> lwtPredicates1 = FluentIterable.from(lwtPredicates).filter(FILTER_LWT_CONDITION).toList();
+        return (List<LWTCondition>)lwtPredicates1;
+    }
+
+    public List<LWTPredicate> getLwtPredicates() {
+        return lwtPredicates;
     }
 
     public boolean hasLWTConditions() {
-        return CollectionUtils.isNotEmpty(casConditions);
+        return CollectionUtils.isNotEmpty(lwtPredicates);
     }
 
+
     public Optional<LWTResultListener> getLWTResultListener() {
-        return casResultListenerO;
+        return lwtResultListenerO;
     }
     
     public Optional<com.datastax.driver.core.ConsistencyLevel> getSerialConsistency() {
@@ -162,10 +170,13 @@ options = OptionsBuilder.withTimestamp(100L);
 // LWT 'IF NOT EXISTS'
 options = OptionsBuilder.ifNotExists();
 
+// LWT 'IF EXISTS'
+options = OptionsBuilder.ifExists();
+
 // LWT update conditions
-options = OptionsBuilder.ifConditions(Arrays.asList(
-		new LWTCondition("name","John"),
-		new LWTCondition("age_in_years",33L));
+options = OptionsBuilder
+        .ifEqualCondition("name","John"),
+        .ifEqualCondition("age_in_years",33L);
  
 // LWT result listener
 options = OptionsBuilder.lwtResultListener(listener);

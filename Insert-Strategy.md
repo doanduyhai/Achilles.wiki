@@ -26,7 +26,7 @@ pm.insert(new User(10,'johndoe','John DOE','iamjohndoe!',32));
 pm.insert(new User(10,'johndoe','John DOE','iamjohndoe!');
 ```
 
-What we would expect is that the 2nd `insert()` operation will wipe all the data from the first `insert()` and that's the case with the default **insert all fields** strategy. 
+What we would expect is that the 2<sup>nd</sup> `insert()` operation will wipe all the data from the first `insert()` and that's the case with the default **insert all fields** strategy. 
 
 Indeed the second `insert()` will generate a `INSERT INTO user(id,login,name,password,age,...) VALUES(10,'johndoe','John DOE','iamjohndoe!',null,null....)` statement which erases the previous value for the field **`age`** and it  saves our day.
 

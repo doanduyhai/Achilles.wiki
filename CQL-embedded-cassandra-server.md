@@ -12,7 +12,6 @@ CassandraEmbeddedServerBuilder
   .withCommitLogFolder("/home/user/cassandra/commitlog")
   .withSavedCachesFolder("/home/user/cassandra/saved_caches")
   .cleanDataFilesAtStartup(true)
-  .withConfigYamlFile("/home/user/cassandra/cassandra.yaml")
   .withClusterName("Test Cluster")
   .withKeyspaceName("achilles_test") 
   .withCQLPort(9042)
@@ -32,7 +31,6 @@ Most of the parameters are optional, below are the default values:
 * commitLogFolder: target/cassandra_embedded/commitlog
 * savedCachesFolder: target/cassandra_embedded/saved_caches
 * cleanDataFilesAtStartup: true
-* configYAMLFile: target/cassandra_embedded/cassandra.yaml
 * cqlPort: randomized at runtime
 * thriftPort: randomized at runtime
 * storagePort: randomized at runtime

@@ -2,15 +2,23 @@
 
 ### LWT for insertions
 
-To insert an entity if it does not exist (the famous _IF NOT EXISTS_ clause in **CQL**), you can use **`OptionsBuilder.ifNotExists()`** as shown below
+To insert an entity if it does not exist (using the _IF NOT EXISTS_ clause in **CQL**), you can use **`OptionsBuilder.ifNotExists()`** as shown below
 
 ```java
- manager.insert(new MyEntity(...), OptionsBuilder.ifNotExist());
+ manager.insert(new MyEntity(...), OptionsBuilder.ifNotExists());
 ```
 
-### LWT for conditional updates
+### LWT for deletions
 
-For conditional LWT updates, you can inject as many **[LWTCondition]** as needed using the **`OptionsBuilder.ifConditions()`** API. 
+To delete an entity if it already exists (using the _IF EXISTS_ clause in **CQL**), you can use **`OptionsBuilder.ifExists()`** as shown below
+
+```java
+ manager.deleteById(MyEntity.class, primaryKey, OptionsBuilder.ifExists());
+```
+
+### LWT for conditional updates or deletions
+
+For conditional LWT updates, you can inject as many **[LWTCondition]** as needed using the **`OptionsBuilder.ifEqualCondition()`** API. 
 
 ```java
 @Entity(table = "user")
@@ -27,10 +35,15 @@ public class UserEntity {
 
 ... 
 
-manager.update(user, OptionsBuilder.
-		ifConditions(Arrays.asList(
-			new LWTCondition("login","jdoe"),
-			new LWTCondition("id",10L))));
+// For update
+manager.update(user, OptionsBuilder
+		.ifEqualCondition("login","jdoe"),
+		.ifEqualCondition("id",10L));
+		
+// For delete
+manager.deleteById(UserEntity.class, OptionsBuilder
+		.ifEqualCondition("login","jdoe"));
+				
 ```
 
 > Please note that for now only equality comparison is allowed in **Cassandra** for LWT conditions. Should that change in the future, **Achilles** will be updated to support new types of comparison
@@ -38,7 +51,7 @@ manager.update(user, OptionsBuilder.
 
 ### LWT Result Listener
 
-To have tighter control on LWT updates or inserts, **Achilles** lets you inject a listener for LWT operations result. Again the **`OptionsBuilder.casResultListener()`** API comes to the rescue.
+To have tighter control on LWT updates or inserts, **Achilles** lets you inject a listener for LWT operations result. Again the **`OptionsBuilder.lwtResultListener()`** API comes to the rescue.
 
 ```java
 
@@ -61,9 +74,8 @@ LWTResultListener lwtListener = new LWTResultListener() {
 	}
 };
 
-manager.update(user, OptionsBuilder.
-		ifConditions(Arrays.asList(
-			new LWTCondition("login","jdoe")))
+manager.update(user, OptionsBuilder
+		.ifEqualCondition("login","jdoe"),
 		.lwtResultListener(lwtListener));
 ```
 
@@ -73,17 +85,18 @@ Let's take a concrete example. Suppose you have inserted in the `user` table the
 INSERT INTO user(id,login,name) VALUES(10,'johndoe','John DOE');
 ```
 
-Now you try to update with `new CASCondition("login","jdoe")`
+Now you try to update with `OptionsBuilder.lwtEqualCondition("login","jdoe")`
 
 ```sql
-UPDATE user SET name = 'Johnny DOE' WHERE id=10 IF login='jdoe';
 
- [applied] | login
------------+-------
-     False |  johndoe
+    UPDATE user SET name = 'Johnny DOE' WHERE id=10 IF login='jdoe';
+    
+     [applied] | login
+    -----------+-------
+         False |  johndoe
 ```
 
-Had you registered a **[CASResultListener]**, the returned **[TypedMap]** of **`CASResult.currentValues()`** would contain:
+Had you registered a **[LWTResultListener]**, the returned **[TypedMap]** of **`LWTResult.currentValues()`** would contain:
 
 * key: "[applied]", value: false (boolean)
 * key: "login", value: "johndoe" (String)
@@ -93,46 +106,46 @@ Had you registered a **[CASResultListener]**, the returned **[TypedMap]** of **`
 Remark: it is not possible to register more than one listener but it is very easy to create a listener composite to call a list of ordered listeners yourself:
 
 ```java
-public class CASResultListenerComposite implements CASResultListener {
 
-  private final List<CASResultListener> listeners = new LinkedList<>();
-  
-  public CASResultListenerComposite(CASResultListener...listeners) {
-    this.listeners = Arrays.asList(listeners);  
-  }
-             
-  public void onCASSuccess() {
-    for(CASResultListener listener:listeners) {
-      listener.onCASSuccess();
-    }
-  }
- 
-  public void onCASError(CASResult casResult) {
-    for(CASResultListener listener:listeners) {
-      listener.onCASError(casResult);
-    }  
-  }
-}             	
+    public class LWTResultListenerComposite implements LWTResultListener {
+    
+      private final List<LWTResultListener> listeners = new LinkedList<>();
+      
+      public LWTResultListenerComposite(LWTResultListener...listeners) {
+        this.listeners = Arrays.asList(listeners);  
+      }
+                 
+      public void onSuccess() {
+        for(LWTResultListener listener:listeners) {
+          listener.onSuccess();
+        }
+      }
+     
+      public void onError(LWTResult lwtResult) {
+        for(LWTResultListener listener:listeners) {
+          listener.onError(lwtResult);
+        }  
+      }
+    }             	
 ```
 
 <br/>
-### CAS Serial Consistency
+### LWT Serial Consistency
 
-To use **LOCAL_SERIAL** consistency in a multi-datacenter infrastructure instead of the **SERIAL** consistency for **CAS** operations, you can call
-`casLocalSerial()` on the `OptionsBuilder`
+To use **LOCAL_SERIAL** consistency in a multi data-center infrastructure instead of the **SERIAL** consistency for **LWT** operations, you can call
+`lwtLocalSerial()` on the `OptionsBuilder`
   
 ```java
 
-manager.update(user, OptionsBuilder.
-		ifConditions(Arrays.asList(
-			new CASCondition("login","jdoe")))
-		.casLocalSerial());
+manager.update(user, OptionsBuilder
+		.ifEqualCondition("login","jdoe")
+		.lwtLocalSerial());
 		  
 ```  
  
 
 
 [Options API]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#options
-[CASCondition]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#cascondition
-[CASResultListener]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#casresultlistener
+[LWTCondition]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#lwtcondition
+[LWTResultListener]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#lwtResultlistener
 [TypedMap]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#typedmap
