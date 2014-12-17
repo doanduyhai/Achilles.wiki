@@ -108,7 +108,7 @@ Failing this condition will raise an exception during **Achilles** bootstrap
  For more detail on this annotation and its usage, please refer to **[Clustered Entity]**
 
 <br/>
-#### @ClusteringKey
+#### @ClusteringColumn
 
 This annotation indicates which field is a clustering column. 
 Put this annotation on several fields to have many clustering columns. 
