@@ -91,16 +91,13 @@ public class Tweet {
 ```java
 public class UserKey {
 
-    @Column
-    @Order(1)
+    @PartitionKey
     private String userLogin;
 
-    @Column
-    @Order(2)
+    @ClusteringColumn(1)
     private Relationship relationship;
 
-    @Column
-    @Order(3)
+    @ClusteringColumn(2)
     private String login;
 }
 
@@ -153,16 +150,13 @@ public class FollowerLoginLine {
 ```java
 public class TweetKey {
 
-    @Column
-    @Order(1)
+    @PartitionKey
     private String loginOrTag;
 
-    @Column
-    @Order(2)
+    @ClusteringColumn(1)
     private LineType type;
 
-    @Column
-    @Order(3)
+    @ClusteringColumn(2)
     private UUID tweetId;
 }
 
@@ -200,16 +194,13 @@ The value for the `TweetLine`entity is the `TweetModel` POJO.
 ```java
 public class TweetIndexKey {
 
-    @Column
-    @Order(1)
+    @PartitionKey
     private UUID tweetId;
 
-    @Column
-    @Order(2)
+    @ClusteringColumn(1)
     private LineType type;
 
-    @Column
-    @Order(3)
+    @ClusteringColumn(2)
     private String loginOrTag;
 }
 

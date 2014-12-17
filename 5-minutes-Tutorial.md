@@ -124,11 +124,11 @@ manager.update(foundUser);
 
  To use **Cassandra** native wide rows structure, you can define a **clustered entity**. An entity is **clustered** when it has an **`@EmbeddedId`** and the following properties:
                                           
-1. the first component represents the partition key (or row id in term of storage engine)
-2. the following components are called **clustering** components and represent column name in the storage engine
-3. the order of each component can be defined using `@Order`
-4. if you want to define composite partition keys, use the `@PartitionKey` annotation
-
+1. at least one, possibly many fields annotated with `@PartitionKey`. This field represents the partition key. If many `@PartitionKey` are used, the partition key is composite 
+2. possibly many fields annotated with `@ClusteringColumn` representing clustering columns. There can be 0 clustering column if you have a composite partition key
+3. the order of each component can be defined using the `value` attribute of those annotations. It defaults to 1 if not set
+4. for reversed clustering column, you can use the `reversed` attribute of the `@ClusteringColumn` annotation
+5. you may add `@Column` annotation in addition to the above annotations to define a specific column name in cassandra, using the `name` attribute
 
 
 ```java
@@ -150,12 +150,12 @@ public class Timeline
 
 	public static class TweetKey 
 	{
-		@PartitionKey // optional annotation. 
-		@Column @Order(1)
+	    //Partition key
+		@PartitionKey 
 		private Long userId;
 
-		// Clustering component
-		@Column @Order(2)
+		// Clustering column
+		@ClusteringColumn
 		private UUID tweetId;
 
 		public TweetKey(){}

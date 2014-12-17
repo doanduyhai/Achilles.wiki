@@ -1,4 +1,12 @@
 ## Branch 3.1.x
+* **3.1.2**
+    * Merge from **3.0.15**
+        * Migrate to Java Driver 2.1.3
+        * Pull Request #177 Use proxy instead of entity when trigger a post_update interceptor
+        * Fixes #176 Expose the Cluster object for the CassandraEmbeddedServer
+        * Fixes #175 Deprecate @Order in favor of @PartitionKey and @ClusteringColumn
+            * **DEPRECATE** `@Order` annotation, use `@PartitionKey` and `@ClusteringColumn` instead
+               
 * **3.1.1**
     * Un-ignore a test because CASSANDRA-7499 has been fixed
     * Merge from **3.0.14**
@@ -19,6 +27,13 @@
     * Migrate Cassandra to 2.1.2
 
 ## Branch 3.0.x
+* **3.0.15**
+    * Migrate to Java Driver 2.1.3
+    * Pull Request #177 Use proxy instead of entity when trigger a post_update interceptor
+    * Fixes #176 Expose the Cluster object for the CassandraEmbeddedServer
+    * Fixes #175 Deprecate @Order in favor of @PartitionKey and @ClusteringColumn
+        * **DEPRECATE** `@Order` annotation, use `@PartitionKey` and `@ClusteringColumn` instead    
+    
 * **3.0.14**
     * Add IT for forUpdate() API
     * Fixes #171 Refactor Options internally to use Optional everywhere

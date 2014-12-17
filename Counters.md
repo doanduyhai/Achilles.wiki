@@ -175,10 +175,10 @@ public class TweetCountersEntity {
 
 	public static class CounterKey
 	{
-		@Order(1)
+		@PartitionKey
 		private Long userId;
 
-		@Order(2)
+		@ClusteringColumn
 		private String counterType;
 	}
 }
@@ -239,6 +239,7 @@ userlineCounter.getValue().incr(2L);
  It is possible to define static counter columns on a **clustered counter table**
 
 ```java
+
 // Bean Mapping
 @Entity
 @Table(name="tweet_counters")
@@ -258,10 +259,10 @@ public class TweetCountersEntity {
 
 	public static class CounterKey
 	{
-		@Order(1)
+		@PartitionKey
 		private Long userId;
 
-		@Order(2)
+		@ClusteringColumn
 		private String counterType;
 	}
 } 

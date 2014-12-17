@@ -1,7 +1,17 @@
  **Achilles** exposes a simple builder to start an embedded **Cassandra** server and optionally bootstrap the framework.
 
-  Such feature is already available for JUnit testing using the **[AchillesResourceBuilder]** discussed previously. However there is still a need to start an embedded Cassandra outside of testing context and more importantly, to connect to several keyspaces.
+ Such feature is already available for JUnit testing using the **[AchillesResourceBuilder]** discussed previously. However there is still a need to start an embedded Cassandra outside of testing context and more importantly, to connect to several keyspaces.
 
+ To use the embedded Cassandra server, you must pull the following dependency:
+  
+```xml
+ 	<dependency>	
+ 		<groupId>info.archinnov</groupId>
+ 		<artifactId>achilles-embedded</artifactId>
+ 		<version>${achilles.version}</version>
+ 	</dependency>
+``` 
+  
  The builder API:
 
 ```java

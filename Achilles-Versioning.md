@@ -15,7 +15,7 @@ Until now, versioning for **Achilles** has been quite chaotic. From now on, the 
     
 * **minor**: a change in minor version is triggered by
     * bug fixes
-    * internal code refactoring without impact on the API or client behavior
+    * internal code refactoring without impact on the API or client behavior (except for deprecated features, see below)
     * migration to new **Cassandra** **minor** version ( **2.0.10** → **2.0.11** for example)
     * migration to new Java Driver version
      

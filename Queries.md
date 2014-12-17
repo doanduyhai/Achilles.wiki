@@ -445,16 +445,16 @@ Let's consider the following compound primary key:
 ```java
 public class MyKey 
 {	
-	@Order(1)
+	@PartitionKey
 	private Date partitionKey;
 
-	@Order(2)
+	@ClusteringColumn(1)
 	private Long id;
 
-	@Order(3)
+	@ClusteringColumn(2)
 	private String name;
 	
-	@Order(4)
+	@ClusteringColumn(3)
 	private UUID uuid;
 }
 ```

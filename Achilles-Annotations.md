@@ -60,84 +60,92 @@ private Long age;
 @Column(staticColumn = true)
 private String name; 
 ``` 
- 
-
-<br/>
-#### @Order
-
- This annotation is used to define components for compound primary keys. It should be used in a class which is an **`@EmbeddedId`** for an entity.
-
- If you want to store the data in reversed order on disk in SSTables, set the attribute `reversed` to **true**
-
-> Please note that you can only set `reversed` order to **true** only on the **first** clustering component in CQL. 
- 
- The annotation requires the value attribute to indicates the order of the current component in the key. Example:
-
-```java
-@Entity
-public class MyEntity 
-{
-	@EmbeddedId
-	private CompoundKey id;
-	
-	...
-		
-	private static class CompoundKey 
-	{
-		@Order(1)
-		private Long userId;
-
-		@Order(2)
-		private UUID tweetId;
-		...
-	}
-	...
-}
-```
-<br/> 
->	Unlike Java indexes, the ordering starts at 1. It is a design choice since it is more natural for human being to start counting at 1
-
- For more detail on this annotation and its usage, please refer to **[Clustered Entity]**
 
 <br/>
 #### @PartitionKey
 
-This annotation indicates which component is part of the partition key for a compound primary key.
+This annotation indicates which field is part of the partition key for a compound primary key. 
+Put this annotation on several fields to have a composite partition key. 
+The attribute **`value`** indicates the ordering of this partition component in a composite partition key.
+The attribute **`value`** defaults to 1.
 
-If you have a simple partition key, this annotation is optional. By default the component having **`@Order(1)`** is considered by **Achilles** as default partition key. If you have a composite partition key with many components, add this annotation on each of them.
+>	Unlike Java indexes, the ordering starts at 1. It is a design choice since it is more natural for human being to start counting at 1
 
 ```java
-@Entity
-public class MyEntity 
-{
-	@EmbeddedId
-	private CompoundKey id;
-	
-	...
-		
-	private static class CompoundKey 
+
+	private static class SimpleCompoundKey 
 	{
 		@PartitionKey
-		@Order(1)
 		private Long id;
 
-		@PartitionKey
-		@Order(2)
-		private String type;
-
-		@Order(3)
+		@ClusteringColumn
 		private UUID date;
 		...
 	}
 	...
+	private static class CompositePartitionKey 
+	{
+		@PartitionKey(1)
+		private Long id;
+
+		@PartitionKey(2)
+		private String type;
+
+		@ClusteringColumn
+		private UUID date;
+		...
+	}	
 }
 ```
 <br/> 
 
  In the above example, `id` and `type` are part of the composite partition key. `date` is the clustering key.
 
-> Remark: all fields annotated with **`@PartitionKey`** should be consecutive with respect to their ordering. Failing this condition will raise an exception during **Achilles** bootstrap
+> Remark: all fields annotated with **`@PartitionKey`** should be consecutive with respect to their ordering. 
+Failing this condition will raise an exception during **Achilles** bootstrap
 
+ 
+ For more detail on this annotation and its usage, please refer to **[Clustered Entity]**
+
+<br/>
+#### @ClusteringKey
+
+This annotation indicates which field is a clustering column. 
+Put this annotation on several fields to have many clustering columns. 
+The attribute **`value`** indicates the ordering of this clustering column.
+If you want to store the data in reversed order on disk in SSTables, set the attribute `reversed` to **true**
+
+>	Unlike Java indexes, the ordering starts at 1. It is a design choice since it is more natural for human being to start counting at 1
+
+
+```java
+@Entity
+public class MyEntity 
+{
+	@EmbeddedId
+	private CompoundKey id;
+	
+	...
+		
+	private static class CompoundKey 
+	{
+		@PartitionKey
+		private Long userId;
+
+		@ClusteringColumn(value = 1, reversed = true)
+		private Date date;
+		
+		@ClusteringColumn(2)
+		private String type;
+		...
+	}
+	...
+}
+```
+<br/> 
+
+ For more detail on this annotation and its usage, please refer to **[Clustered Entity]**
+ 
 <br/>
 #### @Index
 

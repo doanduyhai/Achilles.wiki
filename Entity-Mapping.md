@@ -49,7 +49,7 @@ Inferred table/column family name = **another_entity**
 ### Field mapping
 
 * A field is managed by **Achilles** if it is annotated with **`@Column`** / **`@Id`** / **`@EmbeddedId`**
-* For embedded id, a field is managed by **Achilles** if it is annotated by **`@Column`** / **`@Order`** 
+* For embedded id, a field is managed by **Achilles** if it is annotated by **`@PartitionKey`** / **`@ClusteringColumn`** 
 * Below is the mapping between Java types and **Cassandra** serializers by **Achilles**:
 
 <table border="1">
@@ -315,7 +315,8 @@ public class UseEntity {
 
  Apart from classic entity mapping, **Achilles** does also support **Cassandra** wide row structures. For this you need to define a clustered entity.
 
- A **clustered entity** is an entity having an **`@EmbeddedId`** field representing a compound primary key. The **`@EmbeddedId`** class should exposes at least 2 fields annotated with the **`@Order`** annotation, defining the respective partition and clustering keys.  
+ A **clustered entity** is an entity having an **`@EmbeddedId`** field representing a compound primary key. 
+ The **`@EmbeddedId`** class should exposes at least 2 fields annotated with either **`@PartitionKey`** or **`@ClusteringColumn`** annotations, defining the respective partition keys and clustering columns.  
 
 
 Example:
@@ -332,10 +333,10 @@ public class TimelineEntity {
 
 	public static class CompoundKey 
 	{
-		@Order(1)
+		@PartitionKey
 		private Long userId;
 
-		@Order(2)
+		@ClusteringColumn
 		private UUID tweetId;
 
 	}
@@ -364,10 +365,6 @@ CREATE TABLE TimeLineEntity (
 )
 </pre>
 
-> The field annotated with **`@Order(1)`** is the **partition key** by default. You need not add any **`@PartitionKey`** annotation on it. Remaining fields annotated with **`@Order(n)`** are **clustering components**.
-
-> The **`@Order(n)`** index *n* is 1-based (starts at 1) and not 0-based
-
 > Please notice that column names are **case-insensitive** in CQL
 
 <br/><br/>
@@ -384,18 +381,16 @@ It is possible to define composite partition keys with **Achilles**. First you n
 public class EntityWithCompositePartitionKey {
 
 	@EmbeddedId
-	private CompoundKey id;
+	private CompositePartitionKey id;
 
 	...
 
-	public static class CompoundKey 
+	public static class CompositePartitionKey 
 	{
-		@PartitionKey
-		@Order(1)
+		@PartitionKey(1)
 		private Long id;
 
-		@PartitionKey
-		@Order(2)
+		@PartitionKey(2)
 		private String type;
 	}
 }
@@ -408,21 +403,19 @@ public class EntityWithCompositePartitionKey {
 public class EntityWithCompositePartitionKey {
 
 	@EmbeddedId
-	private CompoundKey id;
+	private CompositePartitionKey id;
 
 	...
 
-	public static class CompoundKey 
+	public static class CompositePartitionKey 
 	{
-		@PartitionKey
-		@Order(1)
+		@PartitionKey(1)
 		private Long id;
 
-		@PartitionKey
-		@Order(2)
+		@PartitionKey(2)
 		private String type;
 
-		@Order(3)
+		@ClusteringColumn
 		private UUID date; // this is the clustering component
 	}
 }
@@ -531,7 +524,7 @@ Example:
 ```java
 public class Embedded {
 
-  @Order(1)
+  @PartitionKey
   private Long userId;
   
 }
@@ -562,7 +555,7 @@ public Friendline {
   
   public static class FriendlineKey extends Embedded {
   
-    @Order(2)
+    @ClusteringColumn
     private String friendLogin;
   
   }

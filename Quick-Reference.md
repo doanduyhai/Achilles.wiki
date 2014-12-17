@@ -117,13 +117,13 @@ public class TweetLine
 
 	public static class TweetKey
 	{
-		@Order(1)
+		@PartitionKey
 		private Long userId;
 
-		@Order(2)
+		@ClusteringColumn(1)
 		LineType type;
 
-		@Order(3)
+		@ClusteringColumn(2)
 		UUID tweetId;
 	}
 
