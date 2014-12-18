@@ -111,7 +111,7 @@
 <br/><br/>
 * **[Lightweight Transaction]** (LWT)
     * [LWT for insert]
-    * [LWT for conditional updates]
+    * [LWT for conditional updates and deletions]
     * [LWT result listener]
     * [LWT Serial consistency]
 <br/><br/>
@@ -256,7 +256,7 @@
 
 [Lightweight Transaction]: https://github.com/doanduyhai/Achilles/wiki/Lightweight-Transaction
 [LWT for insert]: https://github.com/doanduyhai/Achilles/wiki/Lightweight-Transaction#lwt-for-insertions
-[LWT for conditional updates]: https://github.com/doanduyhai/Achilles/wiki/Lightweight-Transaction#lwt-for-conditional-updates
+[LWT for conditional updates and deletions]: https://github.com/doanduyhai/Achilles/wiki/Lightweight-Transaction#lwt-for-conditional-updates-or-deletions
 [LWT result listener]: https://github.com/doanduyhai/Achilles/wiki/Lightweight-Transaction#lwt-result-listener
 [LWT Serial consistency]: https://github.com/doanduyhai/Achilles/wiki/Lightweight-Transaction#lwt-serial-consistency
 

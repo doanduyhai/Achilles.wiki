@@ -237,12 +237,40 @@ Tell **Achilles** to serialize an un-supported data type into JSON string. Examp
 
 ```java
 
+    //Simple value encoding
     @Column
     @JSON
     private MyPOJO pojoAsJson;
+    
+    //Collection value encoding
+    @Column
+    @JSON // or @JSON(value=true)
+    private List<MyPOJO> myPojosAsJson;
+    
+    //Map key encoding
+    @Column
+    @JSON(key=true, value=false)
+    private Map<MyPOJO, String> mapKeyEncoding;
+        
+    //Map value encoding
+    @Column
+    @JSON // or @JSON(value=true)
+    private Map<MyPOJO, String> mapKeyEncoding;
  
 ```
 
+<br/>
+#### @TimeUUID
+
+To map a Java `UUID` type to **Cassandra** `timeuuid` type, you need to add the **`@TimeUUID`** annotation on the target field.
+
+```java
+
+    @Column
+    @TimeUUID
+    private UUID date;
+    
+```
 
 <br/>
 #### @Strategy

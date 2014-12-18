@@ -336,9 +336,13 @@ public class TimelineEntity {
 		@PartitionKey
 		private Long userId;
 
-		@ClusteringColumn
+        //First clustering column
+		@ClusteringColumn(1)
 		private UUID tweetId;
 
+        //Second clustering column
+		@ClusteringColumn(2)
+		private Long authorId;
 	}
 }
 ```
@@ -346,7 +350,8 @@ public class TimelineEntity {
 In the above example, the **`TimelineEntity`** has:
 
 1. A partition key `userId` of type `Long`
-2. A clustering key `tweetId` of type `UUID`
+2. A first clustering column `tweetId` of type `UUID`
+2. A second clustering column `authorId` of type `Long`
 3. A value `tweetContent` of type `String`
 
 This entity definition will translate into **CQL** table definition as:
@@ -357,10 +362,12 @@ CREATE TABLE TimeLineEntity (
 	userid bigint,
 
 	tweetid uuid,
+	
+	authorid bigint,
 
 	tweetcontent text,
 
-	PRIMARY KEY (userid,tweetid)
+	PRIMARY KEY ((userid),tweetid, authorid)
 
 )
 </pre>
@@ -395,6 +402,23 @@ public class EntityWithCompositePartitionKey {
 	}
 }
 ```
+
+This entity definition will translate into **CQL** table definition as:
+
+<pre>
+CREATE TABLE EntityWithCompositePartitionKey (
+
+	id bigint,
+
+	type text,
+	
+	...,
+
+	PRIMARY KEY ((id,type))
+
+)
+</pre>
+
 <br/>
 **Clustered entity with composite partition key**
 
@@ -416,10 +440,29 @@ public class EntityWithCompositePartitionKey {
 		private String type;
 
 		@ClusteringColumn
+		@TimeUUID
 		private UUID date; // this is the clustering component
 	}
 }
 ```
+
+This entity definition will translate into **CQL** table definition as:
+
+<pre>
+CREATE TABLE EntityWithCompositePartitionKey (
+
+	id bigint,
+
+	type text,
+	
+	date timeuuid,
+	
+	...,
+
+	PRIMARY KEY ((id,type), date)
+
+)
+</pre>
 
 > **Achilles** supports inheritance of **`@EmbeddedId`** classes.
 

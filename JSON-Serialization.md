@@ -4,9 +4,25 @@
  
 ```java
 
+    //Simple value encoding
     @Column
     @JSON
     private MyPOJO pojoAsJson;
+    
+    //Collection value encoding
+    @Column
+    @JSON // or @JSON(value=true)
+    private List<MyPOJO> myPojosAsJson;
+    
+    //Map key encoding
+    @Column
+    @JSON(key=true, value=false)
+    private Map<MyPOJO, String> mapKeyEncoding;
+        
+    //Map value encoding
+    @Column
+    @JSON // or @JSON(value=true)
+    private Map<MyPOJO, String> mapKeyEncoding;
  
 ```
  
@@ -16,8 +32,9 @@
  By default, **Achilles** sets up an internal **Object Mapper** with the following feature config:
  
   1. SerializationInclusion = JsonInclude.Include.NON_NULL 
-  2. DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES = false 
-  3. AnnotationIntrospector pair : primary = JacksonAnnotationIntrospector, secondary = JaxbAnnotationIntrospector 
+  2. DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES = false
+  3. MapperFeature.SORT_PROPERTIES_ALPHABETICALLY = true
+  4. AnnotationIntrospector pair : primary = JacksonAnnotationIntrospector, secondary = JaxbAnnotationIntrospector 
 
   
 **Jackson** will serialize all your entities even if they do not have any JSON annotations. You can also 
