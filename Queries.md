@@ -438,7 +438,7 @@ SELECT * FROM messages WHERE user_id=10 AND year IN (2013,2014) AND message_id>=
 
 1. be non-null 
 2. have no "hole" (null) between components
-3. of correct type with regard to the declaring `@EmbeddedId` class
+3. of correct type with regard to the declaring `@CompoundPrimaryKey` class
 
 Let's consider the following compound primary key:
 
@@ -616,7 +616,7 @@ assertThat(result.get("unixTimestampOf(date)")).isNotNull().isInstanceOf(Long.cl
 <br/>
 ### Raw Typed Query
 
- Unliked normal type queries, raw typed queries return **transient entities**. The requirement on primary key being present in the query is lifted. Consequently the returned entities are not fully hydrated. 
+ Unlike normal type queries, raw typed queries return **transient entities**. The requirement on primary key being present in the query is lifted. Consequently the returned entities are not fully hydrated. 
 
 > counter fields are **not loaded** for the returned raw entities. Invoking getter on counter fields will return **null**
 
@@ -640,7 +640,7 @@ Suppose we have the following entity mapping with secondary index:
 @Entity
 public class UserEntity {
 
-		@Id
+		@PartitionKey
 		private Long id;
 
 		@Column

@@ -6,7 +6,7 @@
 @Entity
 public class PlayerStats 
 {
-	@Id
+	@PartitionKey
 	private Long id;
 
 	@Column

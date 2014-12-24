@@ -4,7 +4,7 @@ Let's consider the following entity for all the below examples:
 @Entity
 public class User
 {
-    @Id
+    @PartitionKey
     private Long userId;
 
     @Column
@@ -109,7 +109,7 @@ public class User
 @Entity
 public class TweetLine
 {
-	@EmbeddedId
+	@CompoundPrimaryKey
 	private TweetKey id;
 
 	@Column
@@ -337,7 +337,7 @@ For conditional LWT updates, you can inject as many **[LWTCondition]** as needed
 ```java
 @Entity(table = "user")
 public class UserEntity {
-	@Id
+	@PartitionKey
 	private Long id;
 
 	@Column

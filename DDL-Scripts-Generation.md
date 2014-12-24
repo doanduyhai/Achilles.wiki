@@ -14,7 +14,7 @@ Example of entity:
 public class UserEntity
 {
 
-    @Id
+    @PartitionKey
     private Long id;
 
     @Column

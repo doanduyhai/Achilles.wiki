@@ -62,16 +62,19 @@ Example is better than words:
 PersistenceManagerFactory factory1 = CassandraEmbeddedServerBuilder
   .withEntityPackages("my.entity.package1")
   .withKeyspaceName("keyspace1")
+  .withScript("startup_script1.cql")
   .buildPersistenceManagerFactory();
 
 PersistenceManagerFactory factory2 = CassandraEmbeddedServerBuilder
   .withEntityPackages("my.entity.package2")
   .withKeyspaceName("keyspace2")
+  .withScript("startup_script2.cql")
   .buildPersistenceManagerFactory();
 
 PersistenceManagerFactory factory3 = CassandraEmbeddedServerBuilder
   .withEntityPackages("my.entity.package1")
   .withKeyspaceName("keyspace1")
+  .withScript("startup_script3.cql")
   .buildPersistenceManagerFactory();
 
 assertThat(factory1).isNotEqualTo(factory2);

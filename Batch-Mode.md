@@ -50,7 +50,7 @@ Let's consider the following **UserEntity**:
 @Entity 
 public class UserEntity 
 {
-	@Id
+	@PartitionKey
 	private Long id;
 
 	@Column

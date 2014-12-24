@@ -1,4 +1,4 @@
- For bean mapping, only **field-based access type** is supported by **Achilles**. Furthermore, there is no default mapping for fields. If you want a field to be mapped, you must annotate it with **`@Column`** / **`@Id`** / **`@EmbeddedId`**. All fields that are not annotated by either annotations is considered transient by **Achilles**
+ For bean mapping, only **field-based access type** is supported by **Achilles**. Furthermore, there is no default mapping for fields. If you want a field to be mapped, you must annotate it with **`@Column`** / **`@PartitionKey`** / **`@ClusteringColumn`** / **`@CompoundPrimaryKey`**. All fields that are not annotated by either annotations is considered transient by **Achilles**
 <br/>
 ## Common rules
 
@@ -9,7 +9,7 @@
 ### Entity matching
 * **Achilles** entities must conform to _JavaBean convention_ with respect to accessors.
 * A Java bean is candidate to be an **Achilles** entity if it is annotated with **`@Entity`**
-* All entities must have at least one field annotated with **`@Id`** or **`@EmbeddedId`**. This represents the entity primary key and maps to **Cassandra** partition key/compound primary key
+* All entities must have at least one field annotated with **`@PartitionKey`** or **`@CompoundPrimaryKey`**. This represents the entity primary key and maps to **Cassandra** partition key/compound primary key
 * All entities must have a public constructor so that initialization block will be invoked when instantiated by **Achilles**
 
 <br/>
@@ -28,7 +28,7 @@ Examples:
 @Entity
 public class MyEntity
 {
-	@Id
+	@PartitionKey
 	private Long id;
 	...
 } 
@@ -39,7 +39,7 @@ Inferred table/column family name = **MyEntity**
 @Entity(table = "another_entity")
 public class AnotherEntity 
 {
-	@Id
+	@PartitionKey
 	private Long id;
 	...
 } 
@@ -48,8 +48,8 @@ Inferred table/column family name = **another_entity**
 <br/>
 ### Field mapping
 
-* A field is managed by **Achilles** if it is annotated with **`@Column`** / **`@Id`** / **`@EmbeddedId`**
-* For embedded id, a field is managed by **Achilles** if it is annotated by **`@PartitionKey`** / **`@ClusteringColumn`** 
+* A field is managed by **Achilles** if it is annotated with **`@Column`** / **`@PartitionKey`** / **`@ClusteringColumn`** / **`@CompoundPrimaryKey`**
+* For a compound primary key, a field is managed by **Achilles** if it is annotated by **`@PartitionKey`** / **`@ClusteringColumn`** 
 * Below is the mapping between Java types and **Cassandra** serializers by **Achilles**:
 
 <table border="1">
@@ -134,7 +134,7 @@ Any object that does not belong to supported native types will be serialized as 
 * By default, the column name in **Cassandra** is the same as the entity field name.
 * The column name in **Cassandra** can be overridden by providing the _name_ attribute on the **`@Column`** annotation. 
 
-> On **`@Id/@EmbeddedId`** fiels, you can override the column name by adding a **`@Column`** annotation.
+> On **`@PartitionKey`* / **`@ClusteringColumn`** fields, you can override the column name by adding a **`@Column`** annotation.
 
 Examples:
 
@@ -292,7 +292,7 @@ Example:
 @Consistency(read = QUORUM, write = QUORUM)
 public class UseEntity {
 
-	@Id
+	@PartitionKey
 	private Long id;
 
 	@Column
@@ -315,8 +315,8 @@ public class UseEntity {
 
  Apart from classic entity mapping, **Achilles** does also support **Cassandra** wide row structures. For this you need to define a clustered entity.
 
- A **clustered entity** is an entity having an **`@EmbeddedId`** field representing a compound primary key. 
- The **`@EmbeddedId`** class should exposes at least 2 fields annotated with either **`@PartitionKey`** or **`@ClusteringColumn`** annotations, defining the respective partition keys and clustering columns.  
+ A **clustered entity** is an entity having an **`@CompoundPrimaryKey`** field representing a compound primary key. 
+ The **`@CompoundPrimaryKey`** class should exposes at least 2 fields annotated with either **`@PartitionKey`** or **`@ClusteringColumn`** annotations, defining the respective partition keys and clustering columns.  
 
 
 Example:
@@ -325,7 +325,7 @@ Example:
 @Entity
 public class TimelineEntity {
 
-	@EmbeddedId
+	@CompoundPrimaryKey
 	private CompoundKey id;
 
 	@Column
@@ -376,7 +376,7 @@ CREATE TABLE TimeLineEntity (
 
 <br/><br/>
 ## Composite Partition Key
-It is possible to define composite partition keys with **Achilles**. First you need to define a compound primary key class with **`@EmbeddedId`**, then use the **`@PartitionKey`** annotation on each component which is part of the composite partition key.
+It is possible to define composite partition keys with **Achilles**. First you need to define a compound primary key class with **`@CompoundPrimaryKey`**, then use the **`@PartitionKey`** annotation on each component which is part of the composite partition key.
 
 > It is possible to define a composite partition key on normal or clustered entity
 
@@ -387,7 +387,7 @@ It is possible to define composite partition keys with **Achilles**. First you n
 @Entity
 public class EntityWithCompositePartitionKey {
 
-	@EmbeddedId
+	@CompoundPrimaryKey
 	private CompositePartitionKey id;
 
 	...
@@ -426,7 +426,7 @@ CREATE TABLE EntityWithCompositePartitionKey (
 @Entity
 public class EntityWithCompositePartitionKey {
 
-	@EmbeddedId
+	@CompoundPrimaryKey
 	private CompositePartitionKey id;
 
 	...
@@ -464,12 +464,12 @@ CREATE TABLE EntityWithCompositePartitionKey (
 )
 </pre>
 
-> **Achilles** supports inheritance of **`@EmbeddedId`** classes.
+> **Achilles** supports inheritance of **`@CompoundPrimaryKey`** classes.
 
 <br/>
 ## Value-less Entity
 
- **Achilles** does support entity with only **`@Id`** / **`@EmbeddedId`** fields. They are called **value-less** entities. A common use case for value-less entities is indexing data.
+ **Achilles** does support entity with only **`@PartitionKey`** / **`@CompoundPrimaryKey`** fields. They are called **value-less** entities. A common use case for value-less entities is indexing data.
 
 <br/>
 ## Time UUID
@@ -495,7 +495,7 @@ Examples:
 ```java
 @Entity(table = "parent")
 public class ParentEntity {
-  @Id 
+  @PartitionKey 
   private Long id;
 
   @Column
@@ -528,7 +528,7 @@ CREATE TABLE child(
 
 ```java
 public class ParentEntity {
-  @Id 
+  @PartitionKey 
   private Long id;
 }
 
@@ -560,12 +560,12 @@ CREATE TABLE child2(
 );
 ```
 
-**Achilles** also supports inheritance for **`@EmbeddedId`** classes.
+**Achilles** also supports inheritance for **`@CompoundPrimaryKey`** classes.
 
 Example:
 
 ```java
-public class Embedded {
+public class CompounPK {
 
   @PartitionKey
   private Long userId;
@@ -575,28 +575,28 @@ public class Embedded {
 @Entity
 public Timeline {
   
-  @EmbeddedId 
+  @CompoundPrimaryKey 
   private TimelineKey id;
   
   @Column
   private String tweetContent;
   
   
-  public static class TimelineKey extends Embedded {}
+  public static class TimelineKey extends CompounPK {}
   
 }
 
 @Entity
 public Friendline {
   
-  @EmbeddedId 
+  @CompoundPrimaryKey 
   private FrienlineKey id;
   
   @Column
   private User friend;
   
   
-  public static class FriendlineKey extends Embedded {
+  public static class FriendlineKey extends CompounPK {
   
     @ClusteringColumn
     private String friendLogin;
@@ -676,7 +676,7 @@ Example:
 // final keyspace name will be transformed to 'my_keyspace' and table name to 'my_table'
 public class MyBean 
 {
-	@Id
+	@PartitionKey
 	private Long id;	
 	
 	@Column

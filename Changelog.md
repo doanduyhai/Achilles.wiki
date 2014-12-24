@@ -1,10 +1,22 @@
 ## Branch 3.1.x
+* **3.1.3**
+    * Merge from **3.0.16**    
+        * Late clearing of dirty map for POST_UPDATE interceptors
+        * Fixes #145 Allow bootstrap CQL script execution for AchillesTestResource and CassandraEmbeddedServer
+        * Fixes #167 Remove the default TTL = 0 in prepared statements because some tables have default TTL value
+        * Fixes #180 Expose a close() method on the PersistenceManagerFactory to close the internal thread pool properly
+        * Add `withEntityClasses(Class<?> ... entityClasses)` for the AchillesResourceBuilder
+        * Fixes #174 Add `iterator()` and `iterator(int fetchSize)` to the **TypedQuery** API
+        * Deprecate `@Id` and `@EmbeddedId` annotations
+            * **DEPRECATE** `@Id` annotation, use `@PartitionKey` instead
+            * **DEPRECATE** `@EmbeddedId` annotation, use `@CompoundPrimaryKey` instead      
+        
 * **3.1.2**
     * Merge from **3.0.15**
         * Migrate to Java Driver 2.1.3
         * Pull Request #177 Use proxy instead of entity when trigger a post_update interceptor
         * Fixes #176 Expose the Cluster object for the CassandraEmbeddedServer
-        * Fixes #175 Deprecate @Order in favor of @PartitionKey and @ClusteringColumn
+        * Fixes #175 Deprecate `@Order` in favor of `@PartitionKey` and `@ClusteringColumn
             * **DEPRECATE** `@Order` annotation, use `@PartitionKey` and `@ClusteringColumn` instead
                
 * **3.1.1**
@@ -27,11 +39,22 @@
     * Migrate Cassandra to 2.1.2
 
 ## Branch 3.0.x
+* **3.0.16**
+    * Late clearing of dirty map for POST_UPDATE interceptors
+    * Fixes #145 Allow bootstrap CQL script execution for AchillesTestResource and CassandraEmbeddedServer
+    * Fixes #167 Remove the default TTL = 0 in prepared statements because some tables have default TTL value
+    * Fixes #180 Expose a close() method on the PersistenceManagerFactory to close the internal thread pool properly
+    * Add `withEntityClasses(Class<?> ... entityClasses)` for the AchillesResourceBuilder
+    * Fixes #174 Add `iterator()` and `iterator(int fetchSize)` to the **TypedQuery** API
+    * Deprecate `@Id` and `@EmbeddedId` annotations
+        * **DEPRECATE** `@Id` annotation, use `@PartitionKey` instead
+        * **DEPRECATE** `@EmbeddedId` annotation, use `@CompoundPrimaryKey` instead
+            
 * **3.0.15**
     * Migrate to Java Driver 2.1.3
     * Pull Request #177 Use proxy instead of entity when trigger a post_update interceptor
     * Fixes #176 Expose the Cluster object for the CassandraEmbeddedServer
-    * Fixes #175 Deprecate @Order in favor of @PartitionKey and @ClusteringColumn
+    * Fixes #175 Deprecate `@Order` in favor of `@PartitionKey` and `@ClusteringColumn
         * **DEPRECATE** `@Order` annotation, use `@PartitionKey` and `@ClusteringColumn` instead    
     
 * **3.0.14**

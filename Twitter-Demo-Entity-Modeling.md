@@ -20,7 +20,7 @@ With this in mind, we choose to duplicate as much as we can data for the read us
 @Entity(table = "user")
 public class User {
 
-    @Id
+    @PartitionKey
     private String login;
 
     @Column
@@ -63,7 +63,7 @@ public class User {
 @Entity(table = "tweet")
 public class Tweet {
 
-    @Id
+    @PartitionKey
     private UUID id;
 
     @Column
@@ -113,7 +113,7 @@ public static enum Relationship
 @Entity(table = "user_relation")
 public class UserRelation {
 
-    @EmbeddedId
+    @CompoundPrimaryKey
     protected UserKey id;
 
     @Column
@@ -129,7 +129,7 @@ As value, we have an `User` entity. It will be serialized and stored as JSON in 
 @Entity(table = "followers_login")
 public class FollowerLoginLine {
 
-    @EmbeddedId
+    @CompoundPrimaryKey
     private UserKey id;
 }
 ```
@@ -168,7 +168,7 @@ public static enum LineType
 @Entity(table = "tweet_line")
 public class TweetLine {
 
-    @EmbeddedId
+    @CompoundPrimaryKey
     protected TweetKey id;
 
     @Column
@@ -207,7 +207,7 @@ public class TweetIndexKey {
 @Entity(table = "tweet_index")
 public class TweetIndex {
 
-    @EmbeddedId
+    @CompoundPrimaryKey
     private TweetIndexKey id;
 }
 ```

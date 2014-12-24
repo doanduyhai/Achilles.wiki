@@ -21,7 +21,7 @@ Below is an example of such interceptor:
 
 ```java
 public class Entity {
-	@Id
+	@PartitionKey
 	private Long id;
 
 	@Column

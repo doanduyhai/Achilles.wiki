@@ -60,7 +60,7 @@ and call the `get()` method to have a handle on the counter proxy.
 @Entity
 public class UserEntity
 {
-    @Id
+    @PartitionKey
     private Long userId;
 
     @Column

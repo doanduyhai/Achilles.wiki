@@ -143,6 +143,10 @@ The default thread pool will be configured as follow:
         DEFAULT_EXECUTOR_SERVICE_THREAD_FACTORY)
 ```
 
+ To close properly the thread pool on application removal, **Achilles** exposes the `PersistenceManagerFactory.shutDown()` method. 
+This method is annotated with `javax.annotation.PreDestroy` so that in a managed contained, it will be invoked automatically.
+Otherwise you can always manually call the `shutDown()`method.
+  
 For more details, please check **[Asynchronous Operations]**
 
 ***

@@ -23,7 +23,7 @@ For conditional LWT updates, you can inject as many **[LWTCondition]** as needed
 ```java
 @Entity(table = "user")
 public class UserEntity {
-	@Id
+	@PartitionKey
 	private Long id;
 
 	@Column

@@ -1,4 +1,7 @@
- For bean mapping, only **field annotation** (as opposed to **getter/setter annotation**) is supported by **Achilles**. Furthermore, there is no default mapping for fields. If you want a field to be mapped, you must annotate it with **`@Column`** / **`@Id`** / **`@EmbeddedId`**. All fields that are not annotated by either annotations are considered transient by **Achilles**
+ For bean mapping, only **field annotation** (as opposed to **getter/setter annotation**) is supported by **Achilles**. 
+Furthermore, there is no default mapping for fields. If you want a field to be mapped, you must annotate it with
+**`@Column`** / **`@PartitionKey`** / **`@ClusteringColumn`** /  **`@CompoundPrimaryKey`**. 
+All fields that are not annotated by either annotations are considered transient by **Achilles**
  
  Below is a list of all **Achilles** annotations. 
 
@@ -24,17 +27,10 @@ public class User
 <br/>
 >	**Please note that Cassandra limits the column family name to 48 characters max (because of limitations in Windows for file path max lengths)**
 
-<br/>	
-#### @Id
-
-Indicates a field to be mapped as the primary key for the entity. The primary key can be of any type, even a plain POJO. When the `name` attribute of **`@Id`** is given, the field will be mapped to this name. Otherwise the field name will be used.
-
- For non **[Clustered Entity]**, the primary key also corresponds to partition key.
-
 <br/>   
-#### @EmbeddedId
+#### @CompoundPrimaryKey
 
-Indicates a field to be mapped as a compound primary key for an **clustered** entity. A valid compound primary key should be a POJO having at least 2 fields representing primary key components. When the `name` attribute of **`@EmbeddedId`** is given, the field will be mapped to this name. Otherwise the field name will be used.
+Indicates a field to be mapped as a compound primary key for an **clustered** entity. A valid compound primary key should be a POJO having at least 2 fields representing primary key components. When the `name` attribute of **`@CompoundPrimaryKey`** is given, the field will be mapped to this name. Otherwise the field name will be used.
 
  The first component is the partition key, the remaining components are the clustering keys.
 
@@ -64,7 +60,7 @@ private String name;
 <br/>
 #### @PartitionKey
 
-This annotation indicates which field is part of the partition key for a compound primary key. 
+This annotation indicates which field is a partition key for the table
 Put this annotation on several fields to have a composite partition key. 
 The attribute **`value`** indicates the ordering of this partition component in a composite partition key.
 The attribute **`value`** defaults to 1.
@@ -122,7 +118,7 @@ If you want to store the data in reversed order on disk in SSTables, set the att
 @Entity
 public class MyEntity 
 {
-	@EmbeddedId
+	@CompoundPrimaryKey
 	private CompoundKey id;
 	
 	...
@@ -159,7 +155,7 @@ Example
 @Entity
 public class UserEntity {
 
-		@Id
+		@PartitionKey
 		private Long id;
 
 		@Column
@@ -184,7 +180,7 @@ public class UserEntity {
 @Consistency(read=ConsistencyLevel.ONE,write=ConsistencyLevel.QUORUM)
 public class MyBean 
 {
-	@Id
+	@PartitionKey
 	private Long id;
 	
 	...
@@ -208,7 +204,7 @@ This annotation tells **Achilles** to map a Java `UUID` field to **Cassandra** `
 @Consistency(read=ConsistencyLevel.ONE,write=ConsistencyLevel.QUORUM)
 public class MyBean 
 {
-	@Id
+	@PartitionKey
 	private Long id;
 	
   @TimeUUID
@@ -289,7 +285,7 @@ Define the insert and naming strategy on an entity.
 @Strategy(insert = InsertStrategy.ALL_FIELDS)
 public class MyBean 
 {
-	@Id
+	@PartitionKey
 	private Long id;	
 	...
 ```
@@ -313,7 +309,7 @@ Check here for more details on the **[Insert strategy]**
 // final keyspace name will be transformed to 'my_keyspace' and table name to 'my_table'
 public class MyBean 
 {
-	@Id
+	@PartitionKey
 	private Long id;	
 	
 	@Column

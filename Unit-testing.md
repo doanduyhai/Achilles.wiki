@@ -22,7 +22,7 @@ To obtain a resource, you should use the `AchillesResourceBuilder` builder which
 1. `withEntityPackages(entityPackages)`: provide a list of packages, separated by comma, for entity discovery.
     Example: `com.myproject.entity,com.myproject.core.entity`
 
-2. `withEntityClasses(List<Class<?>> entityClasses)`: provide a list of entity classes to parse for entity discovery.
+2. `withEntityClasses(List<Class<?>> entityClasses)` or `withEntityClasses(Class<?> ... entityClasses)`: provide a list of entity classes to parse for entity discovery.
 
 3. `noEntityPackages()`:  you can bootstrap **Achilles** without any mapped entity and use it as a plain data mapper for your native CQL queries
 
@@ -36,13 +36,15 @@ To obtain a resource, you should use the `AchillesResourceBuilder` builder which
 
 8. `withInterceptors(List<Interceptor<?>> interceptors)`: define a list of event interceptors 
 
-9. `tablesToTruncate(String...tables)`: list all tables to be truncated before or/and after each test
+9. `withScript(String scriptLocation)`: define the location of a CQL script in the class path to be executed on startup. You can chain many calls to this method to execute many scripts 
 
-10. `truncateBeforeTest()`: self-explanatory
+10. `tablesToTruncate(String...tables)`: list all tables to be truncated before or/and after each test
 
-11. `truncateAfterTest()`: self-explanatory
+11. `truncateBeforeTest()`: self-explanatory
 
-12. `truncateBeforeAndAfterTest()`: self-explanatory. **DEFAULT** value
+12. `truncateAfterTest()`: self-explanatory
+
+13. `truncateBeforeAndAfterTest()`: self-explanatory. **DEFAULT** value
 
 <br/>
 ### Usage 

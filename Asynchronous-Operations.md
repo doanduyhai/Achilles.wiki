@@ -235,7 +235,9 @@ The default implementation of the **`ThreadFactory`** is
  Of course, you call provide your own thread pool or configure the default thread pool with your custom parameters. 
 Please refer to **[Thread Pool Config]** 
 
-
+ To close properly the thread pool on application removal, **Achilles** exposes the `PersistenceManagerFactory.shutDown()` method. 
+This method is annotated with `javax.annotation.PreDestroy` so that in a managed contained, it will be invoked automatically.
+Otherwise you can always manually call the `shutDown()`method.
 
 
 [ListenableFuture]: http://docs.guava-libraries.googlecode.com/git/javadoc/com/google/common/util/concurrent/ListenableFuture.html

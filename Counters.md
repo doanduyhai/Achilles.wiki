@@ -93,7 +93,7 @@ package com.achilles.entity;
 
 public class StockEntity {
 
-	@Id
+	@PartitionKey
 	private Long itemId;
 
 	@Column
@@ -104,7 +104,7 @@ public class StockEntity {
 
 public class RatingEntity {
 
-	@Id
+	@PartitionKey
 	private Long itemId;
  
 	@Column
@@ -154,7 +154,7 @@ rating.getLikesCount().incr();
  For clustered counters **Achilles** creates a dedicated counter column family to store the counter values.
  A clustered counter entity is defined as an entity
 
- 1. Having an **`@EmbeddedID`**
+ 1. Having an **`@CompoundPrimaryKey`**
  2. Having only **`@Column`** of **Counter** type
 
 Example:
@@ -165,7 +165,7 @@ Example:
 @Table(name="tweet_counters")
 public class TweetCountersEntity {
 
-	@EmbeddedId
+	@CompoundPrimaryKey
 	private CounterKey id;
 
 	@Column
@@ -245,7 +245,7 @@ userlineCounter.getValue().incr(2L);
 @Table(name="tweet_counters")
 public class TweetCountersEntity {
 
-  @EmbeddedId
+  @CompoundPrimaryKey
   private CounterKey id;
 
   // STATIC COUNTER
@@ -285,7 +285,7 @@ UPDATE tweet_counters SET version = version + 1 WHERE userid=10;  // CORRECT
 
  The technical limitations on **Counter** type are bound to their current implementation in **Cassandra**, namely:
 
- * it is not possible to set a **[TTL]** on a counter value, because counter type has no tombstone
+ * it is not possible to set a **[TTL]** on a counter value
  * it is not possible to set a counter value to an arbitrary value. Only increment and decrement operations are allowed
  * it is not possible to **delete/reset** a counter value. However, it is possible to delete the entire counter column, though it is not really recommended. While removing a counter column, you may get non null value if you performs a read immediately after the removal
 
