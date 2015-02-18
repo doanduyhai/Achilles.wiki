@@ -52,6 +52,7 @@
 
 ## Branch 3.0.x
 * **3.0.17**
+    * Upgrade to Java driver version 2.1.4 and Cassandra version 2.0.12
     * Fixes #193 Load all counter values at once for clustered counters
     * Fixes #187 Support BATCH statements in script for ScriptExecutor
     * Fixes #185 Enhance ScriptExecutor to return ResultSet on execute() method
