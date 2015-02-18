@@ -13,6 +13,10 @@
 * [Advanced Tutorial: Twitter Demo]
 
 * [Unit Testing]
+    * [Test Resource]
+    * [Testing Usage]
+    * [Native Session]
+    * [Script Executor]
 
 * [CQL Embedded Cassandra Server]
 
@@ -163,12 +167,16 @@
 [Advanced Tutorial: Twitter Demo]: https://github.com/doanduyhai/Achilles/wiki/Advanced-Tutorial:-Twitter-Demo
 
 [Unit Testing]: https://github.com/doanduyhai/Achilles/wiki/Unit-testing
+[Test Resource]: https://github.com/doanduyhai/Achilles/wiki/Unit-testing#test-resources
+[Testing Usage]: https://github.com/doanduyhai/Achilles/wiki/Unit-testing#usage
+[Native Session]: https://github.com/doanduyhai/Achilles/wiki/Unit-testing#native-session
+[Script Executor]: https://github.com/doanduyhai/Achilles/wiki/Unit-testing#script-executor
 
 [CQL Embedded Cassandra Server]: https://github.com/doanduyhai/Achilles/wiki/CQL-embedded-cassandra-server
 
 [Achilles Versioning]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Versioning
 
-[Parameters]: https://github.com/doanduyhai/Achilles/wiki/Configuration-Parameters#arameters
+[Parameters]: https://github.com/doanduyhai/Achilles/wiki/Configuration-Parameters#parameters
 [Configuration]: https://github.com/doanduyhai/Achilles/wiki/Configuration-Parameters#configuration
 
 [XML Config]: https://github.com/doanduyhai/Achilles/wiki/Spring-Integration#xml-config

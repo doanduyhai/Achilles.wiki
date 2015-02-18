@@ -1,6 +1,18 @@
 ## Branch 3.1.x
+* **3.1.4**
+    * Upgrade to Java driver version 2.1.4 and Cassandra version 2.1.3
+    * Fixes #194 Allow <,<=, >, >= and != for conditional updates using LWT
+    * Merge from **3.0.17**
+        * Fixes #193 Load all counter values at once for clustered counters
+        * Fixes #187 Support BATCH statements in script for ScriptExecutor
+        * Fixes #185 Enhance ScriptExecutor to return ResultSet on execute() method
+        * Fixes #188 Add @PreDestroy on shutDown() method of PersistenceManager and document it
+        * Fixes #184 Update statements with LWT are re-prepared many times
+        * Fixes #191 CqlColumn is not mapped to the java field
+        * Merge pull request #190 from seblm/master to simplify execute batch
+
 * **3.1.3**
-    * Merge from **3.0.16**    
+    * Merge from **3.0.16**
         * Late clearing of dirty map for POST_UPDATE interceptors
         * Fixes #145 Allow bootstrap CQL script execution for AchillesTestResource and CassandraEmbeddedServer
         * Fixes #167 Remove the default TTL = 0 in prepared statements because some tables have default TTL value
@@ -39,6 +51,15 @@
     * Migrate Cassandra to 2.1.2
 
 ## Branch 3.0.x
+* **3.0.17**
+    * Fixes #193 Load all counter values at once for clustered counters
+    * Fixes #187 Support BATCH statements in script for ScriptExecutor
+    * Fixes #185 Enhance ScriptExecutor to return ResultSet on execute() method
+    * Fixes #188 Add @PreDestroy on shutDown() method of PersistenceManager and document it
+    * Fixes #184 Update statements with LWT are re-prepared many times
+    * Fixes #191 CqlColumn is not mapped to the java field
+    * Merge pull request #190 from seblm/master to simplify execute batch
+
 * **3.0.16**
     * Late clearing of dirty map for POST_UPDATE interceptors
     * Fixes #145 Allow bootstrap CQL script execution for AchillesTestResource and CassandraEmbeddedServer

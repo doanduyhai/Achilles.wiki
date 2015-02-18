@@ -38,7 +38,7 @@ public class UserEntity {
 // For update
 manager.update(user, OptionsBuilder
 		.ifEqualCondition("login","jdoe"),
-		.ifEqualCondition("id",10L));
+		.ifGreaterCondition("id",10L));
 		
 // For delete
 manager.deleteById(UserEntity.class, OptionsBuilder
@@ -46,7 +46,12 @@ manager.deleteById(UserEntity.class, OptionsBuilder
 				
 ```
 
-> Please note that for now only equality comparison is allowed in **Cassandra** for LWT conditions. Should that change in the future, **Achilles** will be updated to support new types of comparison
+In addition to `equalCondition`, you can also use `greaterCondition`, `greaterOrEqualCondition`, `lesserCondition`, 
+`lesserOrEqualCondition` and `notEqualCondition`.
+
+>Please note that non equal conditions are only available since
+**Cassandra 2.1.2**. Those conditions are not supported for prior versions.
+
 
 
 ### LWT Result Listener

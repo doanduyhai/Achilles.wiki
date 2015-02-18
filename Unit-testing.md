@@ -5,14 +5,17 @@ For TDD lovers, **Achilles** comes along with a **JUnit** rule to start an embed
  The rule extends JUnit `ExternalResource` and exposes the following methods:
 
 ```java
-public class AchillesResource
-{
-	public Session getNativeSession();
 
-	public PersistenceManagerFactory getPersistenceManagerFactory();
+    public class AchillesResource
+    {
+        public Session getNativeSession();
 
-	public PersistenceManager getPersistenceManager();
-} 
+        public PersistenceManagerFactory getPersistenceManagerFactory();
+
+        public PersistenceManager getPersistenceManager();
+
+        public ScriptExecutor getScriptExecutor();
+    }
 ```
 
 To obtain a resource, you should use the `AchillesResourceBuilder` builder which exposes the following methods
@@ -82,3 +85,73 @@ DEBUG ACHILLES_DML_STATEMENT@:truncateTable Simple query : [TRUNCATE table1] wit
 </pre>
 
 Please notice the `TRUNCATE table1` query issued **before** and **after** the test for clean up.
+
+### Native session
+
+By calling `getNativeSession()` upon the resource, you can access directly the Session object of the native Java driver. It may be
+useful for triggering manual CQL statement to assert the test results
+
+
+### Script executor
+
+For some tests, we may insert test fixtures before executing the test itself. It can be done programmatically using
+the native `session` object but it can become quickly cumbersome if you have many data to insert.
+
+For those scenarios, **Achilles** exposes a `scriptExecutor` than will handle CQL script execution for you.
+
+> The script executor also support BATCH statements in your CQL scripts
+
+Example:
+
+```java
+
+    @Rule
+    public AchillesResource resource = ...
+
+    private Session session = resource.getNativeSession();
+
+    private ScriptExecutor scriptExecutor = resource.getScriptExecutor();
+
+     @Test
+    public void should_create_chat_room() throws Exception {
+        //Given
+        scriptExecutor.executeScript("insert_data_first.cql");
+
+        //When
+        service.createChatRoom(...);
+
+        //Then
+        ...
+    }
+
+```
+
+In the above example, the script executor takes a string as input, pointing to a CQL script file on the classpath.
+As per Maven convention, it is recommended to put all your test CQL script into the `src/test/resources` folder
+
+The script executor exposes other useful methods to let you execute arbitrary CQL statement as plain text or as Statement object:
+
+```java
+
+    /**
+     * Execute plain text CQL statement and return a native ResultSet
+     */
+    public ResultSet execute(String statement);
+
+    /**
+     * Execute a CQL statement and return a native ResultSet
+     */
+    public ResultSet execute(Statement statement);
+
+    /**
+     * Execute asynchronously a plain text CQL statement and return a future of native ResultSet
+     */
+    public AchillesFuture<ResultSet> executeAsync(String statement);
+
+    /**
+     * Execute asynchronously a CQL statement and return a future of native ResultSet
+     */
+    public AchillesFuture<ResultSet> executeAsync(Statement statement)
+```
+
+

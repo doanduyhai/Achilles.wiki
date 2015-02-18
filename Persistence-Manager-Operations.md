@@ -215,6 +215,8 @@ object. A common pattern is to call `initialize(proxy)` first before removing pr
 
 `<T> T deserializeFromJSON(Class<T> type, String serialized)`: deserialize an object from JSON using the pre-configured or default `Object Mapper`
 
+`@PreDestroy shutDown()`: sends a shutdown signal to the internal Thread pool to clean up resources.
+
 [Insert Strategy]: https://github.com/doanduyhai/Achilles/wiki/Insert-Strategy 
 [Options]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#options
 [Working with proxified entities]: https://github.com/doanduyhai/Achilles/wiki/Working-with-proxified-entities
