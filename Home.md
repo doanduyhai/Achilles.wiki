@@ -40,14 +40,14 @@
 	</thead>
 	<tbody>
 		<tr>
-			<td>3.1.5</td>
-			<td>2.1.4</td>
+			<td>3.1.7</td>
+			<td>2.1.5</td>
 			<td>2.1.3</td>
 		</tr>		
 		<tr>
-			<td>3.0.17</td>
-			<td>2.1.4</td>
-			<td>2.0.12</td>
+			<td>3.0.18</td>
+			<td>2.1.5</td>
+			<td>2.0.13</td>
 		</tr>
     </tbody>
 </table>    
@@ -81,7 +81,7 @@
  3. CGLIB nodep 2.2.2 for proxy building
  4. Jackson core, annotations, databind & module jaxb annotations 2.3.3
  5. org.reflections 0.9.9-RC1
- 6. Guava 15.0 
+ 6. Guava 15.0
  7. slf4j-api 1.7.2
  8. commons-io 2.4
  9. commons-lang3 3.3.2

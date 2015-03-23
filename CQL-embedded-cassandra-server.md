@@ -23,7 +23,9 @@ CassandraEmbeddedServerBuilder
   .withSavedCachesFolder("/home/user/cassandra/saved_caches")
   .cleanDataFilesAtStartup(true)
   .withClusterName("Test Cluster")
-  .withKeyspaceName("achilles_test") 
+  .withKeyspaceName("achilles_test")
+  .withConcurrentReads(16)
+  .withConcurrentWrites(16)
   .withCQLPort(9042)
   .withThriftPort(9160)
   .withStoragePort(7990)
@@ -41,6 +43,8 @@ Most of the parameters are optional, below are the default values:
 * commitLogFolder: target/cassandra_embedded/commitlog
 * savedCachesFolder: target/cassandra_embedded/saved_caches
 * cleanDataFilesAtStartup: true
+* concurrenReads: number of concurrent reads
+* concurrenWrites: number of concurrent writes
 * cqlPort: randomized at runtime
 * thriftPort: randomized at runtime
 * storagePort: randomized at runtime

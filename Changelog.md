@@ -1,4 +1,17 @@
 ## Branch 3.1.x
+* **3.1.7**
+    * Merge from **3.0.18**
+        * Fixes #196 unable to create indexes using CASE_SENSITIVE naming convention
+        * PR #202 Print the Hex string of the 16 first bytes of blob when ACHILLES_DML_STATEMENT is enabled
+            * Adds byte length info when buffer is longer than limit
+            * Enables logging of the first 16 bytes of a blob when ACHILLES_DML_STATEMENT is enabled
+        * PR #201 Upgrades Achilles to work with java-driver 2.1.5
+            * Replaces fromNullable with Opetional.of for non nullable parameters
+        * PR #200 Better thread pool lifecycle management
+            * do not create default thread pool if there is a client-supplied one in config
+            * shutdown the thread pool only if it is the default one
+        * Fixes #197: makes embeddedcassandra configurable for the number of reads/writes threads
+
 * **3.1.4**
     * Upgrade to Java driver version 2.1.4 and Cassandra version 2.1.3
     * Fixes #194 Allow <,<=, >, >= and != for conditional updates using LWT
@@ -51,6 +64,19 @@
     * Migrate Cassandra to 2.1.2
 
 ## Branch 3.0.x
+* **3.0.18**
+    * Upgrade to Cassandra 2.0.13
+    * Fixes #196 unable to create indexes using CASE_SENSITIVE naming convention
+    * PR #202 Print the Hex string of the 16 first bytes of blob when ACHILLES_DML_STATEMENT is enabled
+        * Adds byte length info when buffer is longer than limit
+        * Enables logging of the first 16 bytes of a blob when ACHILLES_DML_STATEMENT is enabled
+    * PR #201 Upgrades Achilles to work with java-driver 2.1.5
+        * Replaces fromNullable with Opetional.of for non nullable parameters
+    * PR #200 Better thread pool lifecycle management
+        * do not create default thread pool if there is a client-supplied one in config
+        * shutdown the thread pool only if it is the default one
+    * Fixes #197: makes embeddedcassandra configurable for the number of reads/writes threads
+
 * **3.0.17**
     * Upgrade to Java driver version 2.1.4 and Cassandra version 2.0.12
     * Fixes #193 Load all counter values at once for clustered counters
