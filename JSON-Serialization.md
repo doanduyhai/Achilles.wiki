@@ -22,7 +22,7 @@
     //Map value encoding
     @Column
     @JSON // or @JSON(value=true)
-    private Map<MyPOJO, String> mapKeyEncoding;
+    private Map<Integer,MyPOJO> mapValueEncoding;
  
 ```
  
