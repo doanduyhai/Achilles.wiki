@@ -1,3 +1,14 @@
+## Branch 3.2.x
+* **3.2.0**
+    * Update Cassandra to version 2.1.5
+    * **BREAKING CHANGE** Fixes #178 insert() API should return void ..., remove refresh() API
+    * **BREAKING CHANGE** Fixes #168, #179 and #210 Return proxy on request and not by default
+    * Merge from **3.0.19**
+        * Fixes #211 Should not print bound values if ACHILLES_DML_STATEMENT log/DEBUG log on entity is not active
+        * Fixes #208 Add 'close'/'shutdown' method for AsyncManager
+        * Fixes #207 Null Pointer Exception for usecase: LWP +Embedded Id
+        * PR #205 lazy creation of bound statements
+
 ## Branch 3.1.x
 * **3.1.7**
     * Merge from **3.0.18**
@@ -64,6 +75,12 @@
     * Migrate Cassandra to 2.1.2
 
 ## Branch 3.0.x
+* **3.0.19**
+    * Fixes #211 Should not print bound values if ACHILLES_DML_STATEMENT log/DEBUG log on entity is not active
+    * Fixes #208 Add 'close'/'shutdown' method for AsyncManager
+    * Fixes #207 Null Pointer Exception for usecase: LWP +Embedded Id
+    * PR #205 lazy creation of bound statements
+    
 * **3.0.18**
     * Upgrade to Cassandra 2.0.13
     * Fixes #196 unable to create indexes using CASE_SENSITIVE naming convention
