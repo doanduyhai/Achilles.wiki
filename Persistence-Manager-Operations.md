@@ -1,9 +1,9 @@
 Below is a list of operations supported by **Achilles** `PersistenceManager`:
 
 ### Insert transient entity
-`<T> T insert(T entity)` : insert a transient entity and return a proxified entity.
+`<T> void insert(T entity)` : insert a transient entity.
 
-`<T> T insert(T entity, Options options)` : insert an entity with the given **options**. More details on **[Options]**
+`<T> void insert(T entity, Options options)` : insert an entity with the given **options**. More details on **[Options]**
 
 
 Using InsertStrategy.ALL_FIELDS, if you insert twice two instances of the same entity class and same primary key, all previous values will be removed or replaced by new ones
@@ -11,27 +11,29 @@ Using InsertStrategy.ALL_FIELDS, if you insert twice two instances of the same e
 Example is better than words
 
 ```java
-@Entity 
-public class UserEntity 
-{
-    //Default constructor
-    public UserEntity() {}
+
+    @Entity 
+    public class UserEntity 
+    {
+        //Default constructor
+        public UserEntity() {}
+        
+        //First constructor with login
+        public UserEntity(Long userId,String login)
+        {
+            ...
+        }
     
-    //First constructor with login
-    public UserEntity(Long userId,String login)
-    {
-        ...
-    }
-
-    //Second constructor more comprehensive
-    public UserEntity(Long userId,String login,String firstname,String lastname,Long age)
-    {
-        ...
-    }
-}    
-
-manager.insert(new UserEntity(10L,"jdoe","John","Doe",32));
-manager.insert(new UserEntity(10L,"pnewton"));
+        //Second constructor more comprehensive
+        public UserEntity(Long userId,String login,String firstname,String lastname,Long age)
+        {
+            ...
+        }
+    }    
+    
+    manager.insert(new UserEntity(10L,"jdoe","John","Doe",32));
+    manager.insert(new UserEntity(10L,"pnewton"));
+    
 ```
 
  After the second `manager.insert()`, the `UserEntity` table will contain only 2 values : `userId` and `login`. Setting a value to **null** is equivalent to removing the corresponding column in Cassandra.
@@ -60,15 +62,22 @@ See **[Insert Strategy]** for more details
 <br/>
 
 ### Update for modifications
-`update(Object entity)`: update the state of a *managed* entity. Flush the changes to **Cassandra** 
+`update(Object entity)`: update the state of a *proxified* entity. Flush the changes to **Cassandra** 
 
 Example:
 
 ```java
-    User user = manager.find(User.class,1L);
-    user.setFirstname("DuyHai");
 
-    manager.update(user);
+    User proxifiedUser = manager.find(User.class,1L,OptionsBuilder.withProxy());
+    proxifiedUser.setFirstname("DuyHai");
+
+    manager.update(proxifiedUser);
+    
+    // Or
+    User proxy = manager.forUpdate(User.class,1L);
+    proxy.setFirstname("DuyHai");
+    
+    manager.update(proxy);
 ```
 
 <br/>
@@ -85,27 +94,30 @@ In the below example, we want to add a TTL to the `firstname` property of an use
 Example:
 
 ```java
+
     User user = new User();
     user.setId(10L);
     user.setLastname("DOAN");
     user.setFirstname("DuyHai");
 
-    User managedUser = manager.insert(user);
+    manager.insert(user);
+    
+    User proxy = manager.forUpdate(User.class, 10L); 
 
     // Make firstname dirty by setting the same value
-    managedUser.setFirstname(managedUser.getFirstname());
+    proxy.setFirstname(managedUser.getFirstname());
 
     // Apply change to firstname with ttl = 2 secs
-   manager.update(managedUser,OptionsBuilder.withTtl(2));
+    manager.update(proxy,OptionsBuilder.withTtl(2));
 
     // Wait 3 secs
     Thread.sleep(3000);
 
     // Reload user state from Cassandra
-    manager.refresh(managedUser);
+    User reloadedUser = manager.find(User.class, 10L);
 
     // The firstname property now is null because it has expired due to 2secs ttl
-    assertTrue(managedUser.getFirstname() == null);
+    assertTrue(reloadedUser.getFirstname() == null);
 ```
 
 <br/>
@@ -167,17 +179,6 @@ For more details, please check **[Direct Update Proxy]**
 `find(Class<T> clazz,Object primaryKey)`: find an entity by its primary key. Quite straightforward. The returned entity is in *managed* state
 
 `find(Class<T> clazz,Object primaryKey, Options options)`: find an entity by its primary key using the given **options**. Only Consistency level is used. All other values are ignored if set. More details on **[Options]**
-
-### Refreshing managed entities
-`refresh(Object entity)`: refresh a *managed* etity. If the entity is *transient*, the methods will raise an **IllegalStateException**.
- 
-> Behind the scene, **Achilles** will reload the entity from **Cassandra**. 
-
-
-<br/>
-`refresh(Object entity, Options options)`: same as _refresh(Object entity)_ but using the given **options**.
-
-<br/>
 
 ### Initialization and proxy removal
  The following methods are useful for dealing with proxified entities

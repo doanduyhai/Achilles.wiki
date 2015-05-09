@@ -15,23 +15,25 @@
  The builder API:
 
 ```java
-CassandraEmbeddedServerBuilder
-  .withEntityPackages("test") || noEntityPackages()
-  .withClusterName("Test Cluster")
-  .withDataFolder("/home/user/cassandra/data")
-  .withCommitLogFolder("/home/user/cassandra/commitlog")
-  .withSavedCachesFolder("/home/user/cassandra/saved_caches")
-  .cleanDataFilesAtStartup(true)
-  .withClusterName("Test Cluster")
-  .withKeyspaceName("achilles_test")
-  .withConcurrentReads(16)
-  .withConcurrentWrites(16)
-  .withCQLPort(9042)
-  .withThriftPort(9160)
-  .withStoragePort(7990)
-  .withStorageSSLPort(7999)
-  .withDurableWrite(true)
-  .buildNativeSessionOnly() || buildPersistenceManagerFactory() || buildPersistenceManager();
+
+	CassandraEmbeddedServerBuilder
+	.withEntityPackages("test") || noEntityPackages()
+	.withClusterName("Test Cluster")
+	.withDataFolder("/home/user/cassandra/data")
+	.withCommitLogFolder("/home/user/cassandra/commitlog")
+	.withSavedCachesFolder("/home/user/cassandra/saved_caches")
+	.cleanDataFilesAtStartup(true)
+	.withClusterName("Test Cluster")
+	.withKeyspaceName("achilles_test")
+	.withConcurrentReads(16)
+	.withConcurrentWrites(16)
+	.withCQLPort(9042)
+	.withThriftPort(9160)
+	.withStoragePort(7990)
+	.withStorageSSLPort(7999)
+	.withDurableWrite(true)
+	.buildNativeSessionOnly() || buildPersistenceManagerFactory() || buildPersistenceManager();
+	
 ```
 
 Most of the parameters are optional, below are the default values:
@@ -63,26 +65,28 @@ Example is better than words:
 
 ```java
 
-PersistenceManagerFactory factory1 = CassandraEmbeddedServerBuilder
-  .withEntityPackages("my.entity.package1")
-  .withKeyspaceName("keyspace1")
-  .withScript("startup_script1.cql")
-  .buildPersistenceManagerFactory();
+	PersistenceManagerFactory factory1 = CassandraEmbeddedServerBuilder
+	  .withEntityPackages("my.entity.package1")
+	  .withKeyspaceName("keyspace1")
+	  .withScript("startup_script1.cql")
+	  .buildPersistenceManagerFactory();
 
-PersistenceManagerFactory factory2 = CassandraEmbeddedServerBuilder
-  .withEntityPackages("my.entity.package2")
-  .withKeyspaceName("keyspace2")
-  .withScript("startup_script2.cql")
-  .buildPersistenceManagerFactory();
+	
+	PersistenceManagerFactory factory2 = CassandraEmbeddedServerBuilder
+	  .withEntityPackages("my.entity.package2")
+	  .withKeyspaceName("keyspace2")
+	  .withScript("startup_script2.cql")
+	  .buildPersistenceManagerFactory();
+	
+	PersistenceManagerFactory factory3 = CassandraEmbeddedServerBuilder
+	  .withEntityPackages("my.entity.package1")
+	  .withKeyspaceName("keyspace1")
+	  .withScript("startup_script3.cql")
+	  .buildPersistenceManagerFactory();
+	
+	assertThat(factory1).isNotEqualTo(factory2);
+	assertThat(factory1).isEqualTo(factory3);
 
-PersistenceManagerFactory factory3 = CassandraEmbeddedServerBuilder
-  .withEntityPackages("my.entity.package1")
-  .withKeyspaceName("keyspace1")
-  .withScript("startup_script3.cql")
-  .buildPersistenceManagerFactory();
-
-assertThat(factory1).isNotEqualTo(factory2);
-assertThat(factory1).isEqualTo(factory3);
 ```
 
 [AchillesResourceBuilder]: https://github.com/doanduyhai/Achilles/wiki/Unit-testing#usage

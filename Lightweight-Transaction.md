@@ -5,7 +5,8 @@
 To insert an entity if it does not exist (using the _IF NOT EXISTS_ clause in **CQL**), you can use **`OptionsBuilder.ifNotExists()`** as shown below
 
 ```java
- manager.insert(new MyEntity(...), OptionsBuilder.ifNotExists());
+
+	manager.insert(new MyEntity(...), OptionsBuilder.ifNotExists());
 ```
 
 ### LWT for deletions
@@ -13,7 +14,8 @@ To insert an entity if it does not exist (using the _IF NOT EXISTS_ clause in **
 To delete an entity if it already exists (using the _IF EXISTS_ clause in **CQL**), you can use **`OptionsBuilder.ifExists()`** as shown below
 
 ```java
- manager.deleteById(MyEntity.class, primaryKey, OptionsBuilder.ifExists());
+
+	manager.deleteById(MyEntity.class, primaryKey, OptionsBuilder.ifExists());
 ```
 
 ### LWT for conditional updates or deletions
@@ -21,29 +23,30 @@ To delete an entity if it already exists (using the _IF EXISTS_ clause in **CQL*
 For conditional LWT updates, you can inject as many **[LWTCondition]** as needed using the **`OptionsBuilder.ifEqualCondition()`** API. 
 
 ```java
-@Entity(table = "user")
-public class UserEntity {
-	@PartitionKey
-	private Long id;
+	
+	@Entity(table = "user")
+	public class UserEntity {
+		@PartitionKey
+		private Long id;
+	
+		@Column
+		private String login;
+	
+		@Column
+		private String name;
+	}
 
-	@Column
-	private String login;
-
-	@Column
-	private String name;
-}
-
-... 
-
-// For update
-manager.update(user, OptionsBuilder
-		.ifEqualCondition("login","jdoe"),
-		.ifGreaterCondition("id",10L));
-		
-// For delete
-manager.deleteById(UserEntity.class, OptionsBuilder
-		.ifEqualCondition("login","jdoe"));
-				
+	... 
+	
+	// For update
+	manager.update(user, OptionsBuilder
+			.ifEqualCondition("login","jdoe"),
+			.ifGreaterCondition("id",10L));
+			
+	// For delete
+	manager.deleteById(UserEntity.class, OptionsBuilder
+			.ifEqualCondition("login","jdoe"));
+					
 ```
 
 In addition to `equalCondition`, you can also use `greaterCondition`, `greaterOrEqualCondition`, `lesserCondition`, 
@@ -60,34 +63,35 @@ To have tighter control on LWT updates or inserts, **Achilles** lets you inject 
 
 ```java
 
-LWTResultListener lwtListener = new LWTResultListener() {
+	LWTResultListener lwtListener = new LWTResultListener() {
 
-	public void onSuccess() {
-		// Do something on success
-	}
-
-	public void onError(LWTResult lwtResult) {
-	
-		//Get type of LWT operation that fails
-		LWTResult.Operation operation = lwtResult.operation();
-		
-		// Print out current values
-		TypedMap currentValues = lwtResult.currentValues(); 
-		for(Entry<String,Object> entry: currentValues.entrySet()) {
-			System.out.println(String.format("%s = %s",entry.getKey(), entry.getValue()));			
+		public void onSuccess() {
+			// Do something on success
 		}
-	}
-};
+	
+		public void onError(LWTResult lwtResult) {
+		
+			//Get type of LWT operation that fails
+			LWTResult.Operation operation = lwtResult.operation();
+			
+			// Print out current values
+			TypedMap currentValues = lwtResult.currentValues(); 
+			for(Entry<String,Object> entry: currentValues.entrySet()) {
+				System.out.println(String.format("%s = %s",entry.getKey(), entry.getValue()));			
+			}
+		}
+	};
 
-manager.update(user, OptionsBuilder
-		.ifEqualCondition("login","jdoe"),
-		.lwtResultListener(lwtListener));
+	manager.update(user, OptionsBuilder
+			.ifEqualCondition("login","jdoe"),
+			.lwtResultListener(lwtListener));
 ```
 
 Let's take a concrete example. Suppose you have inserted in the `user` table the following data:
 
 ```sql
-INSERT INTO user(id,login,name) VALUES(10,'johndoe','John DOE');
+
+	INSERT INTO user(id,login,name) VALUES(10,'johndoe','John DOE');
 ```
 
 Now you try to update with `OptionsBuilder.lwtEqualCondition("login","jdoe")`
@@ -142,9 +146,9 @@ To use **LOCAL_SERIAL** consistency in a multi data-center infrastructure instea
   
 ```java
 
-manager.update(user, OptionsBuilder
-		.ifEqualCondition("login","jdoe")
-		.lwtLocalSerial());
+	manager.update(user, OptionsBuilder
+			.ifEqualCondition("login","jdoe")
+			.lwtLocalSerial());
 		  
 ```  
  

@@ -24,7 +24,10 @@ class="info.archinnov.achilles.integration.spring.PersistenceManagerFactoryBean"
 
  For those who configure their beans through Java code, you need to configure the `PersistenceManager` manually. Sample configuration file is provided: `info.archinnov.achilles.integration.spring.PersistenceManagerJavaConfigSample`
 
+> WARNING: the below code is just a SAMPLE. You need to adapt it with your own configuration. Just copying-pasting won't work
+
 ```java
+
 import static info.archinnov.achilles.configuration.ConfigurationParameters.*;
 ...
 @Configuration
@@ -111,11 +114,12 @@ achilles.ddl.force.table.creation = true
  Once the factory is configured, either with XML or java config, you just need to inject it in the target service:
 
 ```java
-public class MyService {
-
-	@Inject
-	private PersistenceManager manager;
-	
-	...
-}
+    
+    public class MyService {
+    
+        @Inject
+        private PersistenceManager manager;
+        
+        ...
+    }
 ```

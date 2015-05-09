@@ -1,27 +1,28 @@
 Let's consider the following entity for all the below examples:
 
 ```java
-@Entity
-public class User
-{
-    @PartitionKey
-    private Long userId;
-
-    @Column
-    private String firstname;
-
-    @Column
-    private String lastname;
-
-    @Column
-    private Counter tweetCount;
-
-    public User(){}
-
-    public User(Long userId, String firstname, String lastname){...}
-
-    public User(Long userId, String firstname, String lastname, Counter tweetCount){...}
-}
+	
+	@Entity
+	public class User
+	{
+		@PartitionKey
+		private Long userId;
+	
+		@Column
+		private String firstname;
+	
+		@Column
+		private String lastname;
+	
+		@Column
+		private Counter tweetCount;
+	
+		public User(){}
+	
+		public User(Long userId, String firstname, String lastname){...}
+	
+		public User(Long userId, String firstname, String lastname, Counter tweetCount){...}
+	}
 ```
 
 <br/>
@@ -33,12 +34,13 @@ public class User
 
 <br/>
 ## Updating an entity
-### Updating a managed entity
+### Updating a proxified entity using `find()
 
 ```java
-	User user = manager.find(User.class,10L);
-	user.setFirstname("Jonathan");
-	manager.update(user);
+	
+	User proxifiedUser = manager.find(User.class,10L` OptionsBuilder.withProxy());
+	proxifiedUser.setFirstname("Jonathan");
+	manager.update(proxifiedUser);
 ```
  
  The drawback of the above update is the need to load the entity before updating it (the dreadful **read-before-write** pattern). However it has the benefit to guarantee you that **the entity you are updating does really exist**.
@@ -48,18 +50,19 @@ public class User
 ### Direct update
 
 ```java
-	User user = manager.forUpdate(User.class,10L);
-	user.setFirstname("Jonathan");
-	manager.update(user);
+
+	User proxy = manager.forUpdate(User.class,10L);
+	proxy.setFirstname("Jonathan");
+	manager.update(proxy);
 ```
 
- Unlike `find()`, `forUpdate()` does not hit the database. **Achilles** simply instantiates a new `User` object, sets the primary key and returns a proxified version of the entity to you. Upon call to `update()`, **Achilles** updates the firstname.
+ Unlike `find(...,...,OptionsBuilder.withProxy())`, `forUpdate()` does not hit the database. **Achilles** simply instantiates a new `User` object, sets the primary key and returns a proxified version of the entity to you. Upon call to `update()`, **Achilles** updates the firstname.
 
  If you are sure that you entity does exist in Cassandra, prefer `forUpdate()` to `find()`
 
 <br/>
 ## Deleting an entity
-### Deleting a managed entity
+### Deleting an entity
 
 ```java
 	User user = manager.find(User.class,10L);
@@ -74,11 +77,11 @@ public class User
 
 <br/>
 ## Deleting a property for an entity
-### From a managed entity
+### From a proxified entity
 
 ```java
 
-    User user = manager.find(User.class,10L);
+    User user = manager.find(User.class,10L, OptionsBuilder.withProxy());
 
     // Delete the bio, activate dirty checking here
     user.setBiography(null);
@@ -106,30 +109,31 @@ public class User
  For all examples in this section, let's consider the following clustered entity representing a tweet line
 
 ```java
-@Entity
-public class TweetLine
-{
-	@CompoundPrimaryKey
-	private TweetKey id;
 
-	@Column
-	private String content;
-
-	public static class TweetKey
+	@Entity
+	public class TweetLine
 	{
-		@PartitionKey
-		private Long userId;
-
-		@ClusteringColumn(1)
-		LineType type;
-
-		@ClusteringColumn(2)
-		UUID tweetId;
+		@CompoundPrimaryKey
+		private TweetKey id;
+	
+		@Column
+		private String content;
+	
+		public static class TweetKey
+		{
+			@PartitionKey
+			private Long userId;
+	
+			@ClusteringColumn(1)
+			LineType type;
+	
+			@ClusteringColumn(2)
+			UUID tweetId;
+		}
+	
+		public static enum LineType
+		{ USERLINE, TIMELINE, FAVORITELINE, MENTIONLINE}
 	}
-
-	public static enum LineType
-	{ USERLINE, TIMELINE, FAVORITELINE, MENTIONLINE}
-}
 ```
 
 ### Find by partition key and clustering keys
@@ -137,14 +141,15 @@ public class TweetLine
  Get the last 10 tweets from timeline, starting from tweet with lastUUID
 
 ```java
-List<TweetLine> tweets = manager.sliceQuery(TweetLine.class)
-    .forSelect()
-    .withPartitionComponents(10L)
-    .fromClusterings(LineType.TIMELINE,lastUUID)
-    .toClusterings(LineType.TIMELINE)
-    .orderByDescending()
-    .limit(10)
-    .get();
+
+	List<TweetLine> tweets = manager.sliceQuery(TweetLine.class)
+		.forSelect()
+		.withPartitionComponents(10L)
+		.fromClusterings(LineType.TIMELINE,lastUUID)
+		.toClusterings(LineType.TIMELINE)
+		.orderByDescending()
+		.limit(10)
+		.get();
 ```
 
 ### Iterating through a large set of entities
@@ -152,19 +157,20 @@ List<TweetLine> tweets = manager.sliceQuery(TweetLine.class)
  Fetch all timeline tweets by batch of 100 tweets
  
 ```java
-Iterator<TweetLine> iterator = manager.sliceQuery(TweetLine.class)
-    .forIteration()
-    .withPartitionComponents(10L)
-    .fromClusterings(LineType.TIMELINE,lastUUID)
-    .toClusterings(LineType.TIMELINE)
-    .orderByDescending()
-    .iterator(100);
-
-while(iterator.hasNext())
-{
-	TweetLine timelineTweet = iterator.next();
-	...
-}		
+	
+	Iterator<TweetLine> iterator = manager.sliceQuery(TweetLine.class)
+		.forIteration()
+		.withPartitionComponents(10L)
+		.fromClusterings(LineType.TIMELINE,lastUUID)
+		.toClusterings(LineType.TIMELINE)
+		.orderByDescending()
+		.iterator(100);
+	
+	while(iterator.hasNext())
+	{
+		TweetLine timelineTweet = iterator.next();
+		...
+	}		
 ```
 
 ### Removing clustered entities  
@@ -172,10 +178,11 @@ while(iterator.hasNext())
 Removing all timeline tweets
 
 ```java
-manager.sliceQuery(TweetLine.class)
-  .forDeletion()
-  .withPartitionComponents(10L)
-  .deleteMatching(LineType.TIMELINE);
+	
+	manager.sliceQuery(TweetLine.class)
+	  .forDeletion()
+	  .withPartitionComponents(10L)
+	  .deleteMatching(LineType.TIMELINE);
 ```
 
 > Right now, due some technical limitation on the protocol side (internally it's feasible) it is not possible to perform range deletion. This limitation may be lifted in a near future when the native protocol will support range deletion.
@@ -185,8 +192,8 @@ manager.sliceQuery(TweetLine.class)
 ## Querying Cassandra
 ### Native query
 ```java
-	List<Map<String,Object>> rows = manager.nativeQuery(
-					"SELECT firstname,lastname FROM user LIMIT 100");
+
+	List<Map<String,Object>> rows = manager.nativeQuery("SELECT firstname,lastname FROM user LIMIT 100");
 	
 	for(Map<String,Object> row : rows)
 	{
@@ -200,18 +207,21 @@ manager.sliceQuery(TweetLine.class)
 
 ### Typed query
 ```java
-	List<User> users = manager.typedQuery(User.class,
-				"SELECT userId,firstname,lastname FROM user LIMIT 100");
+	
+	List<User> users = manager.typedQuery(User.class,"SELECT userId,firstname,lastname FROM user LIMIT 100");
 	
 	for(User user : user)
 	{
 		...
 	}
 ```
- Please note that the **Typed Query** returned _managed_ instanced of the entities. Thus the **primary key/compound primary keys/select * should be present in the query string**.
+ Please note that the **Typed Query** returned _transient_ instanced of the entities. 
+ 
+>The **primary key/compound primary keys/select * should be present in the query string**.
 
-### Raw typed query
+### Proxified typed query
 ```java
+	
 	List<User> users = manager.rawTypedQuery(User.class,
 					"SELECT firstname,lastname FROM user LIMIT 100");
 	
@@ -220,24 +230,26 @@ manager.sliceQuery(TweetLine.class)
 		...
 	}
 ```
-Similar to **Typed Query**, except that the results are transient entities. Consequently the restriction on mandatory primary key columns in the query string is lifted.
+Similar to **Typed Query**, except that the results are **proxified** entities.
 
 <br/>
 ## Working with consistency
 ### Defining consistency statically
 
 ```java
-@Entity
-@Consistency(read=ConsistecyLevel.ONE,write=ConsistencyLevel.QUORUM)
-public class User
-{
-	...
-}
+	
+	@Entity
+	@Consistency(read=ConsistecyLevel.ONE,write=ConsistencyLevel.QUORUM)
+	public class User
+	{
+		...
+	}
 ```
 ### Setting consistency level at runtime
 
 **Write consistency**
 ```java
+	  
 	  manager.insert(new User(10L,"John","DOE"), 
 		OptionsBuilder.withConsistency(ConsistencyLevel.QUORUM));
 ```
@@ -245,12 +257,14 @@ public class User
 or
 
 ```java
+	  
 	  manager.update(managedUser,
 		OptionsBuilder.withConsistency(ConsistencyLevel.QUORUM));
 ```
 <br/>
 **Read consistency**
 ```java
+	
 	User user = manager.find(User.class,10L,
 	OptionsBuilder.withConsistency(ConsistencyLevel.QUORUM));
 ```
@@ -258,6 +272,7 @@ or
 or
 
 ```java
+	
 	User user = manager.forUpdate(User.class,10L,
 	OptionsBuilder.withConsistency(ConsistencyLevel.QUORUM));
 ```
@@ -270,6 +285,7 @@ Check **[OptionsBuilder]** for more details on available settings.
 ## Working with TTL
 ### Setting TTL on an entity
 ```java
+	  
 	  manager.insert(new User(10L,"John","DOE"),
 		OptionsBuilder.withTtl(150)); // Expire in 150 secs
 ```
@@ -294,9 +310,10 @@ Check **[OptionsBuilder]** for more details on available settings.
 ## Working with Timestamp
 ### Setting Timestamp on an entity
 ```java
+	
 	// Set timestamp value on the all fields of User entity
     manager.insert(new User(10L,"John","DOE"), 
-    OptionsBuilder.withTimestamp(1357949499999L)); 
+    	OptionsBuilder.withTimestamp(1357949499999L)); 
 ```
 
 ### Setting Timestamp on individual field
@@ -319,7 +336,8 @@ Check **[OptionsBuilder]** for more details on available settings.
 To insert an entity if it does not exist (using the _IF NOT EXISTS_ clause in **CQL**), you can use **`OptionsBuilder.ifNotExists()`** as shown below
 
 ```java
- manager.insert(new MyEntity(...), OptionsBuilder.ifNotExists());
+
+	manager.insert(new MyEntity(...), OptionsBuilder.ifNotExists());
 ```
 
 ### For deletion
@@ -327,7 +345,8 @@ To insert an entity if it does not exist (using the _IF NOT EXISTS_ clause in **
 To delete an entity if it already exists (using the _IF EXISTS_ clause in **CQL**), you can use **`OptionsBuilder.ifExists()`** as shown below
 
 ```java
- manager.deleteById(MyEntity.class, primaryKey, OptionsBuilder.ifExists());
+
+	manager.deleteById(MyEntity.class, primaryKey, OptionsBuilder.ifExists());
 ```
 
 ### For conditional update or delete
@@ -335,29 +354,32 @@ To delete an entity if it already exists (using the _IF EXISTS_ clause in **CQL*
 For conditional LWT updates, you can inject as many **[LWTCondition]** as needed using the **`OptionsBuilder.ifEqualCondition()`** API. 
 
 ```java
-@Entity(table = "user")
-public class UserEntity {
-	@PartitionKey
-	private Long id;
-
-	@Column
-	private String login;
-
-	@Column
-	private String name;
-}
-
-... 
-
-// For update
-manager.update(user, OptionsBuilder
-		.ifEqualCondition("login","jdoe"),
-		.ifEqualCondition("id",10L));
-		
-// For delete
-manager.deleteById(UserEntity.class, OptionsBuilder
-		.ifEqualCondition("login","jdoe"));
-		
+	
+	@Entity(table = "user")
+	public class UserEntity {
+		@PartitionKey
+		private Long id;
+	
+		@Column
+		private String login;
+	
+		@Column
+		private String name;
+	}
+	
+	... 
+	
+	UserEntity proxy = manager.forUpdate(UserEntity.class, 10L);
+	
+	// For update
+	manager.update(proxy, OptionsBuilder
+			.ifEqualCondition("login","jdoe"),
+			.ifEqualCondition("id",10L));
+			
+	// For delete
+	manager.deleteById(UserEntity.class, 10L, 
+		OptionsBuilder.ifEqualCondition("login","jdoe"));
+			
 ```
 
 ### LWT Result Listener
@@ -366,28 +388,30 @@ To have tighter control on LWT updates, inserts or deletes, **Achilles** lets yo
 
 ```java
 
-LWTResultListener lwtListener = new LWTResultListener() {
-
-	public void onSuccess() {
-		// Do something on success
-	}
-
-	public void onError(LWTResult lwtResult) {
+	LWTResultListener lwtListener = new LWTResultListener() {
 	
-		//Get type of LWT operation that fails
-		LWTResult.Operation operation = lwtResult.operation();
-		
-		// Print out current values
-		TypedMap currentValues = lwtResult.currentValues(); 
-		for(Entry<String,Object> entry: currentValues.entrySet()) {
-			System.out.println(String.format("%s = %s",entry.getKey(), entry.getValue()));			
+		public void onSuccess() {
+			// Do something on success
 		}
-	}
-};
-
-manager.update(user, OptionsBuilder
-		.ifEqualCondition("login","jdoe")
-		.lwtResultListener(lwtListener));
+	
+		public void onError(LWTResult lwtResult) {
+		
+			//Get type of LWT operation that fails
+			LWTResult.Operation operation = lwtResult.operation();
+			
+			// Print out current values
+			TypedMap currentValues = lwtResult.currentValues(); 
+			for(Entry<String,Object> entry: currentValues.entrySet()) {
+				System.out.println(String.format("%s = %s",entry.getKey(), entry.getValue()));			
+			}
+		}
+	};
+	
+	UserEntity proxy = manager.forUpdate(UserEntity.class, 10L);
+	
+	manager.update(proxy, OptionsBuilder
+			.ifEqualCondition("login","jdoe")
+			.lwtResultListener(lwtListener));
 ```
 
 ### LWT Serial Consistency
@@ -397,9 +421,11 @@ To use **LOCAL_SERIAL** consistency in a multi data-center infrastructure instea
   
 ```java
 
-manager.update(user, OptionsBuilder
-		.ifEqualCondition("login","jdoe")
-		.lwtLocalSerial());
+	UserEntity proxy = manager.forUpdate(UserEntity.class, 10L);
+
+	manager.update(proxy, OptionsBuilder
+			.ifEqualCondition("login","jdoe")
+			.lwtLocalSerial());
 		  
 ```  
 
@@ -408,6 +434,7 @@ manager.update(user, OptionsBuilder
 Of course it is possible to specify the TTL value, timestamp and/or consistency level at the same time:
 
 ```java
+	
 	manager.insert(new User(10L,"John","DOE"), 	 
       OptionsBuilder.withConsistency(QUORUM)
                 .ttl(10)
@@ -417,7 +444,10 @@ Of course it is possible to specify the TTL value, timestamp and/or consistency 
 or
 
 ```java
-	manager.update(managedUser, OptionsBuilder
+
+	UserEntity proxy = manager.forUpdate(UserEntity.class, 10L);
+	
+	manager.update(proxy, OptionsBuilder
 	            .ifEqualCondition("login","jdoe")
                 .withConsistency(QUORUM)
                 .ttl(10)
@@ -431,28 +461,33 @@ Check **[OptionsBuilder]** for more details on available settings.
 ### Inserting a new counter value
 
 ```java
+	
 	// Creating new user John DOE with 13 tweets
 	manager.insert(new User(10L,"John","DOE",CounterBuilder.incr(13L)));
 ```
 
-### Updating counter value from managed entity
+### Updating counter value from proxified entity
 ```java
-	User managedUser = manager.find(User.class,10L);
+	
+	User proxifiedUser = manager.find(User.class, 10L, OptionsBuilder.withProxy());
 
 	// Increment tweet count by 2
-	managedUser.getTweetCount().incr(2L);
+	proxifiedUser.getTweetCount().incr(2L);
 
-  manager.update(managedUser);
+	manager.update(proxifiedUser);
+  	
 ```
 
 ### Direct update of counter value
 ```java
-	User user = manager.forUpdate(User.class,10L);
+	
+	User proxy = manager.forUpdate(User.class,10L);
 
 	// Increment tweet count by 2
-	user.getTweetCount().incr(2L);
+	proxy.getTweetCount().incr(2L);
 
-  manager.update(managedUser);
+	manager.update(proxy);
+  	
 ```
  Again, direct update using `forUpdate()` is much more efficient than the `find()` version
 
@@ -477,10 +512,11 @@ For more details, check **[Asynchronous Operations]**
 <br/>
 ## Removing proxies from entities
 ```java
-	User managedUser = manager.find(User.class,10L);
+
+	User proxifiedUser = manager.find(User.class, 10L, OptionsBuilder.withProxy());
 
 	// Transient instance of User entity
-	User transient = manager.removeProxy(managedUser);
+	User transient = manager.removeProxy(proxifiedUser);
 ```
 
  The `removeProxy()` method also accept `List` or `Set` of entities as argument

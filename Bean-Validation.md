@@ -20,34 +20,35 @@
 Below is an example of such interceptor:
 
 ```java
-public class Entity {
-	@PartitionKey
-	private Long id;
 
-	@Column
-	@NotNull(groups = CustomValidationGroup.class)
-	private String name;
-}
-
-public static class CustomValidationInterceptor implements Interceptor<Entity> {
-
-	private final Validator validator;
-
-	public CustomValidationInterceptor(Validator validator) {
-		this.validator = validator;
+	public class Entity {
+		@PartitionKey
+		private Long id;
+	
+		@Column
+		@NotNull(groups = CustomValidationGroup.class)
+		private String name;
 	}
-
-	@Override
-	public void onEvent(Entity entity) {
-		Set<ConstraintViolation<Entity>> violations = validator.validate(entity,CustomValidationGroup.class);
-		...
+	
+	public static class CustomValidationInterceptor implements Interceptor<Entity> {
+	
+		private final Validator validator;
+	
+		public CustomValidationInterceptor(Validator validator) {
+			this.validator = validator;
+		}
+	
+		@Override
+		public void onEvent(Entity entity) {
+			Set<ConstraintViolation<Entity>> violations = validator.validate(entity,CustomValidationGroup.class);
+			...
+		}
+	
+		@Override
+		public List<Event> events() {
+			return asList(PRE_INSERT, PRE_UPDATE);
+		}
 	}
-
-	@Override
-	public List<Event> events() {
-		return asList(PRE_INSERT, PRE_UPDATE);
-	}
-}
 ```
 
 <br/> 

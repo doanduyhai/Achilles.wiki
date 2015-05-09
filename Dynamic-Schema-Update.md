@@ -20,17 +20,17 @@ Example:
 
 ```java
 
-Cluster cluster = ...;
-
-Map<String,Boolean> schemaUpdateForTables = new HashMap<>();
-
-schemaUpdateForTables.put("user",false);
-schemaUpdateForTables.put("preferences",true);
-
-PersistenceManagerFactoryBuilder.builder(cluser)
-  .enableSchemaUpdateForTables(schemaUpdateForTables)
-  ...
-  .build();
+    Cluster cluster = ...;
+    
+    Map<String,Boolean> schemaUpdateForTables = new HashMap<>();
+    
+    schemaUpdateForTables.put("user",false);
+    schemaUpdateForTables.put("preferences",true);
+    
+    PersistenceManagerFactoryBuilder.builder(cluser)
+      .enableSchemaUpdateForTables(schemaUpdateForTables)
+      ...
+      .build();
 ```
 
 Logs at runtime:

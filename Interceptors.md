@@ -83,19 +83,20 @@ The `List<Event> events()` method defines a list of events this interceptor will
 Example:
 
 ```java
-public class UserInterceptor extends Interceptor<User> 
-{
 
-	public void onEvent(User entity) {
-		if(entity.getBiography() == null) {
-			entity.setBiography("TO DO");
-		}
+	public class UserInterceptor extends Interceptor<User> 
+	{
+	
+	    public void onEvent(User entity) {
+	        if(entity.getBiography() == null) {
+	            entity.setBiography("TO DO");
+	        }
+	    }
+	
+	    public List<Event> events() {
+	        return Arrays.asList(PRE_INSERT,PRE_UPDATE);
+	    }
 	}
-
-	public List<Event> events() {
-		return Arrays.asList(PRE_INSERT,PRE_UPDATE);
-	}
-}
 ```
 
 The above `UserInterceptor` will update the biography to "TO DO" if it is not set before updating/saving the entity.
@@ -106,6 +107,7 @@ The above `UserInterceptor` will update the biography to "TO DO" if it is not se
 To register your interceptors with **Achilles**, you should pass them as parameter to the configuration parameter map:
 
 ```java
+	
 	...
 	List<Interceptor<?>> interceptors = Arrays.asList(userInterceptor); 
 	configMap.put(EVENT_INTERCEPTORS,interceptors);
@@ -137,15 +139,17 @@ For a batch context, since flushing is done only when `endBatch()` is called, in
 Clarifying example:
 
 ```java
+	
 	batch.startBatch();
 
 	// PRE_INSERT and POST_INSERT interceptors detected, if any, but not invoked
-	User managedUser =  batch.insert(new User(10L));
+	batch.insert(new User(10L));
 
-	managedUser.setAge(24L);
+    User proxy = manager.forUpdate(User.class, 10L);    
+	proxy.setAge(24L);
 
 	// PRE_UPDATE and POST_UPDATE interceptors detected, but not invoked
-	batch.update(managedUser);
+	batch.update(proxy);
 
 	// Flush time, PRE_INSERT, POST_INSERT, PRE_UPDATE and POST_UPDATE interceptors are invoked
 	batch.endBatch();

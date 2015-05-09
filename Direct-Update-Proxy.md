@@ -2,7 +2,7 @@
 
 One common anti-pattern for update data is:
 
-1. Load the entity using `manager.find()`
+1. Load the entity using `manager.find(xxx.class, primaryKey, OptionsBuilder.withProxy())`
 2. Update the entity properties by calling the setters
 3. Then trigger update with `manager.update()`
  
@@ -15,9 +15,9 @@ the following API:
 
 `T forUpdate(Class<T> entityClass, Object primaryKey)`: 
 
-1. Create a new instance of type T
+1. Create a new instance of type **T**
 2. Assign the provided `primaryKey` to this instance
-3. Return the **proxified** instance
+3. Return the **proxified** empty instance of **T**
 
  
 Since the returned instance is a proxy, any call on the setters will be intercepted by **Achilles** and will trigger appropriate
@@ -160,7 +160,6 @@ Below is the matrix of all supported operations for each of the wrappers.
    
     friends.add(0,"alice"); // -> ["alice", "foo", "bar"] 
     friends.addAll(Arrays.asList("baz", "qux")); // -> ["alice", "foo", "bar", "baz", "qux"] 
-    friends.set(1,"test"); // -> ["alice", "foo", "test", "baz", "qux"] because index access still refers to the original list ["foo", "bar"]
    
     manager.update(proxy); //Will generate a batch of UPDATE statements
 ```
@@ -195,7 +194,6 @@ Below is the matrix of all supported operations for each of the wrappers.
     preferences.put(1, "France"); // -> {1: "France", 2: "Paris"} 
     preferences.put(3, "Rue de la paix"); // -> {1: "France", 2: "Paris", 3: "Rue de la paix"} 
     preferences.remove(1); // -> {2: "Paris", 3: "Rue de la paix"} 
-    
    
     manager.update(proxy); //Will generate a batch of UPDATE statements
 ```

@@ -565,44 +565,45 @@ CREATE TABLE child2(
 Example:
 
 ```java
-public class CompounPK {
-
-  @PartitionKey
-  private Long userId;
-  
-}
-
-@Entity
-public Timeline {
-  
-  @CompoundPrimaryKey 
-  private TimelineKey id;
-  
-  @Column
-  private String tweetContent;
-  
-  
-  public static class TimelineKey extends CompounPK {}
-  
-}
-
-@Entity
-public Friendline {
-  
-  @CompoundPrimaryKey 
-  private FrienlineKey id;
-  
-  @Column
-  private User friend;
-  
-  
-  public static class FriendlineKey extends CompounPK {
-  
-    @ClusteringColumn
-    private String friendLogin;
-  
-  }
-}
+	
+	public class CompounPK {
+	
+	  @PartitionKey
+	  private Long userId;
+	  
+	}
+	
+	@Entity
+	public Timeline {
+	  
+	  @CompoundPrimaryKey 
+	  private TimelineKey id;
+	  
+	  @Column
+	  private String tweetContent;
+	  
+	  
+	  public static class TimelineKey extends CompounPK {}
+	  
+	}
+	
+	@Entity
+	public Friendline {
+	  
+	  @CompoundPrimaryKey 
+	  private FrienlineKey id;
+	  
+	  @Column
+	  private User friend;
+	  
+	  
+	  public static class FriendlineKey extends CompounPK {
+	  
+		@ClusteringColumn
+		private String friendLogin;
+	  
+	  }
+	}
 ```
 
 Resulting DDL script:
@@ -671,20 +672,21 @@ However, all those strategies are overriden if you set the name on the column ma
 Example:
 
 ```java
-@Entity(keyspace="myKeyspace", table="myTable)
-@Strategy(naming = NamingStrategy.SNAKE_CASE)
-// final keyspace name will be transformed to 'my_keyspace' and table name to 'my_table'
-public class MyBean 
-{
-	@PartitionKey
-	private Long id;	
-	
-	@Column
-	private String firstName;  //column name transformed to 'first_name'
-	
-	@Column(name = "misc")
-	private String customInfo; //column name will be 'misc' because name defined on @Column will override any NamingStrategy
-	...
+
+	@Entity(keyspace="myKeyspace", table="myTable)
+	@Strategy(naming = NamingStrategy.SNAKE_CASE)
+	// final keyspace name will be transformed to 'my_keyspace' and table name to 'my_table'
+	public class MyBean 
+	{
+		@PartitionKey
+		private Long id;	
+		
+		@Column
+		private String firstName;  //column name transformed to 'first_name'
+		
+		@Column(name = "misc")
+		private String customInfo; //column name will be 'misc' because name defined on @Column will override any NamingStrategy
+		...
 	
 ```
 

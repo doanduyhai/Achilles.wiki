@@ -10,34 +10,35 @@ Sample **log4j.xml** config file
 Example of entity:
 
 ```java
-@Entity
-public class UserEntity
-{
 
-    @PartitionKey
-    private Long id;
-
-    @Column
-    private String name;
-
-    @Column
-    private String label;
-
-    @Column(name = "age_in_years")
-    private Long age;
-
-    @Column
-    private List<String> friends;
-
-    @Column
-    private Set<String> followers;
-
-    @Column
-    private Map<Integer, String> preferences;
-
-    @Column
-    private Counter version;
-}
+    @Entity
+    public class UserEntity
+    {
+    
+        @PartitionKey
+        private Long id;
+    
+        @Column
+        private String name;
+    
+        @Column
+        private String label;
+    
+        @Column(name = "age_in_years")
+        private Long age;
+    
+        @Column
+        private List<String> friends;
+    
+        @Column
+        private Set<String> followers;
+    
+        @Column
+        private Map<Integer, String> preferences;
+    
+        @Column
+        private Counter version;
+    }
 ```
 
 Logs output:

@@ -57,26 +57,28 @@ and call the `get()` method to have a handle on the counter proxy.
  The only sensible usage for `CounterBuilder` is for transient entity persistence. Example:
 
 ```java
-@Entity
-public class UserEntity
-{
-    @PartitionKey
-    private Long userId;
-
-    @Column
-    private Counter 
-
-    private UserEntity(Long userId,.....,Counter popularity)
+    
+    @Entity
+    public class UserEntity
     {
-        this.userId = userId;
+        @PartitionKey
+        private Long userId;
+    
+        @Column
+        private Counter 
+    
+        private UserEntity(Long userId,.....,Counter popularity)
+        {
+            this.userId = userId;
+            ...
+            this.popularity = popularity;
+        }
         ...
-        this.popularity = popularity;
     }
-    ...
-}
 
- // Creating a new user with initial popularity value set to 100
- manager.insert(new UserEntity(10L,....,CounterBuilder.incr(100L));
+    // Creating a new user with initial popularity value set to 100
+    manager.insert(new UserEntity(10L,....,CounterBuilder.incr(100L));
+
 ```
 
 <br/>
@@ -99,6 +101,8 @@ class Options {
     
     Optional<com.datastax.driver.core.ConsistencyLevel> serialConsistencyO = Optional.absent();
 
+    boolean createProxy = false;
+    
     public Optional<ConsistencyLevel> getConsistencyLevel() 		{
         return Optional.fromNullable(consistency);
     }
@@ -139,6 +143,10 @@ class Options {
     
     public Optional<com.datastax.driver.core.ConsistencyLevel> getSerialConsistency() {
        return serialConsistencyO;
+    }
+    
+    public boolean shouldCreateProxy() {
+        return createProxy;
     }
 }
 ```
@@ -184,10 +192,14 @@ options = OptionsBuilder.lwtResultListener(listener);
 // LWT LOCAL_SERIAL instead of the default SERIAL value
 options = OptionsBuilder.lwtLocalSerial();
 
+// With proxy
+options = OptionsBuilder.withProxy();
+
 // Multiple options
 options = OptionsBuilder.withTtl(11)
                 .withConsistency(ANY)
-                .withTimestamp(111L);
+                .withTimestamp(111L)
+                .withProxy();
 ```
 
 <br/>
@@ -230,6 +242,7 @@ As you can notice, the support for secondary index is limited to **EQUALITY** cl
  **`TypedMap`** is just an extension of `Map<String,Object>` offering two extras methods for convenience:
  
 ```java 
+	
 	@SuppressWarnings("unchecked")
 	public <T> T getTyped(String key) {
 		T value = null;
@@ -417,27 +430,27 @@ Example of <strong>LongToString</strong> codec:
 
 ```java
 
-public class LongToString implements Codec<Long,String> {
-    @Override
-    public Class<Long> sourceType() {
-        return Long.class;
-    }
-
-    @Override
-    public Class<String> targetType() {
-        return String.class;
-    }
-
-    @Override
-    public String encode(Long fromJava) throws AchillesTranscodingException {
-        return fromJava.toString();
-    }
+    public class LongToString implements Codec<Long,String> {
+        @Override
+        public Class<Long> sourceType() {
+            return Long.class;
+        }
     
-    @Override
-    public Long decode(String fromCassandra) throws AchillesTranscodingException {
-        return Long.parseLong(fromCassandra);
+        @Override
+        public Class<String> targetType() {
+            return String.class;
+        }
+    
+        @Override
+        public String encode(Long fromJava) throws AchillesTranscodingException {
+            return fromJava.toString();
+        }
+        
+        @Override
+        public Long decode(String fromCassandra) throws AchillesTranscodingException {
+            return Long.parseLong(fromCassandra);
+        }
     }
-}
 ```
 
 The codecs are necessary to define **[TypeTransformer]**

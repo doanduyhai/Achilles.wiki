@@ -1,4 +1,4 @@
- Dirty check is performed only on *managed* entities and on all fields that are not of **Counter** type. It includes of course collections and map fields.
+ Dirty check is performed only on *proxified* entities and on all fields that are not of **Counter** type. It includes of course collections and map fields.
  
  Internally, **Achilles** intercepts all setter invocations upon mapped fields of *managed* entities and flag them as dirty. At flush time , when calling `update()`, all dirty fields are updated in **Cassandra**. This is done using atomic batch in **CQL**. All the changes will be sent at once to **Cassandra**. 
 
@@ -10,9 +10,11 @@ For **collections** and **maps**, **Achilles** tracks every change to collection
 Example:
 
 ```java
-bean.getFollowers().add("Jonathan");
-bean.getFollowers().addAll(asList("Sylvain", "Mickaël", "Jonathan"));
-manager.update(bean);
+
+	proxy.getFollowers().add("Jonathan");
+	proxy.getFollowers().addAll(asList("Sylvain", "Mickaël", "Jonathan"));
+	manager.update(proxy);
+	
 ```
  
 In the log, you'll see

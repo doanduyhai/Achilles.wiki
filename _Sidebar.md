@@ -89,7 +89,7 @@
         * [CQL Functions Mapping]
     * [Typed Query]
         * [Normal][Normal typed query]
-        * [Raw][Raw typed query]
+        * [Proxified][Proxified typed query]
     * [Indexed Query]
 <br/><br/>
 * **Counters**
@@ -125,7 +125,7 @@
     * [Usage][Batch usage]
     * [Exception & recovery][Batch exception and recovery]
     * [Batch consistency level]
-    * [Atomicity][Batch atomicity]
+    * [Durability][Batch durability]
     * [Statements Ordering]
 <br/><br/>
 * **Working with proxified entities**
@@ -240,13 +240,13 @@
 
 [Typed Query]: https://github.com/doanduyhai/Achilles/wiki/Queries#typed-query
 [Normal typed query]: https://github.com/doanduyhai/Achilles/wiki/Queries#normal-typed-query
-[Raw typed query]: https://github.com/doanduyhai/Achilles/wiki/Queries#raw-typed-query
+[Proxified typed query]: https://github.com/doanduyhai/Achilles/wiki/Queries#proxified-typed-query
 
 [Indexed Query]: https://github.com/doanduyhai/Achilles/wiki/Queries#indexed-query
 
 [Counter API]: https://github.com/doanduyhai/Achilles/wiki/Counters#api
 [Counter implementation]: https://github.com/doanduyhai/Achilles/wiki/Counters#implementation
-[Counter Flushing]: https://github.com/doanduyhai/Achilles/wiki/Counters#lazy-loading-and-delayed-flushing
+[Counter Flushing]: https://github.com/doanduyhai/Achilles/wiki/Counters#delayed-flushing
 [Static counters]: https://github.com/doanduyhai/Achilles/wiki/Counters#static-counters 
 [Counter technical limitations]: https://github.com/doanduyhai/Achilles/wiki/Counters#technical-limitation
 
@@ -273,7 +273,7 @@
 [Batch usage]: https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#usage
 [Batch exception and recovery]: https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#exception-and-recovery
 [Batch consistency level]: https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#batch-consistency-level
-[Batch atomicity]: https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#atomicity
+[Batch durability]: https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#eventual-durability
 [Statements Ordering]: https://github.com/doanduyhai/Achilles/wiki/Batch-Mode#statements-ordering
 
 [Removing Proxy]: https://github.com/doanduyhai/Achilles/wiki/Working-with-proxified-entities#removing-proxy

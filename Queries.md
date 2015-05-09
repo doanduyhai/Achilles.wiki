@@ -8,22 +8,23 @@
  You can also retrieve a list of clustered entities using the **Slice Query Builder**. Example
 
 ```java
-// Get all clustered entities having
-// 1. partition key 10L
-// 2. in descending order
-// 3. from clustering component 25 to clustering component 100 as bounds
-// 4. excluding start clustering component (25)
-// 5. limiting the returned values to maximum 50 entities/rows
 
-List<ClusteredEntity> entities = manager.sliceQuery(ClusteredEntity.class)
-    .forSelect()
-    .withPartitionComponents(10L)
-    .fromClusterings(25)
-    .toClusterings(100)
-    .fromExclusiveToInclusiveBounds()
-    .orderByDescending()
-    .limit(50)
-    .get();
+    // Get all clustered entities having
+    // 1. partition key 10L
+    // 2. in descending order
+    // 3. from clustering component 25 to clustering component 100 as bounds
+    // 4. excluding start clustering component (25)
+    // 5. limiting the returned values to maximum 50 entities/rows
+    
+    List<ClusteredEntity> entities = manager.sliceQuery(ClusteredEntity.class)
+        .forSelect()
+        .withPartitionComponents(10L)
+        .fromClusterings(25)
+        .toClusterings(100)
+        .fromExclusiveToInclusiveBounds()
+        .orderByDescending()
+        .limit(50)
+        .get();
 ```
 
  With the **Slice Query Builder** you can:
@@ -63,11 +64,29 @@ Slice query
 
 ```java
 
-  List<ArticleRating> articleRatings = manager.sliceQuery(ArticleRating.class)
-    .forSelect()
-    .withPartitionComponents(articleId)
-    .limit(20)
-    .get();
+    List<ArticleRating> articleRatings = manager.sliceQuery(ArticleRating.class)
+        .forSelect()
+        .withPartitionComponents(articleId)
+        .limit(20)
+        .get();
+```
+
+Generated **CQL** query
+
+```sql
+    SELECT * FROM article_rating WHERE article_id=... ORDER BY rating ASC LIMIT 20 
+``` 
+
+<br/>
+
+Slice query
+
+```java
+  
+    manager.sliceQuery(ArticleRating.class)
+        .forSelect()
+        .withPartitionComponents(articleId)
+        .get(20);
 ```
 
 Generated **CQL** query
@@ -81,27 +100,11 @@ SELECT * FROM article_rating WHERE article_id=... ORDER BY rating ASC LIMIT 20
 Slice query
 
 ```java
-  manager.sliceQuery(ArticleRating.class)
-    .forSelect()
-    .withPartitionComponents(articleId)
-    .get(20);
-```
-
-Generated **CQL** query
-
-```sql
-SELECT * FROM article_rating WHERE article_id=... ORDER BY rating ASC LIMIT 20 
-``` 
-
-<br/>
-
-Slice query
-
-```java
-  manager.sliceQuery(ArticleRating.class)
-    .forSelect()
-    .withPartitionComponents(articleId)
-    .get();
+    
+    manager.sliceQuery(ArticleRating.class)
+        .forSelect()
+        .withPartitionComponents(articleId)
+        .get();
 ```
 
 Generated **CQL** query
@@ -115,10 +118,11 @@ SELECT * FROM article_rating WHERE article_id=... ORDER BY rating ASC
 Slice query
 
 ```java
-  manager.sliceQuery(ArticleRating.class)
-    .forSelect()
-    .withPartitionComponents(articleId)
-    .getOne();
+    
+    manager.sliceQuery(ArticleRating.class)
+        .forSelect()
+        .withPartitionComponents(articleId)
+        .getOne();
 ```
 
 Generated **CQL** query
@@ -131,11 +135,12 @@ SELECT * FROM article_rating WHERE article_id=... ORDER BY rating ASC LIMIT 1
 Slice query
 
 ```java
-  manager.sliceQuery(ArticleRating.class)
-    .forSelect()
-    .withPartitionComponents(articleId)
-    .orderByDescending()
-    .getOne();
+  
+    manager.sliceQuery(ArticleRating.class)
+        .forSelect()
+        .withPartitionComponents(articleId)
+        .orderByDescending()
+        .getOne();
 ```
 
 Generated **CQL** query
@@ -150,10 +155,11 @@ Slice query
 
 
 ```java
-  manager.sliceQuery(ArticleRating.class)
-    .forSelect()
-    .withPartitionComponents(articleId)
-    .getOneMatching(2,now);
+  
+    manager.sliceQuery(ArticleRating.class)
+        .forSelect()
+        .withPartitionComponents(articleId)
+        .getOneMatching(2,now);
 ```
 
 Generated **CQL** query
@@ -184,10 +190,11 @@ SELECT * FROM article_rating WHERE article_id=... AND rating=8 AND date=... ORDE
 Slice query
 
 ```java
-  manager.sliceQuery(ArticleRating.class)
-    .forSelect()
-    .withPartitionComponents(articleId)
-    .getLastMatching(10, 8, now);
+    
+    manager.sliceQuery(ArticleRating.class)
+        .forSelect()
+        .withPartitionComponents(articleId)
+        .getLastMatching(10, 8, now);
 ```
 
 Generated **CQL** query
@@ -201,11 +208,12 @@ SELECT * FROM article_rating WHERE article_id=... AND rating=8 AND date=... ORDE
 Slice query
 
 ```java
-  manager.sliceQuery(ArticleRating.class)
-    .forSelect()
-    .withPartitionComponents(articleId)
-    .fromClusterings(2)
-    .get(5);
+  
+    manager.sliceQuery(ArticleRating.class)
+        .forSelect()
+        .withPartitionComponents(articleId)
+        .fromClusterings(2)
+        .get(5);
 ```
 
 Generated **CQL** query
@@ -219,13 +227,14 @@ SELECT * FROM article_rating WHERE article_id=... AND rating>=2 AND date=... ORD
 Slice query
 
 ```java
-  manager.sliceQuery(ArticleRating.class)
-    .forSelect()
-    .withPartitionComponents(articleId)
-    .fromClusterings(2, now)
-    .fromExclusiveToInclusiveBounds()
-    .orderByDescending()
-    .get(5);
+  
+    manager.sliceQuery(ArticleRating.class)
+        .forSelect()
+        .withPartitionComponents(articleId)
+        .fromClusterings(2, now)
+        .fromExclusiveToInclusiveBounds()
+        .orderByDescending()
+        .get(5);
 ```
 
 Generated **CQL** query
@@ -239,13 +248,14 @@ SELECT * FROM article_rating WHERE article_id=... AND (rating,date)>(2,...) ORDE
 Slice query
 
 ```java
-  manager.sliceQuery(ArticleRating.class)
-    .forSelect()
-    .withPartitionComponents(articleId)
-    .fromClusterings(2, now)
-    .toClusterings(4)
-    .fromExclusiveToInclusiveBounds()
-    .get(20);
+  
+    manager.sliceQuery(ArticleRating.class)
+        .forSelect()
+        .withPartitionComponents(articleId)
+        .fromClusterings(2, now)
+        .toClusterings(4)
+        .fromExclusiveToInclusiveBounds()
+        .get(20);
 ```
 
 Generated **CQL** query
@@ -259,11 +269,12 @@ SELECT * FROM article_rating WHERE article_id=... AND (rating,date)>(2,...) AND 
 Slice query
 
 ```java
-  manager.sliceQuery(ArticleRating.class)
-    .forSelect()
-    .withPartitionComponents(articleId)
-    .withClusterings(2)
-    .get(12);
+  
+    manager.sliceQuery(ArticleRating.class)
+        .forSelect()
+        .withPartitionComponents(articleId)
+        .withClusterings(2)
+        .get(12);
 ```
 
 Generated **CQL** query
@@ -277,12 +288,13 @@ SELECT * FROM article_rating WHERE article_id=... AND rating=2 ORDER BY rating A
 Slice query
 
 ```java
-  manager.sliceQuery(ArticleRating.class)
-    .forSelect()
-    .withPartitionComponents(articleId)
-    .withClusterings(2)
-    .andClusteringsIN(now,tomorrow)
-    .get();
+  
+    manager.sliceQuery(ArticleRating.class)
+        .forSelect()
+        .withPartitionComponents(articleId)
+        .withClusterings(2)
+        .andClusteringsIN(now,tomorrow)
+        .get();
 ```
 
 Generated **CQL** query
@@ -296,10 +308,11 @@ SELECT * FROM article_rating WHERE article_id=... AND rating=2 AND date IN (... 
 Slice query
 
 ```java
- final Iterator<ArticleRating> iterator = manager.sliceQuery(ArticleRating.class)
-    .forIteration()
-    .withPartitionComponents(articleId)
-    .iterator(12);
+ 
+    final Iterator<ArticleRating> iterator = manager.sliceQuery(ArticleRating.class)
+        .forIteration()
+        .withPartitionComponents(articleId)
+        .iterator(12);
 ```
 
 Generated **CQL** query
@@ -313,10 +326,11 @@ SELECT * FROM article_rating WHERE article_id=... ORDER BY rating ASC LIMIT 100
 Slice query
 
 ```java
-  manager.sliceQuery(ArticleRating.class)
-    .forIteration()
-    .withPartitionComponents(articleId)
-    .iteratorWithMatching(2);
+  
+    manager.sliceQuery(ArticleRating.class)
+        .forIteration()
+        .withPartitionComponents(articleId)
+        .iteratorWithMatching(2);
 ```
 
 Generated **CQL** query
@@ -330,12 +344,13 @@ SELECT * FROM article_rating WHERE article_id=... AND rating=2 ORDER BY rating A
 Slice query
 
 ```java
-  manager.sliceQuery(ArticleRating.class)
-    .forIteration()
-    .withPartitionComponents(articleId)
-    .fromClusterings(2, now)
-    .toClusterings(4)
-    .iterator(20);
+  
+    manager.sliceQuery(ArticleRating.class)
+        .forIteration()
+        .withPartitionComponents(articleId)
+        .fromClusterings(2, now)
+        .toClusterings(4)
+        .iterator(20);
 ```
 
 Generated **CQL** query
@@ -349,10 +364,10 @@ SELECT * FROM article_rating WHERE article_id=... AND (rating,date)>=(2,...) AND
 Slice query
 
 ```java
-  manager.sliceQuery(ArticleRating.class)
-    .forDelete()
-    .withPartitionComponents(articleId)
-    .delete();
+    manager.sliceQuery(ArticleRating.class)
+        .forDelete()
+        .withPartitionComponents(articleId)
+        .delete();
 ```
 
 Generated **CQL** query
@@ -366,10 +381,11 @@ DELETE FROM article_rating WHERE article_id=...
 Slice query
 
 ```java
-  manager.sliceQuery(ArticleRating.class)
-    .forDelete()
-    .withPartitionComponents(articleId)
-    .deleteMatching(2);
+  
+    manager.sliceQuery(ArticleRating.class)
+        .forDelete()
+        .withPartitionComponents(articleId)
+        .deleteMatching(2);
 ```
 
 Generated **CQL** query
@@ -383,10 +399,11 @@ DELETE FROM article_rating WHERE article_id=... AND rating=2
 Slice query
 
 ```java
-  manager.sliceQuery(ArticleRating.class)
-    .forDelete()
-    .withPartitionComponents(articleId)
-    .deleteMatching(2,now);
+  
+    manager.sliceQuery(ArticleRating.class)
+        .forDelete()
+        .withPartitionComponents(articleId)
+        .deleteMatching(2,now);
 ```
 
 Generated **CQL** query
@@ -415,14 +432,15 @@ For the existing table
 Slice query
 
 ```java
-  manager.sliceQuery(MessageEntity.class)
-    .forIteration()
-    .withPartitionComponents(10L)
-    .andPartitionComponentsIN(2013, 2014)
-    .fromClusterings(february)
-    .toClusterings(march)
-    .fromInclusiveToExclusiveBounds()
-    .iterator();
+  
+    manager.sliceQuery(MessageEntity.class)
+        .forIteration()
+        .withPartitionComponents(10L)
+        .andPartitionComponentsIN(2013, 2014)
+        .fromClusterings(february)
+        .toClusterings(march)
+        .fromInclusiveToExclusiveBounds()
+        .iterator();
 ```
 
 Generated **CQL** query
@@ -430,7 +448,25 @@ Generated **CQL** query
 ```sql
 SELECT * FROM messages WHERE user_id=10 AND year IN (2013,2014) AND message_id>=february AND message_id<march ORDER BY message_id ASC; 
 ``` 
-        
+
+<br/>
+### Returning proxified entities
+
+ By default the slice query return a list of transient entities. If you wish to have proxified entities for dirty checking, 
+ just call `withProxy()`:
+ 
+```java
+  
+    manager.sliceQuery(MessageEntity.class)
+        .forSelect()
+        .withPartitionComponents(10L)
+        .andPartitionComponentsIN(2013, 2014)
+        .fromClusterings(february)
+        .toClusterings(march)
+        .withProxy()
+        .get();
+```
+
 <br/>
 ### Clustering components validation rules
 
@@ -443,20 +479,21 @@ SELECT * FROM messages WHERE user_id=10 AND year IN (2013,2014) AND message_id>=
 Let's consider the following compound primary key:
 
 ```java
-public class MyKey 
-{	
-	@PartitionKey
-	private Date partitionKey;
-
-	@ClusteringColumn(1)
-	private Long id;
-
-	@ClusteringColumn(2)
-	private String name;
-	
-	@ClusteringColumn(3)
-	private UUID uuid;
-}
+    
+    public class MyKey 
+    {	
+        @PartitionKey
+        private Date partitionKey;
+    
+        @ClusteringColumn(1)
+        private Long id;
+    
+        @ClusteringColumn(2)
+        private String name;
+        
+        @ClusteringColumn(3)
+        private UUID uuid;
+    }
 ```
 
 The following clustering components sets are valid:
@@ -488,6 +525,7 @@ The following are not valid:
 Example:
 
 ```java
+        
         RegularStatement nativeQuery = select("name","name,age_in_years").from("UserEntity").where(in("id",asList(10,11)))";
 
         List<TypedMap> actual = manager.nativeQuery(nativeQuery).get();
@@ -570,24 +608,24 @@ For each of the above function, the returned column name for native query is:
 
 ```java
 
-Long id = RandomUtils.nextLong();
-UUID date = UUIDGen.getTimeUUID();
-
-session.execute("CREATE TABLE test_functions(id bigint PRIMARY KEY,date timeuuid)");
-        session.execute("INSERT INTO test_functions(id,date) VALUES(" + id + "," + date + ")");
-
-RegularStatement query = select()
-  .fcall("now").fcall("dateOf",column("date")).fcall("unixTimestampOf",column("date"))
-  .from("test_functions")
-  .where(eq("id",id));
-
-TypedMap result = manager.nativeQuery(query).first();
-
-session.execute("DROP TABLE test_functions");
-
-assertThat(result.get("now()")).isNotNull().isInstanceOf(UUID.class);
-assertThat(result.get("dateOf(date)")).isNotNull().isInstanceOf(Date.class);
-assertThat(result.get("unixTimestampOf(date)")).isNotNull().isInstanceOf(Long.class);
+    Long id = RandomUtils.nextLong();
+    UUID date = UUIDGen.getTimeUUID();
+    
+    session.execute("CREATE TABLE test_functions(id bigint PRIMARY KEY,date timeuuid)");
+            session.execute("INSERT INTO test_functions(id,date) VALUES(" + id + "," + date + ")");
+    
+    RegularStatement query = select()
+      .fcall("now").fcall("dateOf",column("date")).fcall("unixTimestampOf",column("date"))
+      .from("test_functions")
+      .where(eq("id",id));
+    
+    TypedMap result = manager.nativeQuery(query).first();
+    
+    session.execute("DROP TABLE test_functions");
+    
+    assertThat(result.get("now()")).isNotNull().isInstanceOf(UUID.class);
+    assertThat(result.get("dateOf(date)")).isNotNull().isInstanceOf(Date.class);
+    assertThat(result.get("unixTimestampOf(date)")).isNotNull().isInstanceOf(Long.class);
 ```
 
 <br/>
@@ -607,6 +645,8 @@ assertThat(result.get("unixTimestampOf(date)")).isNotNull().isInstanceOf(Long.cl
         List<MyEntity> actual = manager.typedQuery(MyEntity.class, query2,3).get();
 ```
 
+> counter fields are **not loaded** for the returned entities. Invoking getter on counter fields will return **null**
+
  **Achilles** is acting as a super data mapper for native CQL queries. 
 
 > Please note that the returned entities are in _managed_ state, meaning that you can invoke `update()`, `delete()` or `refresh()` on the manager. Only fields matching declared columns in the request are put into the entities
@@ -614,16 +654,17 @@ assertThat(result.get("unixTimestampOf(date)")).isNotNull().isInstanceOf(Long.cl
  There is a mandatory requirement though on typed queries compared to native queries: **the primary key or all components of compound primary key of the entity should be present in the projection clause of the query**. This requirement is necessary because returned entities are _managed_ by **Achilles**, thus needing the primary key to be present.
 
 <br/>
-### Raw Typed Query
+### Proxified Typed Query
 
- Unlike normal type queries, raw typed queries return **transient entities**. The requirement on primary key being present in the query is lifted. Consequently the returned entities are not fully hydrated. 
-
-> counter fields are **not loaded** for the returned raw entities. Invoking getter on counter fields will return **null**
+ You can ask **Achilles** to return **proxified** entities instead of transient entities, for dirty checking 
 
 ```java
 
         RegularStatement query = select().from("MyEntity").limit(3);
-        List<MyEntity> actual = manager.rawTypedQuery(MyEntity.class, query).get();
+        List<MyEntity> actual = manager
+            .typedQuery(MyEntity.class, query)
+            .withProxy()
+            .get();
 
 ```
 
@@ -637,27 +678,29 @@ Such restrictions rationale is because query on several secondary indices or wit
 Suppose we have the following entity mapping with secondary index:
 
 ```java
-@Entity
-public class UserEntity {
 
-		@PartitionKey
-		private Long id;
+    @Entity
+    public class UserEntity {
+    
+        @PartitionKey
+        private Long id;
 
-		@Column
-		@Index(name = "user_name_index")
-		private String name;
-				
-		...
-}
+        @Column
+        @Index(name = "user_name_index")
+        private String name;
+                
+        ...
+    }
 ```
 
 To query with secondary index, **Achilles** exposes the `<T> TypedQueryBuilder<T> indexedQuery(Class<T> entityClass, IndexCondition indexCondition)` method on the **`PersistenceManager`**
 
 ```java
 
-// Retrieve all users having name as 'John' using 
-// secondary index set on the 'name' column
-List<UserEntity> = manager.indexedQuery(UserEntity.class, new IndexCondition("name","John")).get();
+    // Retrieve all users having name as 'John' using 
+    // secondary index set on the 'name' column
+    List<UserEntity> = manager.indexedQuery(UserEntity.class, new IndexCondition("name","John")).get();
+    
 ```
 
 

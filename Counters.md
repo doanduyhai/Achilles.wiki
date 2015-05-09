@@ -3,6 +3,7 @@
 To support **Cassandra** distributed counters, **Achilles** introduces the **Counter** type with the following API:
 
 ```java
+
 	public Long get();
 
 	public void incr();
@@ -25,37 +26,38 @@ To support **Cassandra** distributed counters, **Achilles** introduces the **Cou
 Example:
 
 ```java
-// Bean mapping
-@Entity
-public class UserEntity {
 
+	// Bean mapping
+	@Entity
+	public class UserEntity {
+	
+		...
+	
+		@Column
+		private Counter tweetsCount;
+	
+		...
+	}
+	
+	//Usage
 	...
-
-	@Column
-	private Counter tweetsCount;
-
+	UserEntity proxy = manager.forUpdate(UserEntity.class,10L);
+	
+	Counter tweetsCount = proxy.getTweetCounts();
+	
+	// Increment the tweet counter
+	tweetsCount.incr();
+	
+	// Get the current count for user tweets
+	Long currentTweetsCount = tweetsCount.get();
 	...
-}
-
-//Usage
-...
-UserEntity user = manager.find(UserEntity.class,10L);
-
-Counter tweetsCount = user.getTweetCounts();
-
-// Increment the tweet counter
-tweetsCount.incr();
-
-// Get the current count for user tweets
-Long currentTweetsCount = tweetsCount.get();
-...
-
-//Create a new user with counter value
-UserEntity newUser = new UserEntity(10L);
-newUser.setTweetCounts(CounterBuilder.incr(15L));
-
-//Insert it
-newUser = manager.insert(newUser);
+	
+	//Create a new user with counter value
+	UserEntity newUser = new UserEntity(10L);
+	newUser.setTweetCounts(CounterBuilder.incr(15L));
+	
+	//Insert it
+	newUser = manager.insert(newUser);
 ```
 
 <br/>
@@ -66,14 +68,16 @@ newUser = manager.insert(newUser);
 ### Simple counters mapping
 
 For simple counters, **Achilles** creates an unique counter table named **achilles_counter_table** to store counter values. The structure of this table is:
+
 <pre>
-CREATE TABLE achilles_counter_table (
-	fqcn text,
-	primary key text,
-	property_name text,
-	counter_value counter,
-	PRIMARY KEY ((fqcn,primary_key),property_name)
-)
+
+	CREATE TABLE achilles_counter_table (
+		fqcn text,
+		primary key text,
+		property_name text,
+		counter_value counter,
+		PRIMARY KEY ((fqcn,primary_key),property_name)
+	)
 </pre>
 
 The compound primary key has 3 components:
@@ -89,37 +93,38 @@ The compound primary key has 3 components:
 Example is better than words, let's consider the following mapping:
 
 ```java
-package com.achilles.entity;
 
-public class StockEntity {
-
-	@PartitionKey
-	private Long itemId;
-
-	@Column
-	private Counter stockCount;
-
-	...
-}
-
-public class RatingEntity {
-
-	@PartitionKey
-	private Long itemId;
- 
-	@Column
-	private Counter likesCount;
-
-	...
-}
-
-// Increment the stock for itemId 10 of 5 units
-StockEntity stock = manager.find(StockEntity.class,10L);
-stock.getStockCount().incr(5L);
-
-// Add a new like on this item
-RatingEntity rating = manager.find(RatingEntity.class,23L);
-rating.getLikesCount().incr();
+	package com.achilles.entity;
+	
+	public class StockEntity {
+	
+		@PartitionKey
+		private Long itemId;
+	
+		@Column
+		private Counter stockCount;
+	
+		...
+	}
+	
+	public class RatingEntity {
+	
+		@PartitionKey
+		private Long itemId;
+	 
+		@Column
+		private Counter likesCount;
+	
+		...
+	}
+	
+	// Increment the stock for itemId 10 of 5 units
+	StockEntity stockProxy = manager.forUpdate(StockEntity.class,10L);
+	stockProxy.getStockCount().incr(5L);
+	
+	// Add a new like on this item
+	RatingEntity ratingProxy = manager.forUpdate(RatingEntity.class,23L);
+	ratingProxy.getLikesCount().incr();
 
 ```
 
@@ -160,39 +165,42 @@ rating.getLikesCount().incr();
 Example:
 
 ```java
-// Bean Mapping
-@Entity
-@Table(name="tweet_counters")
-public class TweetCountersEntity {
 
-	@CompoundPrimaryKey
-	private CounterKey id;
-
-	@Column
-	private Counter value;
-
-	...
-
-	public static class CounterKey
-	{
-		@PartitionKey
-		private Long userId;
-
-		@ClusteringColumn
-		private String counterType;
+	// Bean Mapping
+	@Entity
+	@Table(name="tweet_counters")
+	public class TweetCountersEntity {
+	
+		@CompoundPrimaryKey
+		private CounterKey id;
+	
+		@Column
+		private Counter value;
+	
+		...
+	
+		public static class CounterKey
+		{
+			@PartitionKey
+			private Long userId;
+	
+			@ClusteringColumn
+			private String counterType;
+		}
 	}
-}
-
-// Usage
-TweetCountersEntity  timelineCounter = manager.find(TweetCountersEntity.class,new CounterKey(10L,"TIMELINE"));
-TweetCountersEntity  userlineCounter = manager.find(TweetCountersEntity.class,new CounterKey(10L,"USERLINE"));
- 
-
-// Increment the tweet count for the timeline of 2 units
-timelineCounter.getValue().incr(13L);
-
-// Increment the tweet count for the user tweet of 2 units
-userlineCounter.getValue().incr(2L);
+	
+	// Usage
+	TweetCountersEntity  timelineCounterProxy = manager.forUpdate(TweetCountersEntity.class,new CounterKey(10L,"TIMELINE"));
+	TweetCountersEntity  userlineCounterProxy = manager.forUpdate(TweetCountersEntity.class,new CounterKey(10L,"USERLINE"));
+	 
+	
+	// Increment the tweet count for the timeline of 2 units
+	timelineCounterProxy.getValue().incr(13L);
+	manager.update(timelineCounterProxy);
+	
+	// Increment the tweet count for the user tweet of 2 units
+	userlineCounterProxy.getValue().incr(2L);
+	manager.update(userlineCounterProxy);
 
 ```
  
@@ -219,17 +227,15 @@ userlineCounter.getValue().incr(2L);
 
 
 <br/>
-## Lazy loading and delayed flushing
+## Delayed flushing
 
  Counter proxies are lazily loaded by **Achilles**, meaning that they are created upon invocation of getter method.
 
- If no counter value is found in **Cassandra**, **Achilles** still creates a proxy with **null** as _initialCounterValue_.
+ **Achilles** creates a proxy.
 
  At runtime, any invocation of `incr()`, `decr()`, `incr(long increment)` or `decr(long decrement)` will modify the internal state of the proxy. The proxy keeps track of the **delta** resulting from all the increment/decrement operations. 
 
- At runtime, the first invocation of `get()` will load the distributed counter value from **Cassandra** and stores it as _initialCounterValue_ in the proxy. For any subsequent call on `get()`, **Achilles** will return the _initialCounterValue_ + **delta**.
-
- At flush time (call `endBatch()`), only the **delta** value will be used to update the distributed counter
+ At flush time (call to `endBatch()` or `manager.update()`), only the **delta** value will be used to update the distributed counter
 
 
 
@@ -240,32 +246,32 @@ userlineCounter.getValue().incr(2L);
 
 ```java
 
-// Bean Mapping
-@Entity
-@Table(name="tweet_counters")
-public class TweetCountersEntity {
-
-  @CompoundPrimaryKey
-  private CounterKey id;
-
-  // STATIC COUNTER
-  @Column(staticColumn = true)
-  private Counter version;
-
-	@Column
-	private Counter value;
-
-	...
-
-	public static class CounterKey
-	{
-		@PartitionKey
-		private Long userId;
-
-		@ClusteringColumn
-		private String counterType;
-	}
-} 
+	// Bean Mapping
+	@Entity
+	@Table(name="tweet_counters")
+	public class TweetCountersEntity {
+	
+	  @CompoundPrimaryKey
+	  private CounterKey id;
+	
+	  // STATIC COUNTER
+	  @Column(staticColumn = true)
+	  private Counter version;
+	
+		@Column
+		private Counter value;
+	
+		...
+	
+		public static class CounterKey
+		{
+			@PartitionKey
+			private Long userId;
+	
+			@ClusteringColumn
+			private String counterType;
+		}
+	} 
 ``` 
 
 > Please note that it is not possible to define a clustered counter table with only static counters and no non-static counters.
@@ -274,9 +280,9 @@ public class TweetCountersEntity {
  
 ```sql
 
-UPDATE tweet_counters SET version = version + 1 WHERE userid=10 AND counterType='COUNT';  // ERROR
+	UPDATE tweet_counters SET version = version + 1 WHERE userid=10 AND counterType='COUNT';  // ERROR
 
-UPDATE tweet_counters SET version = version + 1 WHERE userid=10;  // CORRECT
+	UPDATE tweet_counters SET version = version + 1 WHERE userid=10;  // CORRECT
  
 ``` 
  

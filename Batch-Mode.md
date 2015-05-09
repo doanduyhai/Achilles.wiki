@@ -7,24 +7,25 @@ Sometimes it is more convenient to stack up all modifications and send them in o
  than the normal `PersistenceManager` plus 6 new operations related to batch:
 
 ```java
-
-public void startBatch();
-
-public void startBatch(ConsistencyLevel consistencyLevel);
-
-public void batchNativeStatement(RegularStatement regularStatement, Object ... boundValues);
-
-public void batchNativeStatementWithLWTListener(RegularStatement regularStatement, LWTResultListener lwtResultListener, Object... boundValues);
-
-public void endBatch();
-
-public void cleanBatch();
+  
+	public void startBatch();
+	
+	public void startBatch(ConsistencyLevel consistencyLevel);
+	
+	public void batchNativeStatement(Statement regularStatement, Object ... boundValues);
+	
+	public void batchNativeStatementWithLWTListener(Statement regularStatement, LWTResultListener lwtResultListener, Object... boundValues);
+	
+	public void endBatch();
+	
+	public void cleanBatch();
+  
 ```
 
 * `startBatch()`: start a new batch session with **default application-wide Consistency level**
 * `startBatch(ConsistencyLevel consistencyLevel)`: start a new batch session with custom consistency write level
-* `batchNativeStatement(RegularStatement regularStatement, Object ... boundValues)`: add a **CQL** statement to this batch, optionally with bound values 
-* `batchNativeStatementWithLWTListener(RegularStatement regularStatement, LWTResultListener lwtResultListener, Object ... boundValues)`: add a **CQL** statement to this batch with LWT result listener, optionally with bound values. This method is useful when the native statement is using LWT 
+* `batchNativeStatement(Statement regularStatement, Object ... boundValues)`: add a **CQL** statement to this batch, optionally with bound values 
+* `batchNativeStatementWithLWTListener(Statement regularStatement, LWTResultListener lwtResultListener, Object ... boundValues)`: add a **CQL** statement to this batch with LWT result listener, optionally with bound values. This method is useful when the native statement is using LWT 
 * `endBatch()`: end an existing batch session and flush the pending mutation to **Cassandra**
 * `cleanBatch()`: clean all pending mutations for the current batch session and reset the state
 
@@ -47,50 +48,54 @@ public void cleanBatch();
 Let's consider the following **UserEntity**:
 
 ```java
-@Entity 
-public class UserEntity 
-{
-	@PartitionKey
-	private Long id;
 
-	@Column
-	private String firstname;
-
-	@Column
-	private String lastname; 
-
-	@Column
-	private Counter tweetsCount; 
-
-	public UserEntity(Long userId,String firstname,String lastname, Counter tweetsCount)
-	{...}
-}
+	@Entity 
+	public class UserEntity 
+	{
+	    @PartitionKey
+	    private Long id;
+	
+	    @Column
+	    private String firstname;
+	
+	    @Column
+	    private String lastname; 
+	
+	    @Column
+	    private Counter tweetsCount; 
+	
+	    public UserEntity(Long userId,String firstname,String lastname, Counter tweetsCount)
+	    {...}
+	}
+  
 ```
 
  When the user create a new tweet message, we need to spread the tweet to all its followers. 
 
 ```java
-// Start batch
-Batch batch = manager.createBatch();
-batch.startBatch();
 
-UserEntity user = batch.find(UserEntity.class,10L);
-
-user.setFirstname("new firstname");
-user.setLastname("new lastname");
-
-// Save name change. No flushing yet
-batch.update(user);
-
-// Create new user. No flushing yet
-batch.insert(new UserEntity(10L,"John","DOO",CounterBuilder.incr(10));
-
-
-// Counter value increment, immediately read from Cassandra. No flushing yet
-user.getTweetsCount().incr(2L);
-
-// Flush first user name change, new user creation and the counter increment to Cassandra
-batch.endBatch();
+	// Start batch
+	Batch batch = manager.createBatch();
+	batch.startBatch();
+	
+	UserEntity proxy = batch.forUpdate(UserEntity.class,10L);
+	
+	proxy.setFirstname("new firstname");
+	proxy.setLastname("new lastname");
+	
+	// Save name change. No flushing yet
+	batch.update(proxy);
+	
+	// Create new user. No flushing yet
+	batch.insert(new UserEntity(10L,"John","DOO",CounterBuilder.incr(10));
+	
+	
+	// Counter value increment. No flushing yet
+	proxy.getTweetsCount().incr(2L);
+	
+	// Flush first user name change, new user creation and the counter increment to Cassandra
+	batch.endBatch();
+  
 ```
 
  The above example illustrates how batching mode works. All dirty checking and state changes on the user entity is not flushed when `manager.update()` is called. Similarly new entities insertion is not flushed until `endBatch()` is called
@@ -102,7 +107,7 @@ batch.endBatch();
 
  However it is strongly recommended to create a new **Batch** instance and not re-use the previous one because creating a new instance is a very cheap operation.
 
- All _managed_ entities created by the old **Batch** instance should also be discarded because they keep a reference on the (potentially) staled _batch flushing context_.
+ All _proxified_ entities created by the old **Batch** instance should also be discarded because they keep a reference on the (potentially) staled _batch flushing context_.
 
 <br/>
 ## Batch consistency level
@@ -110,11 +115,12 @@ batch.endBatch();
  It is possible to start a batch session with custom consistency level for **WRITE** :
 
 ```java
-// Spawn new batch instance
-Batch batch = manager.createBatch();
 
-// Start batch with consistency level QUORUM for WRITE
-batch.startBatch(ConsistencyLevel.QUORUM);
+	// Spawn new batch instance
+	Batch batch = manager.createBatch();
+	
+	// Start batch with consistency level QUORUM for WRITE
+	batch.startBatch(ConsistencyLevel.QUORUM);
 
 ```
 
@@ -127,9 +133,9 @@ batch.startBatch(ConsistencyLevel.QUORUM);
 
 
 <br/>
-## Eventual atomicity
+## Eventual durability
 
-All batch operations are atomic _eventually_, in the sense that either all upsert statements succeed or they fail after sometime.
+All batch operations are durable _eventually_, in the sense that either all upsert statements will be applied after sometime.
 
 
 ## Statements Ordering
@@ -150,8 +156,8 @@ To enable statement ordering you can create an **ordered batch** as follow:
 
 ```java
 
-// Create new batch ORDERED instance
-Batch batch = manager.createOrderedBatch();
+    // Create new batch ORDERED instance
+    Batch batch = manager.createOrderedBatch();
   
 ```
 

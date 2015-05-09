@@ -21,9 +21,10 @@ This is the default behavior for **Achilles**. Although creating a lot of `tombs
 Let's suppose you have the following sequence of code:
 
 ```java
-pm.insert(new User(10,'johndoe','John DOE','iamjohndoe!',32));
-...
-pm.insert(new User(10,'johndoe','John DOE','iamjohndoe!');
+	
+	pm.insert(new User(10,'johndoe','John DOE','iamjohndoe!',32));
+	...
+	pm.insert(new User(10,'johndoe','John DOE','iamjohndoe!');
 ```
 
 What we would expect is that the 2<sup>nd</sup> `insert()` operation will wipe all the data from the first `insert()` and that's the case with the default **insert all fields** strategy. 
@@ -36,9 +37,10 @@ Indeed the second `insert()` will generate a `INSERT INTO user(id,login,name,pas
 This strategy only insert not null fields of an entity. If we take the previous example:
 
 ```java
-pm.insert(new User(10,'johndoe','John DOE','iamjohndoe!',32));
-...
-pm.insert(new User(10,'johndoe','John DOE','iamjohndoe!');
+
+	pm.insert(new User(10,'johndoe','John DOE','iamjohndoe!',32));
+	...
+	pm.insert(new User(10,'johndoe','John DOE','iamjohndoe!');
 ```
 
  The second `insert()` now will generate a `INSERT INTO user(id,login,name,password) VALUES(10,'johndoe','John DOE','iamjohndoe!')` statement, erasing existing values for id/login/name/password but letting the old age column intact.

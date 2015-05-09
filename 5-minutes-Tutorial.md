@@ -3,19 +3,23 @@
  First of all you need to initialize the **PersistenceManagerFactory**.
 
 ```java
-PersistenceManagerFactory persistenceManagerFactory = PersistenceManagerFactory.PersistenceManagerFactoryBuilder
-.builder()
-.withEntityPackages("my.package1,my.package2")
-.withConnectionContactPoints("localhost")
-.withCQLPort(9041)
-.withKeyspaceName("Test Keyspace")
-.forceTableCreation(true).build();
+
+    Cluster cluster = Cluster.builder()....build();
+    PersistenceManagerFactory persistenceManagerFactory = PersistenceManagerFactoryBuilder
+        .builder(cluster)
+        .withEntityPackages("my.package1,my.package2")
+        .withConnectionContactPoints("localhost")
+        .withCQLPort(9041)
+        .withKeyspaceName("Test Keyspace")
+        .forceTableCreation(true).build();
 
 ```
 
  The `forceTableCreation(true)`  parameter tells **Achilles** to force the tables creation if they do not exist or not. 
-
- This flag should be set to **false** most of the time when going to Prod. Set it to **true** during development phase  because **Achilles** creates its own column family structure for insertion and it is very unlikely that your existing column families are compatible with **Achilles** structure (but it can be in some cases, check **[DDL Scripts Generation]**)
+ This flag should be set to **false** most of the time when going to Prod. Set it to **true** during development phase 
+ because **Achilles** creates its own column family structure for insertion and it is very unlikely that your existing 
+ column families are compatible with **Achilles** structure (but it can be in some cases, check 
+ **[DDL Scripts Generation]**)
 
  Once the factory bean is defined, you can just inject the `PersistenceManager` into any of your service
 
@@ -115,11 +119,14 @@ PersistenceManagerFactory persistenceManagerFactory = PersistenceManagerFactory.
 
     User foundUser = manager.find(User.class,1L);
         
-    // Now add some new tags
-    foundUser.getFavoriteTags().add("achilles"); 
+    // Now create a proxy to update it
+    User proxy = manager.forUpdate(User.class,1L);
+    
+    // Add some new tags
+    proxy.getFavoriteTags().add("achilles"); 
         
     // Update it
-    manager.update(foundUser);
+    proxy.update(foundUser);
 ```
 
 ### Clustered entities

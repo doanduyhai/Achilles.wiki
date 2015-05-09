@@ -10,17 +10,16 @@ Consistency levels can be defined statically with entity mapping using the **`@C
 For each operations on the PersistenceManager, **Achilles** extends it to support options at runtime:
 
 ```java
-public <T> T find(Class<T> entityClass, Object primaryKey, Options options);
 
-public <T> T insert(T entity, Options options);
-
-public <T> T insertOrUpdate(T entity, Options options);
-
-public void update(T entity, Options options);
-
-public void refresh(Object entity, Options options);
-
-public void delete(Object entity, Options options);
+	public <T> T find(Class<T> entityClass, Object primaryKey, Options options);
+	
+	public <T> T insert(T entity, Options options);
+	
+	public <T> T insertOrUpdate(T entity, Options options);
+	
+	public void update(T entity, Options options);
+	
+	public void delete(Object entity, Options options);
 ```
 
  For more details, please refer to **[Options]**

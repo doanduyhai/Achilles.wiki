@@ -159,6 +159,7 @@ For more details, please check **[Asynchronous Operations]**
 Example:
 
 ```java
+	
 	Map<ConfigurationParameters,Object> configMap = new HashMap<ConfigurationParameters,Object>();
 	
 	Cluster cluster = Cluster.builder().contactPoints("localhost").withPort(9042).build();
@@ -174,15 +175,16 @@ Example:
  
 ```java
  
-    PersistenceManagerFactory pmFactory = PersistenceManagerFactoryBuilder.builder(cqlCluster)
-                 .withEntityPackages("com.my.company.entity")
-                 .withDefaultReadConsistency(ConsistencyLevel.QUORUM)
-                 .withDefaultWriteConsistency(ConsistencyLevel.QUORUM)
-                 .withKeyspaceName("my_keyspace")
-                 .withExecutorServiceMinThreadCount(5)
-                 .withExecutorServiceMaxThreadCount(10)
-                 .forceTableCreation(false)
-                 .build();
+    PersistenceManagerFactory pmFactory = PersistenceManagerFactoryBuilder
+            .builder(cqlCluster)
+            .withEntityPackages("com.my.company.entity")
+            .withDefaultReadConsistency(ConsistencyLevel.QUORUM)
+            .withDefaultWriteConsistency(ConsistencyLevel.QUORUM)
+            .withKeyspaceName("my_keyspace")
+            .withExecutorServiceMinThreadCount(5)
+            .withExecutorServiceMaxThreadCount(10)
+            .forceTableCreation(false)
+            .build();
                  
 ``` 
 
