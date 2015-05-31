@@ -1,4 +1,14 @@
 ## Branch 3.2.x
+* **3.2.1**
+    * **BREAKING CHANGE** Fixes #209 Allow UNLOGGED batches
+        * `createBatch()` is replaced by `createLoggedBatch()` 
+        * `createOrderedBatch()` is replaced by `createOrderedLoggedBatch()` 
+        * add `createUnloggedBatch()` and `createOrderedUnloggedBatch()`  
+    * Fixes #214 Achilles does not support static field only in rows
+    * Merge from **3.0.20**
+        * Upgrade java driver version to 2.1.6
+        * Fixes #212 Reflection does not find entities
+        
 * **3.2.0**
     * Update Cassandra to version 2.1.5
     * **BREAKING CHANGE** Fixes #178 insert() API should return void ..., remove refresh() API
@@ -75,6 +85,11 @@
     * Migrate Cassandra to 2.1.2
 
 ## Branch 3.0.x
+* **3.0.20**
+    * Upgrade java driver version to 2.1.6
+    * Upgrade Cassandra to version 2.0.15
+    * Fixes #212 Reflection does not find entities
+
 * **3.0.19**
     * Fixes #211 Should not print bound values if ACHILLES_DML_STATEMENT log/DEBUG log on entity is not active
     * Fixes #208 Add 'close'/'shutdown' method for AsyncManager

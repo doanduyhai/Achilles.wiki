@@ -66,11 +66,19 @@ a **[ListenableFuture]** (from **Guava**) wrapping the result.
 			<td>AsyncNativeQuery</td>
 		</tr>
 		<tr>
-			<td>createBatch()</td>
+			<td>createLoggedBatch()</td>
 			<td>AsyncBatch</td>
 		</tr>	
 		<tr>
-			<td>createOrderedBatch()</td>
+			<td>createUnloggedBatch()</td>
+			<td>AsyncBatch</td>
+		</tr>	
+		<tr>
+			<td>createOrderedLoggedBatch()</td>
+			<td>AsyncBatch</td>
+		</tr>													
+		<tr>
+			<td>createOrderedUnloggedBatch()</td>
 			<td>AsyncBatch</td>
 		</tr>													
 	</tbody>

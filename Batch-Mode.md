@@ -37,7 +37,7 @@ Sometimes it is more convenient to stack up all modifications and send them in o
  Insert and update operations are saved in a temporary map inside the _batch flushing context_. 
 
 - The **Batch** is stateful and not thread-safe by design because of the _batch flushing context_. 
-- A **Batch** instance can be obtained by invoking `createBatch()` on the **PersistenceManager** or **PersistenceManagerFactory** 
+- A **Batch** instance can be obtained by invoking `createXXXBatch()` on the **PersistenceManager**, **AsyncManager** or **PersistenceManagerFactory** 
 - Any **Batch** instance should be discarded right after the end of the batch.
 - Any _managed_ entity and **Counter** proxy created by a **Batch** is bound to the _batch flushing context_ and should be discarded at the end of the batch
 - The runtime Consistency levels declared when starting a new batch will be applied to any statement **WRITE** inside the batch
@@ -75,7 +75,7 @@ Let's consider the following **UserEntity**:
 ```java
 
 	// Start batch
-	Batch batch = manager.createBatch();
+	Batch batch = manager.createUnloggedBatch();
 	batch.startBatch();
 	
 	UserEntity proxy = batch.forUpdate(UserEntity.class,10L);
@@ -117,7 +117,7 @@ Let's consider the following **UserEntity**:
 ```java
 
 	// Spawn new batch instance
-	Batch batch = manager.createBatch();
+	Batch batch = manager.createUnloggedBatch();
 	
 	// Start batch with consistency level QUORUM for WRITE
 	batch.startBatch(ConsistencyLevel.QUORUM);
@@ -157,7 +157,7 @@ To enable statement ordering you can create an **ordered batch** as follow:
 ```java
 
     // Create new batch ORDERED instance
-    Batch batch = manager.createOrderedBatch();
+    Batch batch = manager.createOrderedUnloggedBatch();
   
 ```
 
