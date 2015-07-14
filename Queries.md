@@ -521,6 +521,7 @@ The following are not valid:
 * The map entries are sorted by the order in which columns are declared in the projection clause of the query
 * It is possible to use bind marker in the statement and provide the list of bound variables for the query. This relies on the **parameterized queries** feature of **Cassandra 2.0**
 * It is also possible to provide a bound query created from a prepared statement. In this case **Achilles** will display only the statement string in the log, not the bound values
+* It is possible to retrieve a list of **[TypedMap]** and the **[Paging State]** object encapsulated in the **[TypedMapsWithPagingState]** class
 
 Example:
 
@@ -629,6 +630,28 @@ For each of the above function, the returned column name for native query is:
 ```
 
 <br/>
+### Using the paging state
+
+```java
+
+    final TypedMapsWithPagingState page1 = manager.nativeQuery(statement).getWithPagingState();
+    final List<TypedMap> typedMaps1 = page1.getTypedMaps();
+    final PagingState pagingState1 = page1.getPagingState();
+    
+    //Do something with typedMaps1
+    
+    //Re-inject the pagingState1 to fetch the 2nd page
+    final TypedMapsWithPagingState page2 = manager.nativeQuery(statement)
+                    .withPagingState(pagingState1)
+                    .getWithPagingState();
+   
+```
+
+ The paging state is useful to implement front-end side paging. Indeed the paging state can be serialized as a String and sent
+to the front-end. For more details about the paging state and its limitations, please refer to **[Paging State]**
+
+
+<br/>
 ## Typed Query
 
 ### Normal Typed Query
@@ -667,6 +690,30 @@ For each of the above function, the returned column name for native query is:
             .get();
 
 ```
+
+<br/>
+### Using the paging state
+
+```java
+
+    final EntitiesWithPagingState<ClusteredEntity> page1 =
+        manager.typedQuery(ClusteredEntity.class, statement, partitionKey).getWithPagingState();
+    final List<ClusteredEntity> entities1 = page1.getEntities();
+    final PagingState pagingState1 = page1.getPagingState();
+    
+    //Do something with entities1
+    
+    //Re-inject the pagingState1 to fetch the 2nd page
+    final EntitiesWithPagingState<ClusteredEntity> page2 =
+        manager.typedQuery(ClusteredEntity.class, statement, partitionKey)
+            .withPagingState(pagingState1)
+            .getWithPagingState();
+   
+```
+
+ The paging state is useful to implement front-end side paging. Indeed the paging state can be serialized as a String and sent
+to the front-end. For more details about the paging state and its limitations, please refer to **[Paging State]**
+
 
 <br/>
 ## Indexed Query
@@ -711,3 +758,5 @@ It is not possible to use secondary index with slice queries. Again, you can fal
 [Clustered Entity]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#clustered-entity
 [Index Condition]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#indexcondition
 [TypedMap]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#typedmap
+[Paging State]: http://datastax.github.io/java-driver/features/paging/#saving-and-reusing-the-paging-state
+[TypedMapsWithPagingState]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#typedmapswithpagingstate 

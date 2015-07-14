@@ -1,4 +1,11 @@
 ## Branch 3.2.x
+* **3.2.2**
+    * Fixes #219 Get the PagingState from the TypedQuery, NativeQuery
+    * Fixes #217 Cannot install achilles in OSGI environment due to duplicate package
+        **BREAKING CHANGE** Move `info.archinnov.achilles.type.Options` to `info.archinnov.achilles.options.Options` 
+        **BREAKING CHANGE** Move `info.archinnov.achilles.type.OptionsBuilder` to `info.archinnov.achilles.options.OptionsBuilder` 
+    * Fixes #216 Interceptors do not support Entity inheritance
+    
 * **3.2.1**
     * **BREAKING CHANGE** Fixes #209 Allow UNLOGGED batches
         * `createBatch()` is replaced by `createLoggedBatch()` 
@@ -85,11 +92,17 @@
     * Migrate Cassandra to 2.1.2
 
 ## Branch 3.0.x
+* **3.0.21**
+    * Fixes #219 Get the PagingState from the TypedQuery, NativeQuery
+    * Fixes #217 Cannot install achilles in OSGI environment due to duplicate package
+        **BREAKING CHANGE** Move `info.archinnov.achilles.type.Options` to `info.archinnov.achilles.options.Options` 
+        **BREAKING CHANGE** Move `info.archinnov.achilles.type.OptionsBuilder` to `info.archinnov.achilles.options.OptionsBuilder` 
+    * Fixes #216 Interceptors do not support Entity inheritance
+    
 * **3.0.20**
     * Upgrade java driver version to 2.1.6
     * Upgrade Cassandra to version 2.0.15
     * Fixes #212 Reflection does not find entities
-
 * **3.0.19**
     * Fixes #211 Should not print bound values if ACHILLES_DML_STATEMENT log/DEBUG log on entity is not active
     * Fixes #208 Add 'close'/'shutdown' method for AsyncManager
@@ -305,7 +318,7 @@
     * Add support for **parameterized query** to typed, raw typed and native queries
     * Migrate to Cassandra 2.0.3 and Java Driver 2.0.0-rc2
     * Migrate to **Java 7** 
-    * Improve `CassandraEmbeddedServerBuilder` to bootstrap embedded **Casssandra 2.0** server
+    * Improve `CassandraEmbeddedServerBuilder` to bootstrap embedded **Cassandra 2.0** server
     * Add "keyspace" parameter to `AchillesResourceBuilder`
     * Rename "achilles.ddl.force.column.family.creation" parameter to "achilles.ddl.force.table.creation"
     * Remove all **CQL** prefix from classes since there is only one implementation now 

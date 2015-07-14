@@ -479,6 +479,24 @@ Still we need to be able to ensure that the asynchronous operation has been exec
 If the execution has been successful, the singleton Empty is returned, otherwise an exception is raised
  
 For more details, please check **[Asynchronous Operations]** 
+
+#### EntitiesWithPagingState&lt;T&gt;
+
+This is a wrapper class that encapsulates:
+
+* a `List<T>` of entity instances
+* a `com.datastax.driver.core.PagingState` paging state object
+ 
+This wrapper class is used by the **[Typed Query]** 
+ 
+#### TypedMapsWithPagingState
+ 
+This is a wrapper class that encapsulates:
+
+* a `List<TypedMap>` of typed maps
+* a `com.datastax.driver.core.PagingState` paging state object
+
+This wrapper class is used by the **[Native Query]**
  
 [Consistency Level]: https://github.com/doanduyhai/Achilles/wiki/Consistency-Level
 [Counter type]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#counter-type
@@ -491,3 +509,5 @@ For more details, please check **[Asynchronous Operations]**
 [Naming strategy]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#naming-strategy
 [ListenableFuture]: http://docs.guava-libraries.googlecode.com/git/javadoc/com/google/common/util/concurrent/ListenableFuture.html
 [Asynchronous Operations]: https://github.com/doanduyhai/Achilles/wiki/Asynchronous-Operations
+[Typed Query]: https://github.com/doanduyhai/Achilles/wiki/Queries#typed-query
+[Native Query]: https://github.com/doanduyhai/Achilles/wiki/Queries#native-query
