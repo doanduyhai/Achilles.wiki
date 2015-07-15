@@ -1,4 +1,10 @@
 ## Branch 3.2.x
+* **3.2.3**
+    * Fixes #217 Cannot install achilles in OSGI environment due to duplicate package
+        **BREAKING CHANGE** Move `info.archinnov.achilles.json.CounterSerializer` and
+        `info.archinnov.achilles.json.CounterDeSerializer` to  
+        to `info.archinnov.achilles.type.CounterSerializer` and `info.archinnov.achilles.type.CounterDeSerializer` 
+
 * **3.2.2**
     * Fixes #219 Get the PagingState from the TypedQuery, NativeQuery
     * Fixes #217 Cannot install achilles in OSGI environment due to duplicate package
@@ -92,6 +98,12 @@
     * Migrate Cassandra to 2.1.2
 
 ## Branch 3.0.x
+* **3.0.22**
+    * Fixes #217 Cannot install achilles in OSGI environment due to duplicate package
+        **BREAKING CHANGE** Move `info.archinnov.achilles.json.CounterSerializer` and
+        `info.archinnov.achilles.json.CounterDeSerializer` to  
+        to `info.archinnov.achilles.type.CounterSerializer` and `info.archinnov.achilles.type.CounterDeSerializer`
+         
 * **3.0.21**
     * Fixes #219 Get the PagingState from the TypedQuery, NativeQuery
     * Fixes #217 Cannot install achilles in OSGI environment due to duplicate package
