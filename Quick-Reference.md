@@ -13,15 +13,12 @@ Let's consider the following entity for all the below examples:
 	
 		@Column
 		private String lastname;
-	
-		@Column
-		private Counter tweetCount;
-	
+		
 		public User(){}
 	
 		public User(Long userId, String firstname, String lastname){...}
 	
-		public User(Long userId, String firstname, String lastname, Counter tweetCount){...}
+		//Getters & Setters
 	}
 ```
 
@@ -29,127 +26,151 @@ Let's consider the following entity for all the below examples:
 ## Inserting a transient entity
 
 ```java
-	manager.insert(new User(10L,"John","DOE"));
+	
+	manager
+		.crud()
+		.insert(new User(10L,"John","DOE"))
+		.execute();
+		
 ```
 
 <br/>
-## Updating an entity
-### Updating a proxified entity using `find()
+## Updating a property for an entity
 
 ```java
 	
-	User proxifiedUser = manager.find(User.class,10L` OptionsBuilder.withProxy());
-	proxifiedUser.setFirstname("Jonathan");
-	manager.update(proxifiedUser);
+	manager
+		.dsl()
+		.update()
+		.fromBaseTable()
+		.firstName_Set("Jonathan")
+		.where()
+		.userId_Eq(10L)
+		.execute();
+
 ```
  
- The drawback of the above update is the need to load the entity before updating it (the dreadful **read-before-write** pattern). However it has the benefit to guarantee you that **the entity you are updating does really exist**.
-
- To avoid reading before update, use **Direct Update** as described below
-
-### Direct update
-
-```java
-
-	User proxy = manager.forUpdate(User.class,10L);
-	proxy.setFirstname("Jonathan");
-	manager.update(proxy);
-```
-
- Unlike `find(...,...,OptionsBuilder.withProxy())`, `forUpdate()` does not hit the database. **Achilles** simply instantiates a new `User` object, sets the primary key and returns a proxified version of the entity to you. Upon call to `update()`, **Achilles** updates the firstname.
-
- If you are sure that you entity does exist in Cassandra, prefer `forUpdate()` to `find()`
-
 <br/>
 ## Deleting an entity
-### Deleting an entity
+### Deleting an entity instance
 
 ```java
-	User user = manager.find(User.class,10L);
-	manager.delete(user);
+	
+	User user = new User(10L, null, null);
+	manager
+		.crud()
+		.delete(user)
+		.execute();
+		
 ```
 
-### Direct deletion
+### Deleting an entity by its id
 
 ```java
-	manager.deleteById(User.class,10L);
+	
+	manager
+		.crud()
+		.deleteById(10L)
+		.execute();
+		
+```
+
+### Deleting a whole partition
+
+```java
+	
+	manager
+		.crud()
+		.deleteByPartitionKeys(10L)
+		.execute();
+		
 ```
 
 <br/>
 ## Deleting a property for an entity
-### From a proxified entity
+### Using the delete DSL
 
 ```java
 
-    User user = manager.find(User.class,10L, OptionsBuilder.withProxy());
-
-    // Delete the bio, activate dirty checking here
-    user.setBiography(null);
-
-    // Flush modification to Cassandra
-	manager.update(user);
+    manager
+    	.dsl()
+    	.delete()
+    	.biography()
+    	.fromBaseTable()
+    	.where()
+    	.userId_Eq(10L)
+    	.execute();
+    
 ```
 
 <br/>
-### Direct deletion
+### Using the update DSL
 ```java
 	
-	User user = manager.forUpdate(User.class,10L);
-
-    // Delete the bio, activate dirty checking here
-    user.setBiography(null);
-
-    // Flush modification to Cassandra
-	manager.update(user);
+	manager
+		.dsl()
+		.update()
+		.fromBaseTable()
+		.biography_Set(null)
+		.where()
+		.userId_Eq(10L)
+		.execute();
 ```
+
+> Do not forget that in **CQL semantics** setting a column to **null** means deleting it
+
 <br/>
 
-## Finding clustered entities
+## Finding entities with clustering columns 
 
  For all examples in this section, let's consider the following clustered entity representing a tweet line
 
 ```java
 
-	@Entity
+	@Entity(table = "lines")
 	public class TweetLine
 	{
-		@CompoundPrimaryKey
-		private TweetKey id;
 	
+		@PartitionKey
+		@Column("user_id")
+		private Long userId;
+
+		@ClusteringColumn(1)
+		@Enumerated
+		private LineType type;
+
+		@ClusteringColumn(value = 2, asc = false) // Sort by descending order
+		@TimeUUID //Time uuid type in Cassandra
+		@Column("tweet_id")
+		private UUID tweetId;
+		
 		@Column
 		private String content;
 	
-		public static class TweetKey
-		{
-			@PartitionKey
-			private Long userId;
-	
-			@ClusteringColumn(1)
-			LineType type;
-	
-			@ClusteringColumn(2)
-			UUID tweetId;
-		}
-	
+		//Getters & Setters
+			
 		public static enum LineType
 		{ USERLINE, TIMELINE, FAVORITELINE, MENTIONLINE}
 	}
 ```
 
-### Find by partition key and clustering keys
+### Find by partition key and clustering columns
 
  Get the last 10 tweets from timeline, starting from tweet with lastUUID
 
 ```java
 
-	List<TweetLine> tweets = manager.sliceQuery(TweetLine.class)
-		.forSelect()
-		.withPartitionComponents(10L)
-		.fromClusterings(LineType.TIMELINE,lastUUID)
-		.toClusterings(LineType.TIMELINE)
-		.orderByDescending()
+	// Generate SELECT * FROM lines WHERE user_id = ? AND (type, tweet_id) < (?,?) AND type >= ?  
+	List<TweetLine> tweets = manager
+		.dsl()
+		.select()
+		.allColumns_FromBaseTable()
+		.where()
+		.userId_Eq(10L)
+		.type_And_tweetId_Lt(LineType.TIMELINE, lastUUID)
+		.type_Gte(LineType.TIMELINE)
 		.limit(10)
-		.get();
+		.getList();
 ```
 
 ### Iterating through a large set of entities
@@ -158,13 +179,16 @@ Let's consider the following entity for all the below examples:
  
 ```java
 	
-	Iterator<TweetLine> iterator = manager.sliceQuery(TweetLine.class)
-		.forIteration()
-		.withPartitionComponents(10L)
-		.fromClusterings(LineType.TIMELINE,lastUUID)
-		.toClusterings(LineType.TIMELINE)
-		.orderByDescending()
-		.iterator(100);
+	Iterator<TweetLine> iterator = manager
+		.dsl()
+		.select()
+		.allColumns_FromBaseTable()
+		.where()
+		.userId_Eq(10L)
+		.type_And_tweetId_Lt(LineType.TIMELINE, lastUUID)
+		.type_Gte(LineType.TIMELINE)
+		.withFetchSize(100) // Fetch Size = 100 for each page
+		.iterator();
 	
 	while(iterator.hasNext())
 	{
@@ -173,73 +197,350 @@ Let's consider the following entity for all the below examples:
 	}		
 ```
 
-### Removing clustered entities  
+### Deleting entities with clustering columns  
 
-Removing all timeline tweets
+#### Deleting all timeline tweets
 
 ```java
 	
-	manager.sliceQuery(TweetLine.class)
-	  .forDeletion()
-	  .withPartitionComponents(10L)
-	  .deleteMatching(LineType.TIMELINE);
+	// Generate DELETE * FROM lines WHERE user_id = ? AND tpe = ?
+	manager.
+		.dsl()
+		.delete()
+		.allColumns_FromBaseTable()
+		.where()
+		.userId_Eq(10L)
+		.type_Eq(LineType.TIMELINE)
+		.execute();
+		
 ```
 
-> Right now, due some technical limitation on the protocol side (internally it's feasible) it is not possible to perform range deletion. This limitation may be lifted in a near future when the native protocol will support range deletion.
+#### Deleting the whole partition using the **[CRUD API]**
 
+```java
+	
+	// Generate DELETE * FROM lines WHERE user_id = ?
+	manager.
+		.crud()
+		.deleteByPartitionKeys(10L)
+		.execute();
+		
+```
 
+<br/>
+## Mapping UDT
+
+To declare a JavaBean as UDT
+
+```java
+	
+	@UDT(keyspace = "...", name = "user_udt")
+	public class UserUDT
+	{
+		@Column
+		private Long userId;
+	
+		@Column
+		private String firstname;
+	
+		@Column
+		private String lastname;
+	
+		//Getters & Setters
+	}
+	
+```
+
+ Then you can re-use the UDT in another entity
+ 
+```java
+	
+	@Entity
+	public class Tweet
+	{
+		@PartitionKey
+		@TimeUUID
+		private UUID id
+	
+		@Column
+		private String content;
+	
+		@Column
+		@Frozen
+		private UserUDT author;
+	
+		//Getters & Setters
+	}	
+```
+
+> Please notice that the **`@Frozen`** annotation is mandatory for UDT
+
+<br/>
+## Accessing Meta Classes for Encoding/Decoding functions
+
+**Achilles** annotation processor will generate, for each entity:
+
+1. An **`EntityClassName_Manager`** class
+2. An **`EntityClassName_AchillesMeta`** class
+
+The **`EntityClassName_AchillesMeta`** class provides the following methods for encoding/decoding:
+
+1. `public T createEntityFrom(Row row)`: self-explanatory
+2. `public ConsistencyLevel readConsistency(Optional<ConsistencyLevel> runtimeConsistency)`: retrieve read consistency from
+runtime value, static configuration and default consistency configuration in **Achilles**
+3. `public ConsistencyLevel writeConsistency(Optional<ConsistencyLevel> runtimeConsistency)`: retrieve write consistency from
+runtime value, static configuration and default consistency configuration in **Achilles**
+4. `public ConsistencyLevel serialConsistency(Optional<ConsistencyLevel> runtimeConsistency)`: retrieve serial consistency from
+runtime value, static configuration and default consistency configuration in **Achilles**
+5. `public InsertStrategy insertStrategy()`: determine insert strategy using static annotation and **Achilles** global
+configuration
+6. `public void triggerInterceptorsForEvent(Event event, T instance)` : trigger all registered interceptors for this entity 
+type on the provided instance, given the event type
+
+Each meta class contains a `public static` field for each property. For example, given the following entity:
+
+```java
+
+	@Entity
+	public static User {
+	
+		@PartitionKey
+		private Long userId;
+	
+		@Column
+		private String firstname;
+	
+		@Column
+		private String lastname;
+		
+		@Column
+		private Set<String> favoriteTags;
+		 
+		... 
+	}
+
+```
+
+The **`User_AchillesMeta`** class will expose the following **static property metas**:
+
+1. `User_AchillesMeta.userId` 
+2. `User_AchillesMeta.firstname` 
+3. `User_AchillesMeta.lastname` 
+4. `User_AchillesMeta.favoriteTags` 
+    
+Each property meta class will expose:
+    
+1. `public VALUETO encodeFromJava(VALUEFROM javaValue)`: encode the given Java value into CQL-compatible value using the **[Codec System]**
+2. `public VALUEFROM decodeFromGettable(GettableData gettableData)`: decode the value of the current property from the **`GettableData`** object.
+The **`GettableData`** is the common interface for `com.datastax.driver.core.Row`, `com.datastax.driver.core.UDTValue` 
+and `com.datastax.driver.core.TupleValue`
+      
 <br/>
 ## Querying Cassandra
-### Native query
+### Native query using the **[Query API]**
+
 ```java
 
-	List<Map<String,Object>> rows = manager.nativeQuery("SELECT firstname,lastname FROM user LIMIT 100");
+	final Statement statement = session.newSimpleStatement("SELECT firstname,lastname FROM user LIMIT :lim");
+	List<TypedMap> rows = userManager
+		.query()
+		.nativeQuery(statement, 100)
+		.getList();
 	
-	for(Map<String,Object> row : rows)
+	for(TypedMap row : rows)
 	{
-		String firstname = row.get("firstname");
-		String lastname = row.get("lastname");
+		String firstname = row.getTyped("firstname");
+		String lastname = row.getTyped("lastname");
 		...
 	}
+	
 ```
 
- > Please note that the returned Map structure is indeed a `LinkedHashMap` which preserves the insertion order, which is the order of the columns declared in the query string (here _firstname_ then _lastname_ )
 
-### Typed query
+### Typed query using the **[Query API]**
+
 ```java
 	
-	List<User> users = manager.typedQuery(User.class,"SELECT userId,firstname,lastname FROM user LIMIT 100");
+	final Statement statement = session.newSimpleStatement("SELECT firstname,lastname FROM user LIMIT :lim");
+
+	List<User> users = userManager
+		.query()
+		.typedQueryForSelect(statement, 100)
+		.getList();
 	
 	for(User user : user)
 	{
 		...
 	}
+	
 ```
- Please note that the **Typed Query** returned _transient_ instanced of the entities. 
  
->The **primary key/compound primary keys/select * should be present in the query string**.
 
-### Proxified typed query
-```java
-	
-	List<User> users = manager.rawTypedQuery(User.class,
-					"SELECT firstname,lastname FROM user LIMIT 100");
-	
-	for(User user : user)
-	{
-		...
-	}
-```
-Similar to **Typed Query**, except that the results are **proxified** entities.
 
 <br/>
-## Working with consistency
+## Asynchronous execution
+### Asynchronous for the **[CRUD API]**
+
+```java
+	
+	final CompletableFuture<Empty> futureInsert = userManager
+		.crud()
+		.insert(new User(...))
+		.executeAsync();
+		
+	
+	final CompletableFuture<User> futureUser = userManager
+		.crud()
+		.findById(10L)
+		.executeAsync();	
+    			
+    			
+	final CompletableFuture<Empty> futureDelete = userManager
+		.crud()
+		.deleteById(10L)
+		.executeAsync();
+    	
+```
+>Note: **Empty** is a singleton enum to avoid returning a CompletableFuture of **null**
+
+### Asynchronous for the **[DSL API]**
+
+```java
+	
+	final CompletableFuture<List<TweetLine>> futureTweets = tweetManager
+		.dsl()
+		.select()
+		.allColumns_FromBaseTable()
+		.where()
+		.userId_Eq(10L)
+		.type_Eq(LineType.TIMELINE)
+		.limit(30)
+		.getListAsync();
+		
+	
+	final CompletableFuture<Empty> futureUpdate = userManager
+		.dsl()
+		.update()
+		.fromBaseTable()
+		.lastname_Set("new lastname")
+		.where()
+		.userId_Eq(10L)
+		.executeAsync();	
+    			
+    			
+	final CompletableFuture<Empty> futureDelete = tweetManager
+		.dsl()
+		.delete()
+		.allColumns_FromBaseTable()
+		.where()
+		.userId_Eq(10L)
+		.type_Eq(LineType.TIMELINE)
+		.executeAsync();
+    	
+```
+
+### Asynchronous for the **[Query API]**
+
+```java
+
+	final Statement statement = session.newSimpleStatement("SELECT firstname,lastname FROM user LIMIT :lim");
+	CompletableFuture<List<TypedMap>> futureTypedMaps = userManager
+		.query()
+		.nativeQuery(statement, 100)
+		.getListAsync();
+	
+	CompletableFuture<List<User>> futureUsers = userManager
+		.query()
+		.typedQueryForSelect(statement, 100)
+		.getListAsync();
+	
+```
+
+<br/>
+## Getting the ExecutionInfo back
+### For the **[CRUD API]**
+
+```java
+	
+	final ExecutionInfo executionInfo = userManager
+		.crud()
+		.insert(new User(...))
+		.executeWithStats();
+	
+	final ExecutionInfo executionInfo = userManager
+		.crud()
+		.deleteById(10L)
+		.executeWithStats();
+		
+	
+	final Tuple2<User, ExecutionInfo> resultWithExecInfo = userManager
+		.crud()
+		.findById(10L)
+		.getWithStats();
+			
+```		
+
+### For the **[DSL API]**
+
+```java
+	
+	final Tuple2<List<TweetLine>, ExecutionInfo> tweetsWithStats = tweetManager
+		.dsl()
+		.select()
+		.allColumns_FromBaseTable()
+		.where()
+		.userId_Eq(10L)
+		.type_Eq(LineType.TIMELINE)
+		.limit(30)
+		.getListWithStats();
+		
+	
+	final ExecutionInfo executionInfo = userManager
+		.dsl()
+		.update()
+		.fromBaseTable()
+		.lastname_Set("new lastname")
+		.where()
+		.userId_Eq(10L)
+		.executeWithStats();	
+    			
+    			
+	final ExecutionInfo executionInfo = tweetManager
+		.dsl()
+		.delete()
+		.allColumns_FromBaseTable()
+		.where()
+		.userId_Eq(10L)
+		.type_Eq(LineType.TIMELINE)
+		.executeWithStats();
+    	
+```
+
+### For the **[Query API]**
+
+```java
+
+	final Statement statement = session.newSimpleStatement("SELECT firstname,lastname FROM user LIMIT :lim");
+	Tuple2<List<TypedMap>, ExecutionInfo> typedMapsWithStats = userManager
+		.query()
+		.nativeQuery(statement, 100)
+		.getListWithStats();
+	
+	Tuple2<List<User>, ExecutionInfo> usersWithStats = userManager
+		.query()
+		.typedQueryForSelect(statement, 100)
+		.getListWithStats();
+	
+```
+
+<br/>
+## Working with consistency level
 ### Defining consistency statically
 
 ```java
 	
 	@Entity
-	@Consistency(read=ConsistecyLevel.ONE,write=ConsistencyLevel.QUORUM)
+	@Consistency(read=ConsistencyLevel.ONE, write=ConsistencyLevel.QUORUM, serial = ConsistencyLevel.SERIAL)
 	public class User
 	{
 		...
@@ -247,153 +548,158 @@ Similar to **Typed Query**, except that the results are **proxified** entities.
 ```
 ### Setting consistency level at runtime
 
-**Write consistency**
 ```java
 	  
-	  manager.insert(new User(10L,"John","DOE"), 
-		OptionsBuilder.withConsistency(ConsistencyLevel.QUORUM));
-```
-
-or
-
-```java
-	  
-	  manager.update(managedUser,
-		OptionsBuilder.withConsistency(ConsistencyLevel.QUORUM));
-```
-<br/>
-**Read consistency**
-```java
+	userManager
+		.crud()
+	   	...
+	   	.withConsistencyLevel(ConsistencyLevel.QUORUM)
+	   	...
 	
-	User user = manager.find(User.class,10L,
-	OptionsBuilder.withConsistency(ConsistencyLevel.QUORUM));
+	userManager
+		.dsl()
+	   	...
+	   	.withConsistencyLevel(ConsistencyLevel.QUORUM)
+	   	...	      	
+		
 ```
-
-or
-
-```java
-	
-	User user = manager.forUpdate(User.class,10L,
-	OptionsBuilder.withConsistency(ConsistencyLevel.QUORUM));
-```
-
-> The default consistency level is ONE when not set
-
-Check **[OptionsBuilder]** for more details on available settings.
 
 <br/>
 ## Working with TTL
-### Setting TTL on an entity
+### Defining TTL statically
 ```java
 	  
-	  manager.insert(new User(10L,"John","DOE"),
-		OptionsBuilder.withTtl(150)); // Expire in 150 secs
+	@Entity
+	@TTL(1000)
+	public class User
+	{
+		...
+	}
+	
 ```
 
-### Setting TTL on individual field
+### Setting TTL at runtime
+
 ```java
-	User managedUser = manager.forUpdate(User.class,10L);
-	managedUser.setFirstname("temporary firstname");
 
-	/* Firstname value will expire in 150 secs, 
-	 * leaving the user with only userId and
-	 * lastname
-	 */	
-	manager.update(managedUser,OptionsBuilder.withTtl(150));
+	userManager
+		.crud()
+		.insert(...)
+		...
+		.usingTimeToLive(10)
+		...
+		
+	userManager
+		.dsl()
+		.update()
+		...
+		.usingTimeToLive(10)
+		...
 ```
-
-Please notice the usage of `forUpdate()` to avoid reading beforehand from **Cassandra**
-
-Check **[OptionsBuilder]** for more details on available settings.
 
 <br/>
 ## Working with Timestamp
-### Setting Timestamp on an entity
+
 ```java
-	
-	// Set timestamp value on the all fields of User entity
-    manager.insert(new User(10L,"John","DOE"), 
-    	OptionsBuilder.withTimestamp(1357949499999L)); 
+
+	userManager
+		.crud()
+		.insert(...)
+		...
+		.usingTimestamp(new Date().getTime())
+		...
+
+	userManager
+		.crud()
+		.deleteById(...)
+		...
+		.usingTimestamp(new Date().getTime())
+		...
+				
+	userManager
+		.dsl()
+		.update()
+		...
+		.usingTimestamp(new Date().getTime())
+		...
+		
+	userManager
+		.dsl()
+		.delete()
+		...
+		.usingTimestamp(new Date().getTime())
+		...	
+				
 ```
 
-### Setting Timestamp on individual field
-```java
-	User managedUser = manager.forUpdate(User.class,10L);
-	managedUser.setFirstname("temporary firstname");
-
-	/* Only firstname value will have timestamp set 
-	 * to 1357949499999L
-	 */	
-	manager.update(managedUser,OptionsBuilder.withTimestamp(1357949499999L));
-```
-
-Check **[OptionsBuilder]** for more details on available settings.
 
 <br/>
-## Working with Lightweight Transaction (LWT)
-### For insertion
-
-To insert an entity if it does not exist (using the _IF NOT EXISTS_ clause in **CQL**), you can use **`OptionsBuilder.ifNotExists()`** as shown below
+## Working with Lightweight Transaction
+### API
 
 ```java
 
-	manager.insert(new MyEntity(...), OptionsBuilder.ifNotExists());
-```
+	userManager
+		.crud()
+		.insert(...)
+		...
+		.ifNotExists()
+		...
 
-### For deletion
+	userManager
+		.crud()
+		.deleteById(...)
+		...
+		.ifExists()
+		...
 
-To delete an entity if it already exists (using the _IF EXISTS_ clause in **CQL**), you can use **`OptionsBuilder.ifExists()`** as shown below
+	userManager
+		.dsl()
+		.update()
+		...
+		.ifExists()
+		...		
 
-```java
+	userManager
+		.dsl()
+		.update()
+		.fromBaseTable()
+		.firstName_Set("new firstname")
+		...
+		.ifFirstname_Eq("previous_firstname")
+		...		
 
-	manager.deleteById(MyEntity.class, primaryKey, OptionsBuilder.ifExists());
-```
+	userManager
+		.dsl()
+		.delete()
+		...
+		.ifExists()
+		...		
 
-### For conditional update or delete
-
-For conditional LWT updates, you can inject as many **[LWTCondition]** as needed using the **`OptionsBuilder.ifEqualCondition()`** API. 
-
-```java
-	
-	@Entity(table = "user")
-	public class UserEntity {
-		@PartitionKey
-		private Long id;
-	
-		@Column
-		private String login;
-	
-		@Column
-		private String name;
-	}
-	
-	... 
-	
-	UserEntity proxy = manager.forUpdate(UserEntity.class, 10L);
-	
-	// For update
-	manager.update(proxy, OptionsBuilder
-			.ifEqualCondition("login","jdoe"),
-			.ifEqualCondition("id",10L));
-			
-	// For delete
-	manager.deleteById(UserEntity.class, 10L, 
-		OptionsBuilder.ifEqualCondition("login","jdoe"));
-			
+	userManager
+		.dsl()
+		.delete()
+		...
+		.ifFirstname_Eq("previous_firstname")
+		...		
+		
 ```
 
 ### LWT Result Listener
 
-To have tighter control on LWT updates, inserts or deletes, **Achilles** lets you inject a listener for LWT operations result. Again the **`OptionsBuilder.lwtResultListener()`** API comes to the rescue.
+To have tighter control on LWT updates, inserts or deletes, **Achilles** lets you inject a listener for LWT operations result. 
 
 ```java
 
 	LWTResultListener lwtListener = new LWTResultListener() {
 	
+		@Override
 		public void onSuccess() {
 			// Do something on success
+			// Default method does NOTHING
 		}
 	
+		@Override
 		public void onError(LWTResult lwtResult) {
 		
 			//Get type of LWT operation that fails
@@ -407,123 +713,226 @@ To have tighter control on LWT updates, inserts or deletes, **Achilles** lets yo
 		}
 	};
 	
-	UserEntity proxy = manager.forUpdate(UserEntity.class, 10L);
+	userManager
+		.crud()
+		.insert(new User(...))
+		.ifNotExists()
+		.withLWTResultListener(lwtListener)
+		.execute();
 	
-	manager.update(proxy, OptionsBuilder
-			.ifEqualCondition("login","jdoe")
-			.lwtResultListener(lwtListener));
-```
-
-### LWT Serial Consistency
-
-To use **LOCAL_SERIAL** consistency in a multi data-center infrastructure instead of the **SERIAL** consistency for **LWT** operations, you can call
-`lwtLocalSerial()` on the `OptionsBuilder`
-  
-```java
-
-	UserEntity proxy = manager.forUpdate(UserEntity.class, 10L);
-
-	manager.update(proxy, OptionsBuilder
-			.ifEqualCondition("login","jdoe")
-			.lwtLocalSerial());
-		  
-```  
-
-<br/>
-## Setting multiple options
-Of course it is possible to specify the TTL value, timestamp and/or consistency level at the same time:
-
-```java
+	//OR
 	
-	manager.insert(new User(10L,"John","DOE"), 	 
-      OptionsBuilder.withConsistency(QUORUM)
-                .ttl(10)
-                .timestamp(1357949499999L)
-                .ifNotExists()); 
+	userManager
+		.crud()
+		.insert(new User(...))
+		.ifNotExists()
+		.withLWTResultListener(lwtResult -> logger.error("Error : " + lwtResult))
+		.execute();
 ```
-or
-
-```java
-
-	UserEntity proxy = manager.forUpdate(UserEntity.class, 10L);
-	
-	manager.update(proxy, OptionsBuilder
-	            .ifEqualCondition("login","jdoe")
-                .withConsistency(QUORUM)
-                .ttl(10)
-                .timestamp(1357949499999L)); 
-```
-
-Check **[OptionsBuilder]** for more details on available settings.
 
 <br/>
 ## Using counter type
-### Inserting a new counter value
 
 ```java
 	
-	// Creating new user John DOE with 13 tweets
-	manager.insert(new User(10L,"John","DOE",CounterBuilder.incr(13L)));
-```
-
-### Updating counter value from proxified entity
-```java
+	@Entity(table = "retweet_count")
+	public class Retweets {
 	
-	User proxifiedUser = manager.find(User.class, 10L, OptionsBuilder.withProxy());
+		@PartitionKey
+		@Column("user_id")
+		private Long userId;
+		
+		@ClusteringColumn(1)
+		@Enumerated
+		private LineType type;
 
-	// Increment tweet count by 2
-	proxifiedUser.getTweetCount().incr(2L);
-
-	manager.update(proxifiedUser);
-  	
-```
-
-### Direct update of counter value
-```java
+		@ClusteringColumn(value = 2, asc = false)
+		@TimeUUID
+		@Column("tweet_id")
+		private UUID tweetId;
+		
+		@Counter
+		@Column("direct_retweets")		
+		private Long directRetweets;
+				
+		@Counter
+		@Column("total_retweets")		
+		private Long totlRetweets;		
 	
-	User proxy = manager.forUpdate(User.class,10L);
-
-	// Increment tweet count by 2
-	proxy.getTweetCount().incr(2L);
-
-	manager.update(proxy);
-  	
+		//Getters & Setters
+	}
+	
 ```
- Again, direct update using `forUpdate()` is much more efficient than the `find()` version
+
+Once the entity mapping is defined the **[CRUD API]** for counter tables
+is restricted to **`deleteById()`** and  **`deleteByPartitionKeys()`** methods (no **`insert()`**).
 
 <br/>
-## Asynchronous operations
+## Simple object mapping
 
-To perform all operations asynchronously, you should use the `AsyncManager` instead of the `PersistenceManager`:
-
+ You can use the **Manager** object for simple object mapping
 ```java
 
-    AsyncManager asyncManager = persistenceManagerFactory.createAsyncManager();
-    
-    AchillesFuture<User> futureUser = asyncManager.insert(new User(...));
-    ...
-    AchillesFuture<User> futureFoundUser = asyncManager.find(User.class, userId);
-    ...
-
+	// Execution of custom query
+	Row row = session.execute(...).one();
+	
+	User user = userManager.mapFromRow(row);
+	
 ```
-
-For more details, check **[Asynchronous Operations]**
 
 <br/>
-## Removing proxies from entities
+## Getting native Session and Cluster object
+
+ You can retrieve the native **Session** and **Cluster** object from the **Manager** 
+
 ```java
 
-	User proxifiedUser = manager.find(User.class, 10L, OptionsBuilder.withProxy());
-
-	// Transient instance of User entity
-	User transient = manager.removeProxy(proxifiedUser);
+	
+	Session session = userManager.getNativeSession();
+	
+	Cluster cluster = userManager.getNativeCluster();
+	
 ```
 
- The `removeProxy()` method also accept `List` or `Set` of entities as argument
+<br/>
+## Generating bound statements/query string from the APIs
+
+Generating **`com.datastax.driver.core.BoundStatement`**
+
+```java
+
+	BoundStatement bs = userManager
+		.crud()
+		...
+		.generateAndGetBoundStatement();
+
+	BoundStatement bs = userManager
+		.dsl()
+		...
+		.generateAndGetBoundStatement();
+		
+```
+
+Generating **query string**
+
+```java
+
+	String statement = userManager
+		.crud()
+		...
+		.getStatementAsString();
+
+	String statement = userManager
+		.dsl()
+		...
+		.getStatementAsString();
+		
+```
+
+<br/>
+## Extract bound values from the APIs
+
+Extract **raw bound values**
+
+```java
+
+	 List<Object> boundValues = userManager
+		.crud()
+		...
+		.getBoundValues();
+
+	List<Object> boundValues = userManager
+		.dsl()
+		...
+		.getBoundValues();
+		
+```
+
+Extract **encoded** bound values. The encoding relies on **Achilles** **[Codec System]**
+
+```java
+
+	 List<Object> encodedBoundValues = userManager
+		.crud()
+		...
+		.getEncodedBoundValues();
+
+	List<Object> encodedBoundValues = userManager
+		.dsl()
+		...
+		.getEncodedBoundValues();
+		
+```
+
+<br/>
+## Injecting schema name at runtime
+
+Normally you define the keyspace/table name statically using the **`@Entity`** annotation.
+However, in a multi-tenant environment, the keyspace/table name is not known ahead of time but only
+during runtime. For this, **Achilles** defines an interface **`SchemaNameProvider`**:
+
+```java
+
+	public interface SchemaNameProvider {
+	
+		/**
+		 * Provide keyspace name for entity class
+		 */
+		<T> String keyspaceFor(Class<T> entityClass);
+	
+		/**
+		 * Provide table name for entity class
+		 */
+		<T> String tableNameFor(Class<T> entityClass);
+	}
+
+```
+
+ You can implement this interface and inject the schema name provider at runtime. Both **[CRUD API]** and
+**[DSL API]** accept dynamic binding of schema name:
+ 
+```java
+	
+	final SchemaNameProvider dynamicProvider = ...;
+ 	
+	userManager
+		.crud()
+		...
+		.withSchemaNameProvider(dynamicProvider)
+		.execute();
+ 		
+	userManager
+		.dsl()
+		.select()
+		...
+		.from(dynamicProvider)
+		.where()
+		...
+     		
+	userManager
+		.dsl()
+		.update()
+		.from(dynamicProvider)
+		...
+		.where()
+		...
+
+	userManager
+		.dsl()
+		.delete()
+		...
+		.from(dynamicProvider)
+		...
+		.where()
+		... 
+		
+```
+
 
 <br/>
 ## Generating DDL scripts
 
+### Using DML logs
 Sometime it is nice to let **Achilles** generate for you the `CREATE TABLE` script. To do that:
 
 * Set up unit test using **[Achilles JUnit test resource]** 
@@ -534,6 +943,11 @@ Sometime it is nice to let **Achilles** generate for you the `CREATE TABLE` scri
         <level value="DEBUG" />
     </logger>
 ```
+
+### Using the **SchemaGenerator**
+
+**Achilles** provides a module **`achilles-schema-generator`** to help you generate
+CQL schema scripts for your entities. More details **[here]**
 
 <br/>
 ## Generating DML statements
@@ -547,8 +961,11 @@ To debug **Achilles** behavior, you can enable DML statements logging by setting
 ```
  
 
-
-[OptionsBuilder]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#optionsbuilder
+[CRUD API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#crud
+[DSL API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#dsl
+[Query API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#query
+[Codec System]: https://github.com/doanduyhai/Achilles/wiki/Codec-System
 [LWTCondition]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#lwtcondition
 [Achilles JUnit test resource]: https://github.com/doanduyhai/Achilles/wiki/Unit-testing#test-resources
 [Asynchronous Operations]: https://github.com/doanduyhai/Achilles/wiki/Asynchronous-Operations
+[here]: https://github.com/doanduyhai/Achilles/wiki/Schema-Generator

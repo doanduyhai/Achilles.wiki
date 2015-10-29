@@ -1,3 +1,8 @@
+## Branch 4.0.x
+* **4.0.0**
+    * Complete rewrite    
+
+
 ## Branch 3.2.x
 * **3.2.3**
     * Fixes #217 Cannot install achilles in OSGI environment due to duplicate package

@@ -6,48 +6,43 @@ For TDD lovers, **Achilles** comes along with a **JUnit** rule to start an embed
 
 ```java
 
-    public class AchillesResource
+    public class AchillesTestResource
     {
         public Session getNativeSession();
 
-        public PersistenceManagerFactory getPersistenceManagerFactory();
-
-        public PersistenceManager getPersistenceManager();
-
         public ScriptExecutor getScriptExecutor();
+
+        public ManagerFactory getManagerFactory();
+
     }
 ```
 
-To obtain a resource, you should use the `AchillesResourceBuilder` builder which exposes the following methods
+To obtain a resource, you should use the `AchillesTestResourceBuilder` which exposes the following methods
 
 
 
-1. `withEntityPackages(entityPackages)`: provide a list of packages, separated by comma, for entity discovery.
-    Example: `com.myproject.entity,com.myproject.core.entity`
+1. `withScript(scriptLocation)`: provide a CQL script file, reachable in the **classpath**, to be
+    executed upon the Embededed Cassandra server startup. This method is useful to create the appropriate
+    schema for unit testing
 
-2. `withEntityClasses(List<Class<?>> entityClasses)` or `withEntityClasses(Class<?> ... entityClasses)`: provide a list of entity classes to parse for entity discovery.
+2. `createAndUseKeyspace(String keyspaceName)`: create the given keyspace (SimpleStrategy) upon server startup and connect to it.
 
-3. `noEntityPackages()`:  you can bootstrap **Achilles** without any mapped entity and use it as a plain data mapper for your native CQL queries
+3. `entityClassesToTruncate(Class<?>...entityClassesToTruncate)`:  truncate tables used by given entity classes
 
-4. `noEntityPackages(String keyspaceName)`: same as above but using the provided keyspace name
+4. `tablesToTruncate(String...tablesToTruncate)`: truncate given tables
 
-5. `withKeyspaceName(String keyspaceName)`: use the provided keyspace name instead of the default **achilles_test** keyspace
+5. `truncateBeforeTest()`: self-explanatory
 
-6. `withAchillesConfig(Map<ConfigurationParameters, Object> achillesConfig)`: bootstrap **Achilles** with the given configuration map
+6. `truncateAfterTest()`: self-explanatory
 
-7. `withBeanValidation()`: activate Bean Validation
+7. `truncateBeforeAndAfterTest()`: self-explanatory. **DEFAULT** value
 
-8. `withInterceptors(List<Interceptor<?>> interceptors)`: define a list of event interceptors 
+8. `public ManagerFactory build(BiFunction<Cluster, StatementsCache, ManagerFactory> managerFactoryBuilder)`: provide a 
+bi-lambda function to build the manager factory given the `com.datastax.driver.core.Cluster` object
+and **Achilles** shared `StatementsCache`
 
-9. `withScript(String scriptLocation)`: define the location of a CQL script in the class path to be executed on startup. You can chain many calls to this method to execute many scripts 
-
-10. `tablesToTruncate(String...tables)`: list all tables to be truncated before or/and after each test
-
-11. `truncateBeforeTest()`: self-explanatory
-
-12. `truncateAfterTest()`: self-explanatory
-
-13. `truncateBeforeAndAfterTest()`: self-explanatory. **DEFAULT** value
+The `StatementsCache` is provided to avoid re-creating a new instance of `StatementsCache` for each test class and
+re-preparing the same statements.
 
 <br/>
 ### Usage 
@@ -58,67 +53,90 @@ public class MyTest
 {
 
 	@Rule
-	public AchillesResource resource = AchillesResourceBuilder.withEntityPackages
-	("com.project.entity").withKeyspaceName("myKeyspace").tablesToTruncate("table1","anotherTable").build();
+	public AchillesTestResource resource =  AchillesTestResourceBuilder
+        .forJunit()
+        .withScript("script1.cql")
+        .withScript("script2.cql")
+        .tablesToTruncate("users", "tweet_lines") // entityClassesToTruncate(User.class, TweetLine.class)
+        .createAndUseKeyspace("unit_test")
+        .
+        ...
+        .build((cluster, statementsCache) -> ManagerFactoryBuilder
+            .builder(cluster)
+            .doForceSchemaCreation(true)
+            .withStatementCache(statementsCache) //MANDATORY
+            .withDefaultKeyspaceName("achilles_embedded")
+            .build()
+        );
 
-	private PersistenceManager manager = resource.getPersistenceManager();
+	private User_Manager userManager = resource.forUser();
 
 	@Test
 	public void should_test_something() throws Exception
 	{
 		...
-		manager.insert(myEntity);
-		...
+		userManager
+		    .crud()
+		    .insert(...)
+		    ...
 	}
 }
 ```
 
  In the log file, if the logger `ACHILLES_DML_STATEMENT` is activated, we can see:
 
-<pre>
-DEBUG ACHILLES_DML_STATEMENT@:truncateTable Simple query : [TRUNCATE table1] with CONSISTENCY LEVEL [ALL] 
+```sh
 
-DEBUG ACHILLES_DML_STATEMENT@:logDMLStatement Prepared statement : [INSERT INTO table1(id,age_in_years,name,label,preferences) VALUES (?,?,?,?,?);] with CONSISTENCY LEVEL [ONE] 
-DEBUG ACHILLES_DML_STATEMENT@:logDMLStatement Prepared statement : [UPDATE achilles_counter_table SET counter_value = counter_value + ? WHERE fqcn = ? AND primary_key = ? AND property_name = ?] with CONSISTENCY LEVEL [ONE] 
+DEBUG ACHILLES_DML_STATEMENT - TRUNCATE users
+DEBUG ACHILLES_DML_STATEMENT - Query ID b3bc7f3c-d232-4d43-8014-96d08b90804c : [INSERT INTO achilles_embedded.user(id,login,firstname,lastname) VALUES (:id,:login,:firstname,:lastname) USING TTL :ttl;] with CONSISTENCY LEVEL [ONE]
+DEBUG ACHILLES_DML_STATEMENT - 	 Java bound values : [271273866878694400, doanduyhai, DuyHai, DOAN]
+DEBUG ACHILLES_DML_STATEMENT - 	 Encoded bound values : [271273866878694400, doanduyhai, DuyHai, DOAN]
+DEBUG ACHILLES_DML_STATEMENT - ResultSet[ exhausted: true, Columns[]]
+DEBUG ACHILLES_DML_STATEMENT - Query ID b3bc7f3c-d232-4d43-8014-96d08b90804c results : 
 
-DEBUG ACHILLES_DML_STATEMENT@:truncateTable Simple query : [TRUNCATE table1] with CONSISTENCY LEVEL [ALL]
-</pre>
+DEBUG ACHILLES_DML_STATEMENT - TRUNCATE users
 
-Please notice the `TRUNCATE table1` query issued **before** and **after** the test for clean up.
+```
+
+Please notice the `TRUNCATE users` query issued **before** and **after** the test for clean up.
 
 ### Native session
 
-By calling `getNativeSession()` upon the resource, you can access directly the Session object of the native Java driver. It may be
+By calling `getNativeSession()` upon the resource, you can access directly the 
+**`com.datastax.driver.core.Session`** object of the native Java driver. It may be
 useful for triggering manual CQL statement to assert the test results
 
 
 ### Script executor
 
+
 For some tests, we may insert test fixtures before executing the test itself. It can be done programmatically using
 the native `session` object but it can become quickly cumbersome if you have many data to insert.
 
-For those scenarios, **Achilles** exposes a `scriptExecutor` than will handle CQL script execution for you.
+For those scenarios, **Achilles** exposes a `ScriptExecutor` than will handle CQL script execution for you.
 
 > The script executor also support BATCH statements in your CQL scripts
+
+#### Bootstrap from **`AchillesTestResource`**
 
 Example:
 
 ```java
 
     @Rule
-    public AchillesResource resource = ...
+    public AchillesTestResource resource = ...
 
     private Session session = resource.getNativeSession();
 
     private ScriptExecutor scriptExecutor = resource.getScriptExecutor();
 
      @Test
-    public void should_create_chat_room() throws Exception {
+    public void should_create_user() throws Exception {
         //Given
-        scriptExecutor.executeScript("insert_data_first.cql");
+        scriptExecutor.executeScript("insert_user.cql");
 
         //When
-        service.createChatRoom(...);
+        ...
 
         //Then
         ...
@@ -128,6 +146,56 @@ Example:
 
 In the above example, the script executor takes a string as input, pointing to a CQL script file on the classpath.
 As per Maven convention, it is recommended to put all your test CQL script into the `src/test/resources` folder
+
+#### Standalone instance
+
+You can also create a **stand-alone ScriptExecutor instance**. The constructor of the `ScriptExecutor` class only requires
+a `com.datastax.driver.core.Session` object
+
+```java
+
+    final Session session = ...;
+    
+    final ScriptExecutor executor = new ScriptExecutor(session);
+    
+    executor.executeScript("...");
+
+```
+
+#### Script Templates
+
+You can also make script templates and inject bound values at runtime. Let's say we have the following `insert_user.cql` script:
+
+<pre>
+INSERT INTO users(id, login, firstname, lastname)
+VALUES(${id}, ${login}, ${firstname}, ${lastname});
+</pre>
+
+All the values are parameterized so that at runtime, we can call this template and inject the values:
+
+```java
+
+     @Test
+    public void should_create_user() throws Exception {
+        //Given
+        Map<String, Object> values = new HashMap<>();
+        values.put("id", RandomUtils.nextLong(0L, Long.MAX_VALUE));
+        values.put("login", "doanduyhai");
+        values.put("firstname", "DuyHai");
+        values.put("lastname", "DOAN");
+        
+        //Inject the values into the template to generate the final CQL script
+        scriptExecutor.executeScriptTemplate("insert_user.cql", values);
+
+        //When
+        ...
+
+        //Then
+        ...
+    }
+    
+```
+
 
 The script executor exposes other useful methods to let you execute arbitrary CQL statement as plain text or as Statement object:
 

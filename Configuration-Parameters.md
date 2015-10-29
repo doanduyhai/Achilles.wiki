@@ -2,21 +2,18 @@
 
 **Achilles** comes with some configuration parameters in the class **`info.archinnov.achilles.configuration.ConfigurationParameters`**
 
-#### Entity Parsing
+#### Entity Management
 
-* **ENTITY_PACKAGES** (OPTIONAL): list of java packages for entity scanning, separated by comma.
+* **MANAGED_ENTITIES** (OPTIONAL): list of entities to be managed by Achilles.
   
   Example: _my.project.entity,another.project.entity_ 
 
-* **ENTITIES_LIST** (OPTIONAL): list of entity classes for entity scanning.
-
-> Note: entities discovered by **ENTITY_PACKAGES**  will be merged into  entities provided by **ENTITIES_LIST**
 
 #### DDL
 
 * **FORCE_TABLE_CREATION** (OPTIONAL): create missing column families for entities if they are not found. **Default = 'false'**.
 
-  If set to **false** and no column family is found for any entity, **Achilles** will raise an **AchillesInvalidColumnFamilyException**
+  If set to **false** and no table is found for any entity, **Achilles** will raise an **AchillesInvalidTableException**
 
 
 #### Native Session
@@ -25,7 +22,12 @@
 
 #### Keyspace name
 
-* **KEYSPACE_NAME** (OPTIONAL): provide the keyspace name to connect to. If not provided, **Achilles** will use the keyspace name defined on each entity using the `keyspace` attribute of the **`@Entity`** annotation
+* **KEYSPACE_NAME** (OPTIONAL): provide the keyspace name to connect to. 
+If not provided, **Achilles** will use the keyspace name defined on each entity using the `keyspace` 
+attribute of the **`@Entity`** annotation. 
+
+> If you do not provide the keyspace name in configuration and your entity does not define any keyspace
+name statically on the **`@Entity`** annotation, **Achilles** will raise an exception at runtime
 
 #### JSON Serialization
 
@@ -36,47 +38,51 @@ If both **JACKSON_MAPPER_FACTORY** and **JACKSON_MAPPER** parameters are provide
 
 If none is provided, **Achilles** will use a default Jackson **ObjectMapper** with the following configuration:
 
-1. SerializationInclusion = JsonInclude.Include.NON_NULL 
-2. DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES = false 
-3. AnnotationIntrospector pair : primary = JacksonAnnotationIntrospector, secondary = JaxbAnnotationIntrospector 
+1. MapperFeature.SORT_PROPERTIES_ALPHABETICALLY = true
+2. SerializationInclusion = JsonInclude.Include.NON_NULL 
+3. DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES = false 
+4. AnnotationIntrospector pair : primary = JacksonAnnotationIntrospector, secondary = JaxbAnnotationIntrospector 
 
 #### Consistency Level
 
 
 * **CONSISTENCY_LEVEL_READ_DEFAULT** (OPTIONAL): default read consistency level for all entities
 * **CONSISTENCY_LEVEL_WRITE_DEFAULT** (OPTIONAL): default write consistency level for all entities
-* **CONSISTENCY_LEVEL_READ_MAP** (OPTIONAL): map(String,String) of read consistency levels for column families/tables
+* **CONSISTENCY_LEVEL_SERIAL_DEFAULT** (OPTIONAL): default serial consistency level for all entities
+* **CONSISTENCY_LEVEL_READ_MAP** (OPTIONAL): map(String,String) of read consistency levels for tables
 
   Example:
 
-    "columnFamily1" -> "ONE" 
-    "columnFamily2" -> "QUORUM"
+    "table1" -> "ONE" 
+    "table2" -> "QUORUM"
     ...
-* **CONSISTENCY_LEVEL_WRITE_MAP** (OPTIONAL): map(String,String) of write consistency levels for column families
+* **CONSISTENCY_LEVEL_WRITE_MAP** (OPTIONAL): map(String,String) of write consistency levels for tables
 
   Example:
 
-    "columnFamily1" -> "ALL" 
-    "columnFamily2" -> "EACH_QUORUM"
+    "table1" -> "ALL" 
+    "table2" -> "EACH_QUORUM"
     ...
 
+* **CONSISTENCY_LEVEL_SERIAL_MAP** (OPTIONAL): map(String,String) of serial consistency levels for tables
 
+  Example:
+
+    "table1" -> "SERIAL" 
+    "table2" -> "LOCAL_SERIAL"
+    ...
+    
 #### Events Interceptors 
 
 * **EVENT_INTERCEPTORS** (OPTIONAL): list of events interceptors. 
 
-#### Lossless Schema Update
-
-* **ENABLE_SCHEMA_UPDATE** (OPTIONAL): allow `ALTER TABLE xxx ADD` statements at runtime to add missing fields to existing tables in **Cassandra**
-* **ENABLE_SCHEMA_UPDATE_FOR_TABLES** (OPTIONAL): map of <KeyspaceName.TableName,Enable schema update flag>
- 
-> **Important**: you should provide fully qualified table name with their corresponding keyspace for this feature to work
-
-For more details on this feature, see **[Lossless Dynamic Schema Update]**
  
 #### Bean Validation
 
 * **BEAN_VALIDATION_ENABLE** (OPTIONAL): whether to enable Bean Validation. 
+* **POST_LOAD_BEAN_VALIDATION_ENABLE** (OPTIONAL): whether to enable Bean Validation for **POST_LOAD** events.
+  Please note that this flag is taken into account **only if BEAN_VALIDATION_ENABLE is true**
+  
 * **BEAN_VALIDATION_VALIDATOR** (OPTIONAL): custom validator to be used. 
 
  If no validator is provided, **Achilles** will get the default validator provided by the default Validation provider.
@@ -86,44 +92,71 @@ For more details on this feature, see **[Lossless Dynamic Schema Update]**
 
 * **PREPARED_STATEMENTS_CACHE_SIZE** (OPTIONAL): define the LRU cache size for prepared statements cache. 
 
-By default, common operations like `insert`, `find` and `delete` are prepared before-hand for each entity class. For `update` and all operations with timestamp, since the updated fields and timestamp value are only known at runtime, **Achilless** will prepare the statements only on the fly and save them into a Guava LRU cache.
+By default, common operations like `insert`, `find` and `delete` are prepared before-hand for each entity class. 
+For `update` and all operations generated by the **[DSL API]**, since the updated fields and timestamp value are only known at runtime, 
+**Achilless** will prepare the statements only on the fly and save them into a **Guava LRU cache**.
 
 The default size is `10000` entries. Once the limit is reached, oldest prepared statements are evicted, causing **Achilles** to re-prepare them and get warnings from the Java Driver.
 
-You can get details on the LRU cache state by putting the logger `info.archinnov.achilles.internal.statement.cache.CacheManager` on **DEBUG**
+You can get details on the LRU cache state by putting the logger `info.archinnov.achilles.internals.cache.StatementsCache` on **DEBUG**
 
-#### Proxies
-
-* **PROXIES_WARM_UP_DISABLED** (OPTIONAL): disable **CGLIB** proxies warm-up. Default = `false`
-
-The first time **Achilles** creates a proxy for an entity class, there is a penalty of a hundreds milli-secs (value may change from different plateforms) required for **CGLIB** to read bytecode and add the proxy to its cache.
-
-This delay may be detrimental for real time applications that need very fast response-time.
-
-Therefore, at bootstrap time, **Achilles** will force proxy creation for each managed entities to warm up **CGLIB**. This behavior is enabled by default.
-
-If you want to speed up start up, you may disable this behavior. 
+* **STATEMENTS_CACHE** (OPTIONAL): provide an instance of the class `info.archinnov.achilles.internals.cache.StatementsCache`
+to store all prepared statements. This option is useful for unit testing to avoid re-preparing many times the same prepared statements
 
 #### Insert Strategy
 
-* **INSERT_STRATEGY** (OPTIONAL): define the global insert strategy for all entities. Choose between **`ConfigurationParameters.InsertStrategy.ALL_FIELDS`** and **`ConfigurationParameters.InsertStrategy.NOT_NULL_FIELDS`**.
+* **GLOBAL_INSERT_STRATEGY** (OPTIONAL): define the global insert strategy for all entities. Choose between **`ConfigurationParameters.InsertStrategy.ALL_FIELDS`** and **`ConfigurationParameters.InsertStrategy.NOT_NULL_FIELDS`**.
 Default value is **`ConfigurationParameters.InsertStrategy.ALL_FIELDS`**. 
 
 For more details, please check **[Insert Strategy]**
 
-#### OSGI Class loader
-
-* **OSGI_CLASS_LOADER** (OPTIONAL): define the class loader to be use for entity introspection and proxies creation, instead of the default class loader.
-
-For more details, please check **[OSGI Support]**
-
-
 #### Naming Strategy
 
-* **NAMING_STRATEGY** (OPTIONAL): define the global naming strategy to be applied to keyspace, table and column names.
+* **GLOBAL_NAMING_STRATEGY** (OPTIONAL): define the global naming strategy to be applied to keyspace, table and column names.
 If no strategy is defined, **Achilles** will fallback to  **`NamingStrategy.LOWER_CASE`**
 
 For more details, please check **[Naming Strategy]**
+
+#### Bean Factory
+
+* **DEFAULT_BEAN_FACTORY** OPTIONAL): inject the default bean factory to instantiate new entities and UDT classes.
+The implementation class should implement the interface `info.archinnov.achilles.type.factory.BeanFactory`
+The default implementation is straightforward: 
+
+```java
+    
+    @Override
+    public <T> T newInstance(Class<T> clazz) {
+        try{
+            return clazz.newInstance();
+        } catch (InstantiationException | IllegalAccessException e) {
+            ....
+        }
+    }
+```
+
+#### Schema Name Provider
+
+* **SCHEMA_NAME_PROVIDER** (OPTIONAL): define a schema name provider to bind dynamically an entity to a keyspace/table name at runtime. This feature is useful mostly in a multi-tenant context
+The given provider should implement the `info.archinnov.achilles.type.SchemaNameProvider` interface
+
+```java
+
+    public interface SchemaNameProvider {
+        /**
+         * Provide keyspace name for entity class
+         */
+        <T> String keyspaceFor(Class<T> entityClass);
+    
+        /**
+         * Provide table name for entity class
+         */
+        <T> String tableNameFor(Class<T> entityClass);
+    }
+    
+```
+
+More details on **[Dynamic Schema Name]**
 
 #### Asynchronous Operations
 
@@ -154,7 +187,7 @@ For more details, please check **[Asynchronous Operations]**
 
 ## Configuration
 
- To configure **Achilles** with the above parameters, you need to provide a Map(info.archinnov.achilles.configuration.ConfigurationParameters,Object) of key/value as constructor argument to the `PersistenceManagerFactory` class.
+ To configure **Achilles** with the above parameters, you need to provide a Map<info.archinnov.achilles.configuration.ConfigurationParameters, Object> of key/value as constructor argument to the `PersistenceManagerFactory` class.
 
 Example:
 
@@ -164,20 +197,20 @@ Example:
 	
 	Cluster cluster = Cluster.builder().contactPoints("localhost").withPort(9042).build();
 	
-	configMap.put(ENTITY_PACKAGES,"my.package1,my.package2");
 	configMap.put(FORCE_TABLE_CREATION,true);
 
-	PersistenceManagerFactory pmf = PersistenceManagerFactoryBuilder.build(configMap);
+	ManagerFactory factory = ManagerFactoryBuilder
+	    .build(cluster, configMap); // providing the cluster object is MANDATORY
+	    
 	
 ```
 
- Alternatively, you can use the the builder API from the PersistenceManagerFactory:
+ Alternatively, you can use the the builder API from the `ManagerFactoryBuilder`:
  
 ```java
  
-    PersistenceManagerFactory pmFactory = PersistenceManagerFactoryBuilder
+    ManagerFactory factory = ManagerFactoryBuilder
             .builder(cqlCluster)
-            .withEntityPackages("com.my.company.entity")
             .withDefaultReadConsistency(ConsistencyLevel.QUORUM)
             .withDefaultWriteConsistency(ConsistencyLevel.QUORUM)
             .withKeyspaceName("my_keyspace")
@@ -188,9 +221,8 @@ Example:
                  
 ``` 
 
-
-[Insert Strategy]: https://github.com/doanduyhai/Achilles/wiki/Insert-Strategy
-[Lossless Dynamic Schema Update]: https://github.com/doanduyhai/Achilles/wiki/Dynamic-Schema-Update 
-[OSGI Support]: https://github.com/doanduyhai/Achilles/wiki/OSGI-Support 
+[DSL API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#dsl
+[Insert Strategy]: https://github.com/doanduyhai/Achilles/wiki/Insert-Strategy  
 [Naming Strategy]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#naming-strategy
 [Asynchronous Operations]: https://github.com/doanduyhai/Achilles/wiki/Asynchronous-Operations
+[Dynamic Schema Name]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#dynamic-schema-name

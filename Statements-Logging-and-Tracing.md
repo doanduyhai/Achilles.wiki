@@ -12,13 +12,26 @@ Sample **log4j.xml** config file
 
 Expected log messages:
 
-<pre>
-Simple query : [SELECT id,count,name,value FROM clustered WHERE id=8013513484507194368 ORDER BY count ASC LIMIT 3;] with CONSISTENCY LEVEL [ONE] 
-Prepared statement : [INSERT INTO clustered(id,count,name,value) VALUES (?,?,?,?);] with CONSISTENCY LEVEL [ONE] 
-	 bound values: [4369116603855882908, 583011159, name, clustered_value] 
-Prepared statement : [UPDATE clustered SET value=? WHERE id=? AND count=? AND name=?;] with CONSISTENCY LEVEL [ONE] 
- 	 bound values: [new_clustered_value, 4945333445409206272, 1627329099, name]
-</pre>
+```sh
+
+DEBUG ACHILLES_DML_STATEMENT - Query ID 3873d787-c379-4bec-85c0-907a96b362ba : [SELECT id,date,consistencylist,simplemap,simpleset,value FROM achilles_embedded.simple WHERE id=:id AND date=:date;] with CONSISTENCY LEVEL [ONE]
+DEBUG ACHILLES_DML_STATEMENT - 	 Java bound values : [5107957575091721216, Thu Oct 01 02:00:00 CEST 2015]
+DEBUG ACHILLES_DML_STATEMENT - 	 Encoded bound values : [5107957575091721216, Thu Oct 01 02:00:00 CEST 2015]
+DEBUG ACHILLES_DML_STATEMENT - ResultSet[ exhausted: false, Columns[id(bigint), date(timestamp), consistencylist(list<varchar>), simplemap(map<int, varchar>), simpleset(set<double>), value(varchar)]]
+DEBUG ACHILLES_DML_STATEMENT - Query ID 3873d787-c379-4bec-85c0-907a96b362ba results : 
+	id: 5107957575091721216, date: Thu Oct 01 02:00:00 CEST 2015, consistencylist: [QUORUM, LOCAL_ONE], simplemap: {10=ten, 20=twenty}, simpleset: [1.0, 2.0], value: 0 AM
+
+```
+
+**Achilles** displays in the log:
+
+1. the query string
+2. the bound values in raw Java
+3. the encoded bound values using the **[Codec System]**
+4. the returned first 10 rows if it is a SELECT statement
+
+For each **sent** query, **Achilles** generates a **Query ID** so that you can correlate the query string with the returned 
+results.
 
 ## Dynamic statements logging
 
@@ -26,9 +39,10 @@ It is also possible to activate **DML statements display** only on specific enti
 those entities to **DEBUG**
 
 ```xml
-<logger name="com.project.test.MyEntity">
-	<level value="DEBUG" />
-</logger>
+
+	<logger name="com.project.test.MyEntity">
+		<level value="DEBUG" />
+	</logger>
 ```
 
 The **DML statements display** is dynamic at runtime so if your logging framework allow dynamic update of log level (**Logback** does it) then
@@ -41,14 +55,16 @@ Sometime, showing statements is not enough to diagnose performance issue. We the
 **Achilles** comes to the rescue and allow **dynamic tracing activation**. Again all you need to do is changing the log level of your entity to **TRACE**
 
 ```xml
-<logger name="com.project.test.MyEntity">
-	<level value="TRACE" />
-</logger>
+
+	<logger name="com.project.test.MyEntity">
+		<level value="TRACE" />
+	</logger>
 ```
 
 Example of output of a Lightweight Transaction operation:
 
-<pre>
+```sh
+
 TRACE Query tracing at host localhost/127.0.0.1:9465 with achieved consistency level null
 TRACE ****************************
 TRACE Description                                                                      | Source           | Source elapsed in micros | Thread na
@@ -88,4 +104,7 @@ TRACE Sending message to /127.0.0.1                                             
 TRACE Message received from /127.0.0.1                                                 | /127.0.0.1       | 33                       | Thread-3
 TRACE Parsing SELECT * FROM system.paxos WHERE row_key = 0x000000000000000a AND cf_id = c06bf433-4789-38a7-b287-f5f3a889f515 | /127.0.0.1
 ...
-</pre>
+```
+
+
+[Codec System]: https://github.com/doanduyhai/Achilles/wiki/Codec-System

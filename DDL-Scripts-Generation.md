@@ -2,6 +2,7 @@ If you want to create manually all the column families instead of letting **Achi
 
 Sample **log4j.xml** config file
 ```xml
+
 	<logger name="ACHILLES_DDL_SCRIPT">
 		<level value="DEBUG" />
 	</logger>
@@ -53,8 +54,7 @@ CREATE TABLE UserEntity(
 	followers set<text>,
 	preferences map<int,text>,
 	PRIMARY KEY(id)
-) WITH COMMENT = 'Create table for entity "info.archinnov.achilles.test.integration.entity.UserEntity"' 
+);  
 </pre>
 
 <br/>
-

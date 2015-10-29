@@ -6,79 +6,36 @@ Below is the list of all possible _lifecycle events_:
 
 1. PRE_INSERT
 2. POST_INSERT
-3. PRE_UPDATE
-4. POST_UPDATE
-5. PRE_DELETE
-6. POST_DELETE
-7. POST_LOAD
+3. PRE_DELETE
+4. POST_DELETE
+5. POST_LOAD
 
-Below are listed all operations that can be intercepted:
-
-
-<table border="1">
-        <thead>
-                <tr>
-                        <th>Operation</th>
-                        <th>Possible Events</th>
-                </tr>	
-        </thead>
-        <tbody>
-                <tr>
-                        <td>`insert()`</td>
-                        <td>PRE_INSERT/POST_INSERT</td>
-                </tr>
-                <tr>
-                        <td>`insertOrUpdate()`</td>
-                        <td>PRE_INSERT/POST_INSERT or PRE_UPDATE/POST_UPDATE</td>
-                </tr>
-                <tr>
-                        <td>`update()`</td>
-                        <td>PRE_UPDATE/POST_UPDATE</td>
-                </tr>
-                <tr>
-                        <td>`delete()`</td>
-                        <td>PRE_DELETE/POST_DELETE</td>
-                </tr>
-                <tr>
-                        <td>`find()`</td>
-                        <td>POST_LOAD</td>
-                </tr>
-                <tr>
-                        <td>`sliceQuery()`</td>
-                        <td>POST_LOAD</td>
-                </tr>
-                <tr>
-                        <td>`typedQuery()`</td>
-                        <td>POST_LOAD</td>
-                </tr>
-                <tr>
-                        <td>`rawTypedQuery()`</td>
-                        <td>POST_LOAD</td>
-                </tr>
-        </tbody>
-</table>
 
 ## Usage
 
 To use interceptors, you must provide your own implementation of the interface `Interceptor<T>`:
 
 ```java
-public interface Interceptor<T> 
-{
+        
+    public interface Interceptor<T> {
+    
+        boolean acceptEntity(Class<?> entityClass);
+        
+        public void onEvent(T entity, Event event);
+    
+        public List<Event> events();
+    }
 
-	public void onEvent(T entity);
-
-	public List<Event> events();
-}
-
-public enum Event 
-{
-  PRE_INSERT, POST_INSERT, PRE_UPDATE, POST_UPDATE, PRE_DELETE, POST_DELETE, POST_LOAD;
-}
+    public enum Event 
+    {
+      PRE_INSERT, POST_INSERT, PRE_DELETE, POST_DELETE, POST_LOAD;
+    }
 ```
-The `onEvent(T entity)` method should be implemented to perform functional logic. The whole raw entity (not proxy) is provided as method argument. 
 
-The `List<Event> events()` method defines a list of events this interceptor will be used for
+* The `boolean acceptEntity(Class<?> entityClass)` method should be implemented to filter interceptors. 
+* The `onEvent(T entity)` method should be implemented to perform functional logic. 
+The whole raw entity is provided as method argument as well as the current event 
+* The `List<Event> events()` method defines a list of events this interceptor should be triggered for
 
 Example:
 
@@ -86,7 +43,12 @@ Example:
 
 	public class UserInterceptor extends Interceptor<User> 
 	{
-	
+	    
+	    public boolean acceptEntity(Class<?> entityClass) {
+	        if(entityClass != null) return User.class.equals(entityClass);
+	        return false;        
+	    }
+	    
 	    public void onEvent(User entity) {
 	        if(entity.getBiography() == null) {
 	            entity.setBiography("TO DO");
@@ -115,42 +77,25 @@ To register your interceptors with **Achilles**, you should pass them as paramet
 ```
 
 <br/>
-
 ## Gotchas
 
 There are some gotchas when using interceptors:
 
 ##### Null-check. 
 
-Indeed when you craft your own CQL query using the `typedQuery()` API, you may not select all fields to be retrieved. Consequently the entity will have some null fields when the POST_LOAD interceptors are applied. For saftety and to avoid the dreadful `NullPointerException`, it is strongly recommended to perform null checks in the code of your interceptors. 
+Indeed when you craft your own CQL query using the **[Query API]**, you may not select all fields to be retrieved. 
+Consequently the entity will have some null fields when the **POST_LOAD** interceptors are applied. 
+For safety and to avoid the dreadful `NullPointerException`, it is strongly recommended to perform null checks 
+in the code of your interceptors. 
 
-This recommendation also applies to `find()` operation since some fields may be null in **Cassandra**
+This recommendation also applies to `crud().findById()` method since some fields may be null in **Cassandra**
 
 ##### Primary key
 
-It is absolutely a bad idea to modify the primary key in your interceptors. In most cases there is no sensible reason to do so.
+It is absolutely a bad idea to modify the primary key in your interceptors. 
+In most cases there is no sensible reason to do so.
 
-**To avoid `NullPointerException`, Achilles will enforce null check (but not value check) on the primary key after each interceptor invocation.**
+**To avoid `NullPointerException`, Achilles will enforce null check (but not value check) 
+on the primary key after each PRE_INSERT/PRE_DELETE interceptor invocation.**
 
-##### Batch context
-
-For a batch context, since flushing is done only when `endBatch()` is called, interceptors invocation is also delayed to flush time. You need to take it into account when designing your interceptor if you don't want any unexpected behavior.
-
-Clarifying example:
-
-```java
-	
-	batch.startBatch();
-
-	// PRE_INSERT and POST_INSERT interceptors detected, if any, but not invoked
-	batch.insert(new User(10L));
-
-    User proxy = manager.forUpdate(User.class, 10L);    
-	proxy.setAge(24L);
-
-	// PRE_UPDATE and POST_UPDATE interceptors detected, but not invoked
-	batch.update(proxy);
-
-	// Flush time, PRE_INSERT, POST_INSERT, PRE_UPDATE and POST_UPDATE interceptors are invoked
-	batch.endBatch();
-```
+[Query API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#query

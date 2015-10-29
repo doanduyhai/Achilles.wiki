@@ -2,9 +2,11 @@
 
  Above is a diagram showing all **Achilles** module dependencies:
 
- 1. **Achilles Model**: module containing only annotation and custom types. This module is a stand-alone and can be pulled by your model packages
- 2. **Achilles Core**: core module containing the framework code. It depends on the _Model_ module dans _Java Driver Core_
- 3. **Achilles Embedded**: module to start an embedded **Cassandra** server and bootstrap **Achilles**. It depends of course on the _Core_ module and _Cassandra_ jars
- 4. **Achilles JUnit**: module providing JUnit rule to bootstrap an embedded **Cassandra** for testing. It depends on the _Embedded_ module
+ 1. **Achilles Model**: module containing only annotation and custom types. This module is depending on the _Java Driver Core_
+ 2. **Achilles Common**: module containing some common classes.
+ 2. **Achilles Core**: core module containing the framework code plus the source code for code generation. It depends on the _Achilles Common_ module 
+ 3. **Achilles Embedded**: module to start an embedded **Cassandra** server and bootstrap **Achilles**. It depends of course on the _Achilles Common_ module and _Cassandra_ jars
+ 4. **Achilles JUnit**: module providing JUnit rule to bootstrap an embedded **Cassandra** for testing. It depends on the _Achilles Embedded_ and _Achilles Core_ modules
+ 5. **Achilles Schema Generator**: stand alone module used to generate CQL schema as executable jar, to be executed in a command line. It depends on _Achilles Core_
  5. **Integration Test**: private module containing all **Achilles** integration tests
  6. **Documentation**: module containing a zip of all version documentation (in PDF and HTML formats). This module is a stand-alone

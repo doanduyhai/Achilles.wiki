@@ -1,203 +1,224 @@
-Since version **3.0.8**, Achilles exposes an asynchronous API that mirrors the existing API.
-
- The asynchronous API mirrors the existing API and instead of returning a entity or a list of entity, it will return
-a **[ListenableFuture]** (from **Guava**) wrapping the result.  
-
- To access the asynchronous API, you must create an **`AsyncManager`** from the **`PersistenceManagerFactory`**
+All the **[CRUD API]**, **[DSL API]** and **[Query API]** support asynchronous execution 
  
+ 
+## Asynchronous CRUD 
+
+### Insert
+
 ```java
- 
- AsyncManager asyncManager = persistenceManagerFactory.createAsyncManager();
- 
-``` 
 
- From this thread-safe instance of **`AsyncManager`** you can call the asynchronous API
- 
-## AsyncManager API
+	final CompletableFuture<Empty> future = userManager
+		.crud()
+		.insert(....)
+		.executeAsync();
+		
+	final CompletableFuture<ExecutionInfo> future = userManager
+		.crud()
+		.insert(....)
+		.executeAsyncWithStats();		
+		
+```
 
-<br/>
- 
-<table border="1">
-	<thead>
-		<tr>
-			<th>Method</th>
-			<th>Return type</th>
-		</tr>
-	</thead>
-	<tbody>
-		<tr>
-			<td>insert(T entity) and all its variants</td>
-			<td>AchillesFuture&lt;T&gt;</td>
-		</tr>
-		<tr>
-			<td>update(T entity) and all its variants</td>
-			<td>AchillesFuture&lt;T&gt;</td>
-		</tr>		
-		<tr>
-			<td>insertOrUpdate(T entity) and all its variants</td>
-			<td>AchillesFuture&lt;T&gt;</td>
-		</tr>
-		<tr>
-			<td>delete(T entity) and all its variants</td>
-			<td>AchillesFuture&lt;T&gt;</td>
-		</tr>								
-		<tr>
-			<td>deleteById(T entity) and all its variants</td>
-			<td>AchillesFuture&lt;Empty&gt;</td>
-		</tr>
-		<tr>
-			<td>find(Class&lt;T&gt; entityClass, Object primaryKey) and all its variants</td>
-			<td>AchillesFuture&lt;T&gt;</td>
-		</tr>
-		<tr>
-			<td>sliceQuery(Class&lt;T&gt; entityClass)</td>
-			<td>SliceQueryBuilderAsync&lt;T&gt;</td>
-		</tr>				
-		<tr>
-			<td>indexedQuery(Class&lt;T&gt; entityClass, IndexCondition indexCondition)</td>
-			<td>AsyncTypedQuery&lt;T&gt;</td>
-		</tr>	
-		<tr>
-			<td>typedQuery(Class&lt;T&gt; entityClass, Statement statement)</td>
-			<td>AsyncTypedQuery&lt;T&gt;</td>
-		</tr>			
-		<tr>
-			<td>nativeQuery(Statement statement) and all its variants</td>
-			<td>AsyncNativeQuery</td>
-		</tr>
-		<tr>
-			<td>createLoggedBatch()</td>
-			<td>AsyncBatch</td>
-		</tr>	
-		<tr>
-			<td>createUnloggedBatch()</td>
-			<td>AsyncBatch</td>
-		</tr>	
-		<tr>
-			<td>createOrderedLoggedBatch()</td>
-			<td>AsyncBatch</td>
-		</tr>													
-		<tr>
-			<td>createOrderedUnloggedBatch()</td>
-			<td>AsyncBatch</td>
-		</tr>													
-	</tbody>
-</table>
+### Select
 
+```java
 
-## AsyncSliceQueryBuilder API
+	final CompletableFuture<User> future = userManager
+		.crud()
+		.findById(....)
+		.getOneAsync();
+		
+	final CompletableFuture<Tuple2<User, ExecutionInfo>> future = userManager
+		.crud()
+		.findById(....)
+		.getOneAsyncWithStats();		
+		
+```
 
-It will return the same DSL as for synchronous operation excepts that
- 
-_SELECT_ methods will return:
- 
-* AchillesFuture&lt;T&gt;
-* AchillesFuture&lt;List&lt;T&gt;&gt;
+### Delete
 
-_ITERATOR_ methods will return:
- 
-* AchillesFuture&lt;Iterator&lt;T&gt;&gt;
+```java
 
-_DELETE_ methods will return:
- 
-* AchillesFuture&lt;Empty&gt;
+	final CompletableFuture<Empty> future = userManager
+		.crud()
+		.deleteById(....)
+		.executeAsync();
+		
+	final CompletableFuture<ExecutionInfo> future = userManager
+		.crud()
+		.deleteById(....)
+		.executeAsyncWithStats();		
 
+	final CompletableFuture<Empty> future = userManager
+		.crud()
+		.deleteByPartitionKeys(....)
+		.executeAsync();
+		
+	final CompletableFuture<ExecutionInfo> future = userManager
+		.crud()
+		.deleteByPartitionKeys(....)
+		.executeAsyncWithStats();		
+		
+```
 
-## AsyncTypedQuery&lt;T&gt; API
+## Asynchronous DSL
 
-<br/>
- 
-<table border="1">
-	<thead>
-		<tr>
-			<th>Method</th>
-			<th>Return type</th>
-		</tr>
-	</thead>
-	<tbody>
-		<tr>
-			<td>get(FutureCallback&lt;Object&gt;... asyncListeners)</td>
-			<td>AchillesFuture&lt;List&lt;T&gt;&gt;</td>
-		</tr>
-		<tr>
-			<td>getFirst(FutureCallback&lt;Object&gt;... asyncListeners)</td>
-			<td>AchillesFuture&lt;T&gt;</td>
-		</tr>		
-    </tbody>
-</table>    
+### Select
 
-## AsyncNativeQuery API
+```java
 
-<br/>
- 
-<table border="1">
-	<thead>
-		<tr>
-			<th>Method</th>
-			<th>Return type</th>
-		</tr>
-	</thead>
-	<tbody>
-		<tr>
-			<td>get(FutureCallback&lt;Object&gt;... asyncListeners)</td>
-			<td>AchillesFuture&lt;List&lt;T&gt;&lt;</td>
-		</tr>
-		<tr>
-			<td>getFirst(FutureCallback&lt;Object&gt;... asyncListeners)</td>
-			<td>AchillesFuture&lt;T&gt;</td>
-		</tr>	
-		<tr>
-			<td>execute(FutureCallback&lt;Object&gt;... asyncListeners)</td>
-			<td>AchillesFuture&lt;Empty&gt;</td>
-		</tr>	
-		<tr>
-			<td>iterator(FutureCallback&lt;Object&gt;... asyncListeners)</td>
-			<td>AchillesFuture&lt;Iterator&lt;TypedMap&gt;&gt;</td>
-		</tr>						
-    </tbody>
-</table>    
+	final CompletableFuture<User> future = userManager
+		.dsl()
+		.select()
+		...
+		.getOneAsync();
+		
+	final CompletableFuture<Tuple2<User, ExecutionInfo>> future = userManager
+		.dsl()
+		.select()
+		...
+		.getOneAsyncWithStats();		
 
-## AsyncBatch API
+	final CompletableFuture<List<User>> futures = userManager
+		.dsl()
+		.select()
+		...
+		.getListAsync();
 
-<br/>
- 
-<table border="1">
-	<thead>
-		<tr>
-			<th>Method</th>
-			<th>Return type</th>
-		</tr>
-	</thead>
-	<tbody>
-		<tr>
-			<td>asyncEndBatch(FutureCallback&lt;Object&gt;... asyncListeners)</td>
-			<td>AchillesFuture&lt;Empty&gt;</td>
-		</tr>
-		<tr>
-			<td>asyncEndBatch()</td>
-			<td>AchillesFuture&lt;Empty&gt;</td>
-		</tr>		
-    </tbody>
-</table>    
+	final CompletableFuture<Tuple2<List<User>, ExecutionInfo>> futures = userManager
+		.dsl()
+		.select()
+		...
+		.getListAsyncWithStats();		
+				
+```
 
-## Custom Future Classes
+### Update
 
-There are several classes that have been introduced for asynchronous operations support:
+```java
 
-* **AchillesFuture&lt;T&gt;**: extends the **[ListenableFuture]** class with one method **`getImmediately()`**. This method intercepts
-all exceptions that could be raised during the blocking call to `get()` and return the following runtime exception
+	final CompletableFuture<Empty> future = userManager
+		.dsl()
+		.update()
+		...
+		.executeAsync();
+		
+	final CompletableFuture<ExecutionInfo> future = userManager
+		.dsl()
+		.update()
+		...
+		.executeAsyncWithStats();			
+		
+```
 
-    * DriverException
-    * DriverInternalError
-    * AchillesLightWeightTransactionException
-    * AchillesBeanValidationException
-    * AchillesInvalidTableException
-    * AchillesStaleObjectStateException
-    * AchillesException
+### Delete
 
-* **Empty**: it is just a marker enum. Sometimes an operation does not return any meaningful result (like `delete()` or `endBatch()`). 
+```java
+
+	final CompletableFuture<Empty> future = userManager
+		.dsl()
+		.delete()
+		...
+		.executeAsync();
+		
+	final CompletableFuture<ExecutionInfo> future = userManager
+		.dsl()
+		.delete()
+		...
+		.executeAsyncWithStats();			
+		
+```
+
+## Asynchronous Query
+
+### Typed Query
+
+```java
+
+	final CompletableFuture<User> future = userManager
+		.query()
+		.typedQueryForSelect(...)
+		...
+		.getOneAsync();
+
+	final CompletableFuture<Tuple2<User, ExecutionInfo>> future = userManager
+		.query()
+		.typedQueryForSelect(...)
+		...
+		.getOneAsyncWithStats();
+				
+	final CompletableFuture<List<User>> futures = userManager
+		.query()
+		.typedQueryForSelect(...)
+		...
+		.getListAsync();
+
+	final CompletableFuture<Tuple2<List<User>, ExecutionInfo>> futures = userManager
+		.query()
+		.typedQueryForSelect(...)
+		...
+		.getListAsyncWithStats();				
+```		
+
+### Native Query
+
+```java
+
+	final CompletableFuture<TypedMap> future = userManager
+		.query()
+		.nativeQuery(...)
+		...
+		.getOneAsync();
+
+	final CompletableFuture<Tuple2<TypedMap, ExecutionInfo>> future = userManager
+		.query()
+		.nativeQuery(...)
+		...
+		.getOneAsyncWithStats();
+
+	final CompletableFuture<List<TypedMap>> futures = userManager
+		.query()
+		.nativeQuery(...)
+		...
+		.getListAsync();
+
+	final CompletableFuture<Tuple2<List<TypedMap>, ExecutionInfo>> futures = userManager
+		.query()
+		.nativeQuery(...)
+		...
+		.getListAsyncWithStats();
+		
+	final CompletableFuture<Empty> future = userManager
+		.query()
+		.nativeQuery(...)
+		...
+		.executeAsync();
+
+	final CompletableFuture<ExecutionInfo> future = userManager
+		.query()
+		.nativeQuery(...)
+		...
+		.executeAsyncWithStats();	
+			
+```		
+
+## The Empty enum
+
+It is just a marker enum. Sometimes an operation does not return any meaningful result (like `delete()` or `update()`). 
 Still we need to be able to ensure that the asynchronous operation has been executed correctly by calling `get()`. 
 If the execution has been successful, the singleton Empty is returned, otherwise an exception is raised
+
+## Exception Handling
+
+All exceptions that could be raised during the blocking call to `get()` will return the following runtime exception
+
+* DriverException
+* DriverInternalError
+* AchillesLightWeightTransactionException
+* AchillesBeanValidationException
+* AchillesInvalidTableException
+* AchillesStaleObjectStateException
+* AchillesException
 
 
 ## Thread Pooling
@@ -243,10 +264,11 @@ The default implementation of the **`ThreadFactory`** is
  Of course, you call provide your own thread pool or configure the default thread pool with your custom parameters. 
 Please refer to **[Thread Pool Config]** 
 
- To close properly the thread pool on application removal, **Achilles** exposes the `PersistenceManagerFactory.shutDown()` method. 
+ To close properly the thread pool on application removal, **Achilles** exposes the `ManagerFactory.shutDown()` method. 
 This method is annotated with `javax.annotation.PreDestroy` so that in a managed contained, it will be invoked automatically.
 Otherwise you can always manually call the `shutDown()`method.
 
-
-[ListenableFuture]: http://docs.guava-libraries.googlecode.com/git/javadoc/com/google/common/util/concurrent/ListenableFuture.html
+[CRUD API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#crud
+[DSL API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#dsl
+[Query API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#query
 [Thread Pool Config]: https://github.com/doanduyhai/Achilles/wiki/Configuration-Parameters#asynchronous-operations

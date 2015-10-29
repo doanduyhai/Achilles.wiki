@@ -1,35 +1,4 @@
-### Bootstrap #
-
- First of all you need to initialize the **PersistenceManagerFactory**.
-
-```java
-
-    Cluster cluster = Cluster.builder()....build();
-    PersistenceManagerFactory persistenceManagerFactory = PersistenceManagerFactoryBuilder
-        .builder(cluster)
-        .withEntityPackages("my.package1,my.package2")
-        .withConnectionContactPoints("localhost")
-        .withCQLPort(9041)
-        .withKeyspaceName("Test Keyspace")
-        .forceTableCreation(true).build();
-
-```
-
- The `forceTableCreation(true)`  parameter tells **Achilles** to force the tables creation if they do not exist or not. 
- This flag should be set to **false** most of the time when going to Prod. Set it to **true** during development phase 
- because **Achilles** creates its own column family structure for insertion and it is very unlikely that your existing 
- column families are compatible with **Achilles** structure (but it can be in some cases, check 
- **[DDL Scripts Generation]**)
-
- Once the factory bean is defined, you can just inject the `PersistenceManager` into any of your service
-
-```java
-
-	@Inject
-	private PersistenceManager manager;
-	...
-```
-
+First, make sure that you have configured your IDE correctly, otherwise, read the **[IDE Configuration]** section first
 ### Bean Mapping #
 
  Let's create an **User** bean
@@ -66,15 +35,56 @@
         // Getters and setters ...
     }
     
+    @UDT(keyspace="Test Keyspace", name = "bio_udt")
     public class Biography 
     {
+        @Column
         private String birthPlace;
+        
+        @Column
         private List<String> diplomas;
+        
+        @Column
         private String description; 
         
         //Getters and Setters
     }
 ```
+
+ Now compile your project so that **Achilles** annotation processor can generate the relevant meta classes.
+ 
+### Bootstrap #
+
+ Then you need to initialize the **Manager** instance for your **User** entity.
+
+```java
+
+    Cluster cluster = Cluster.builder()....build();
+    ManagerFactory managerFactory = ManagerFactoryBuilder
+        .builder(cluster)
+        .withDefaultKeyspaceName("Test Keyspace")
+        .forceTableCreation(true)
+        .build();
+        
+    User_Manager manager = managerFactory.forUser();
+        
+```
+
+ The `forceTableCreation(true)`  parameter tells **Achilles** to force the tables creation if they do not exist or not. 
+ This flag should be set to **false** most of the time when going to Production. Set it to **true** during development phase 
+ to let **Achilles** do the work for you. You can track the schema creation statements by looking at 
+ **[DDL Scripts Generation]**)
+
+ Once the manager instance is defined, you can just inject it into any of your service
+
+```java
+
+	@Inject
+	private User_Manager manager;
+	...
+```
+> Hint: **Achilles** generated classes follow a very simple convention. Generated manager class is named as 
+**EntityClassName_Manager**
 	
 ### Usage #
 
@@ -110,74 +120,64 @@
         
     user.setPreferences(preferences);
     
-    // Save user
-    manager.insert(user);
+    // Save user using the CRUD API
+    manager
+        .crud()
+        .insert(user)
+        .execute();
 ```
  Then we can find it by id:
 
 ```java
-
-    User foundUser = manager.find(User.class,1L);
-        
-    // Now create a proxy to update it
-    User proxy = manager.forUpdate(User.class,1L);
     
-    // Add some new tags
-    proxy.getFavoriteTags().add("achilles"); 
+    // Find user by id using the CRUD API
+    User foundUser = manager
+                        .crud()
+                        .findById(1L);
         
-    // Update it
-    proxy.update(foundUser);
+    // Now add anew favorite tag to this user by using the DSL API
+    manager
+        .dsl()
+        .update()
+        .fromBaseTable()
+        .favoriteTags_AddTo("achilles")
+        .where()
+        .id_Eq(1L)
+        .execute();
 ```
 
 ### Clustered entities
 
- To use **Cassandra** native wide rows structure, you can define a **clustered entity**. An entity is **clustered** when it has an **`@CompoundPrimaryKey`** and the following properties:
+ To use **Cassandra** native wide rows structure, you can define a **clustered entity**. An entity is **clustered** when it has
+ at least one **clustering column** 
                                           
-1. at least one, possibly many fields annotated with `@PartitionKey`. This field represents the partition key. If many `@PartitionKey` are used, the partition key is composite 
-2. at least one, possibly many fields annotated with `@ClusteringColumn` representing clustering columns. There can be 0 clustering column if you have a composite partition key
-3. the order of each component can be defined using the `value` attribute of those annotations. It defaults to 1 if not set
-4. for reversed clustering column, you can use the `reversed` attribute of the `@ClusteringColumn` annotation
-5. you may add `@Column` annotation in addition to the above annotations to define a specific column name in cassandra, using the `name` attribute
-
 
 ```java
 
     @Entity(table="timeline")
     public class Timeline
     {
-        @CompoundPrimaryKey
-        private TweetKey id;
+        @PartitionKey
+        @Column("user_id") 
+        private Long userId;
+
+        @ClusteringColumn
+        @Column("tweet_id")
+        private UUID tweetId;
     
-        @Column
-        private Tweet tweet;
+        @Column("tweet_content")
+        private String tweetContent;
     
-        public Timeline(Long userId,Tweet tweet)
+        public Timeline(Long userId, UUID tweetId, String tweetContent)
         {
-            this.id = new TweetKey(userId,tweet.getId());
-            this.tweet = tweet;
+            this.userId = userId;
+            this.tweetId = tweetId;
+            this.tweetContent = tweetContent;
         }
     
-    
-        public static class TweetKey 
-        {
-            @PartitionKey 
-            private Long userId;
-    
-            @ClusteringColumn
-            private UUID tweetId;
-    
-            public TweetKey(){}
-    
-            public TweetKey(Long userId, UUID tweetId)
-            {
-                this.userId = userId;
-                this.tweetId = tweetId;
-            }
-        }
+        //Getters & Setters
     }
 ```
-
- **Tweet** here is a simple POJO.
 
  To insert new tweets to the user timeline:
 
@@ -185,47 +185,58 @@
 
     Long userId = user.getId();
         
-    Tweet tweet1 = new Tweet(), tweet2 = new Tweet(), 
-          tweet3 = new Tweet(), tweet4 = new Tweet();
+    UUID tweetId1 = ...;
+    UUID tweetId2 = ...;
+    UUID tweetId3 = ...;
+    UUID tweetId4 = ...;
         
         
-    // Insert tweets
-    manager.insert(new Timeline(userid,tweet1));
-    manager.insert(new Timeline(userid,tweet2));
-    manager.insert(new Timeline(userid,tweet3));
+    // Insert tweets using the CRUD API
+    manager.crud().insert(new Timeline(userId,tweetId1, "content ...")).execute();
+    manager.crud().insert(new Timeline(userId,tweetId2, "content ...")).execute();
+    manager.crud().insert(new Timeline(userId,tweetId3, "content ...")).execute();
         
-    // Insert with TTL
-    manager.insert(new Timeline(userid,tweet4),OptionsBuilder.withTtl(150));
+    // Insert using the CRUD API with options (TTL)
+    manager
+        .crud()
+        .insert(new Timeline(userId,tweet4Id, "content ..."))
+        .usingTimeToLive(100)
+        .execute();
     
     ...
     ...
 ```
 	
-Later, you can retrieved the saved tweets using **SliceQueryBuilder** :
+Later, you can retrieved the saved tweets using the generated **[DSL API]** :
  
 
 ```java
 
-    // Should return tweet2 & tweet3
-    List<Timeline> foundRange = manager.sliceQuery(Timeline.class)
-        .forSelect()
-        .withPartitionComponents(userId)
-        .fromClusterings(uuid2)
-        .toClusterings(uuid4)
-        .limit(10)
-        .fromInclusiveToExclusiveBounds()
+    UUID uuid2 = ...:
+    UUID uuid4 = ...:
+    
+    // Use the DSL API to get a list of tweets
+    List<Timeline> foundRange = manager
+        .dsl()
+        .select()
+        .allColumns_FromBaseTable()
+        .where()
+        .id_Eq(userId)
+        .tweetId_Gte_And_Lt(uuid2, uuid4)
         .orderByAscending()
-        .get();
+        .limit(10)
+        .getList();
         
     assertEquals(foundRange.size(),2);	
-        
-    // Assuming that you implemented equals() & hashCode() for Tweet class
-    assertEquals(foundRange.get(0).getTweet(),tweet2); 
-    assertEquals(foundRange.get(1).getTweet(),tweet3);
+    assertEquals(foundRange.get(0).getTweetContent(), "content ..."); 
+    assertEquals(foundRange.get(1).getTweetContent(), "content ...");
 ```
 
  And that's it. To have more details on the advanced features, please check the **[Documentation]**.	
 
+
+[IDE Configuration]: https://github.com/doanduyhai/Achilles/wiki/IDE-configuration
+[DSL API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#dsl
 [Documentation]: https://github.com/doanduyhai/Achilles/wiki
 [DDL Scripts Generation]: https://github.com/doanduyhai/Achilles/wiki/DDL-Scripts-Generation
-[Spring Integration]: https://github.com/doanduyhai/Achilles/wiki/Spring-Integration
+

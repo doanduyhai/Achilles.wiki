@@ -1,9 +1,4 @@
- For bean mapping, only **field annotation** (as opposed to **getter/setter annotation**) is supported by **Achilles**. 
-Furthermore, there is no default mapping for fields. If you want a field to be mapped, you must annotate it with
-**`@Column`** / **`@PartitionKey`** / **`@ClusteringColumn`** /  **`@CompoundPrimaryKey`**. 
-All fields that are not annotated by either annotations are considered transient by **Achilles**
- 
- Below is a list of all **Achilles** annotations. 
+Below is a list of all **Achilles** annotations. 
 
 <br/> 
 #### @Entity
@@ -11,51 +6,40 @@ All fields that are not annotated by either annotations are considered transient
  Indicates that an entity is candidate for persistence. By default **Achilles** creates a table whose name is the **short class name** of the entity.
  If you want to define a specific keyspace name, set the `keyspace` attribute. 
  If you want to define a specific table name, set the `table` attribute.
- If you want to define a specific comment on this table when **Achilles** generates the DDL script, set the `comment` attribute. Please note that all simple quotes ' in the comment will be escaped according to the **CQL** syntax
  
  Example:
  
 ```java
-@Entity(keyspace = "back_end", table="users", comment = "table for users")
-public class User 
-{
-	...
-	...
-}
+
+    @Entity(keyspace = "back_end", table="users")
+    public class User 
+    {
+        ...
+        ...
+    }
+    
 ```
 
 <br/>
->	**Please note that Cassandra limits the column family name to 48 characters max (because of limitations in Windows for file path max lengths)**
+>	**Please note that Cassandra limits the table name to 48 characters max (because of limitations in Windows for file path max lengths)**
 
-<br/>   
-#### @CompoundPrimaryKey
-
-Indicates a field to be mapped as a compound primary key for an **clustered** entity. A valid compound primary key should be a POJO having at least 2 fields representing primary key components. When the `name` attribute of **`@CompoundPrimaryKey`** is given, the field will be mapped to this name. Otherwise the field name will be used.
-
- The first component is the partition key, the remaining components are the clustering keys.
-
- For more details, see **[Clustered Entity]** 
 
 <br/>
 #### @Column
 
-Indicates a field to be mapped by **Achilles**. When the `name` attribute of **`@Column`** is given, the field
+Indicates a field to be mapped by **Achilles**. When the `value` attribute of **`@Column`** is given, the field
  will be mapped to this name. Otherwise the field name will be used.
 
  Example:
 
 ```java
-@Column(name = "age_in_years")
-private Long age; 
-``` 
-> Remark: the custom `name` set on a column will override any **NamingStrategy** defined on the table/globally
 
- To define a **[static column]**, just set the attribute **`staticColumn`** to `true`:
-
-```java
-@Column(staticColumn = true)
-private String name; 
+    @Column("age_in_years")
+    private Long age;
+     
 ``` 
+> Remark: the custom `value` set on a column will override any **[Naming Strategy]** defined on the table/globally
+
 
 <br/>
 #### @PartitionKey
@@ -69,7 +53,7 @@ The attribute **`value`** defaults to 1.
 
 ```java
 
-	private static class SimpleCompoundKey 
+	private static class Entity 
 	{
 		@PartitionKey
 		private Long id;
@@ -78,8 +62,8 @@ The attribute **`value`** defaults to 1.
 		private UUID date;
 		...
 	}
-	...
-	private static class CompositePartitionKey 
+	
+	private static class CompositePartitionEntity
 	{
 		@PartitionKey(1)
 		private Long id;
@@ -91,17 +75,15 @@ The attribute **`value`** defaults to 1.
 		private UUID date;
 		...
 	}	
-}
+
 ```
 <br/> 
 
  In the above example, `id` and `type` are part of the composite partition key. `date` is the clustering key.
 
 > Remark: all fields annotated with **`@PartitionKey`** should be consecutive with respect to their ordering. 
-Failing this condition will raise an exception during **Achilles** bootstrap
+Failing this condition will raise an exception during compilation
 
- 
- For more detail on this annotation and its usage, please refer to **[Clustered Entity]**
 
 <br/>
 #### @ClusteringColumn
@@ -109,89 +91,221 @@ Failing this condition will raise an exception during **Achilles** bootstrap
 This annotation indicates which field is a clustering column. 
 Put this annotation on several fields to have many clustering columns. 
 The attribute **`value`** indicates the ordering of this clustering column.
-If you want to store the data in reversed order on disk in SSTables, set the attribute `reversed` to **true**
+If you want to store the data in reversed order, set the attribute `asc` to **false**
+The attribute **`asc`** indicates the sorting order. By default **asc = true** 
 
 >	Unlike Java indexes, the ordering starts at 1. It is a design choice since it is more natural for human being to start counting at 1
 
 
 ```java
-@Entity
-public class MyEntity 
-{
-	@CompoundPrimaryKey
-	private CompoundKey id;
-	
-	...
-		
-	private static class CompoundKey 
-	{
-		@PartitionKey
-		private Long userId;
 
-		@ClusteringColumn(value = 1, reversed = true)
-		private Date date;
-		
-		@ClusteringColumn(2)
-		private String type;
-		...
-	}
-	...
-}
+    @Entity
+    public class MyEntity 
+    {
+        @PartitionKey
+        private Long userId;
+        
+        @ClusteringColumn(value = 1, asc = false)
+        private Date date;
+         
+        @ClusteringColumn(2)
+        private String type;
+        
+        ...
+    }
+    
 ```
-<br/> 
-
- For more detail on this annotation and its usage, please refer to **[Clustered Entity]**
  
 <br/>
 #### @Index
 
-This annotation defines a **secondary index** on a regular column (not columns part of the PRIMARY KEY though, it will be available in Cassandra 2.0)
+This annotation defines a **secondary index** on a regular column
 
 Additionally you can define the name of the index using the `name` attribute on the annotation.
 
 Example
 
 ```java
-@Entity
-public class UserEntity {
+
+    @Entity
+    public class User {
 
 		@PartitionKey
 		private Long id;
 
-		@Column
-		@Index(name = "user_name_index")
-		private String name;
-				
+        //Simple index
+        @Column
+        @Index
+        private String countryCode;
+
+        //Simple index with custom name
+        @Column("custom_name")
+        @Index(name = "country_code_idx")
+        private String customName;
+
+        //Index on collection
+        @Column
+        @Index
+        private List<String> indexedList;
+
+        //Full index on collection because of the usage of @Frozen
+        @Column
+        @Frozen
+        @Index
+        private List<String> indexedFullList;
+
+        //Index on map key
+        @Column("indexed_map_key")
+        private Map<@Index String, Long> indexOnMapKey;
+
+        //Index on map entry
+        @Column("index_map_entry")
+        @Index
+        private Map<String, Long> indexOnMapEntry;
+
+        //Custom index
+        @Column
+        @Index(indexClass = CustomIndex.class, indexOptions = "{'key1': 'value1', 'key2': 'value2'}")
+        private String custom;
+		
 		...
-}
+    }
+    
+```
+ The above code will generate the following CQL script:
+ 
+<pre>
+    CREATE INDEX IF NOT EXISTS ON my_entity(countryCode);
+    
+    CREATE INDEX country_code_idx IF NOT EXISTS ON my_entity(custom_name);
+    
+    CREATE INDEX IF NOT EXISTS ON my_entity(indexedlist);
+    
+    CREATE INDEX IF NOT EXISTS ON my_entity(FULL(indexedfulllist));
+    
+    CREATE INDEX IF NOT EXISTS ON my_entity(KEYS(indexed_map_key));
+    
+    CREATE INDEX IF NOT EXISTS ON my_entity(ENTRY(index_map_entry));
+    
+    CREATE CUSTOM my_entity_custom_index INDEX IF NOT EXISTS
+    ON my_entity(custom)
+    USING xxx.yyy.CustomIndex
+    WITH OPTIONS = {'key1': 'value1', 'key2': 'value2'};
+</pre> 
+
+ The **`@Index`** annotation exposes the following attributes:
+ 
+1. **name**: index name. If not provided, will be "fieldname_index"
+2. **indexClass**: class of custom index. This class should be present on the server
+3. **indexOptions**: index option string. Use the JSON map style {'key1': 'property1', 'key2': 'property2', ...}
+
+<br/>
+#### @UDT
+
+Put on a JavaBean, this annotation indicates that this class is an UDT
+
+```java
+
+    @UDT(keyspace = "my_ks", name="user_udt")
+    public class UserUDT {
+    
+        @Column
+        private String firstname;
+        
+        @Column
+        private String lastname;
+        
+        ...
+    }
 ```
 
+Then you can re-use the UDT class in another entity
+
+```java
+
+    @Entity
+    public class Tweet {
+    
+        @PartitionKey
+        private UUID tweetId;
+        
+        @Column
+        private String content;
+        
+        @Column
+        @Frozen
+        private UserUDT author;
+    }
+
+```
+
+It is necessary to use the **`@Frozen`** annotation on the UDT field
+
+<br/>
+#### @Frozen
+
+Define a frozen UDT or nested frozen UDT/collection
+
+```java
+
+    @Entity
+    public class Entity {
+    
+        @Column
+        @Frozen
+        private MyUDT myUdt;
+        
+        @Column
+        private List<@Frozen MyUDT> udtList;
+        
+        @Column
+        private List<@Frozen Map<Integer, String>> nestedCollection;
+    
+    }
+
+```
+
+ 
 <br/>
 #### @Consistency
 
- This annotation can be used on an entity or a **Counter** field 
+ This annotation should be used on an entity 
 
- You need to specify the *read* and *write* attribute to define the corresponding consistency level.
+ You need to specify the *read*, *write* and *serial*  attribute to define the corresponding consistency level.
 
  Example:
 
 ```java
-@Entity
-@Consistency(read=ConsistencyLevel.ONE,write=ConsistencyLevel.QUORUM)
-public class MyBean 
-{
-	@PartitionKey
-	private Long id;
-	
-	...
-		
-	@ConsistencyLevel(read=ConsistencyLevel.ONE,write=ConsistencyLevel.ONE)
-	@Counter
-	@Column
-	private Long counter;
 
-}
+    @Entity
+    @Consistency(read=ConsistencyLevel.ONE, write=ConsistencyLevel.QUORUM, serial=ConsistencyLevel.SERIAL)
+    public class Entity 
+    {
+        ...
+    
+    }
+    
 ```
+
+<br/>
+#### @TTL
+
+ This annotation should be used on an entity to define the default time to live in seconds
+  
+
+```java
+
+    @Entity
+    @TTL(3600) //1h time to live
+    public class Entity 
+    {
+        ...
+    
+    }
+    
+```  
+
+
 <br/>
 #### @TimeUUID
 
@@ -200,17 +314,19 @@ This annotation tells **Achilles** to map a Java `UUID` field to **Cassandra** `
  Example:
 
 ```java
-@Entity
-@Consistency(read=ConsistencyLevel.ONE,write=ConsistencyLevel.QUORUM)
-public class MyBean 
-{
-	@PartitionKey
-	private Long id;
-	
-  @TimeUUID
-  @Column 
-  private UUID date;
-	...
+
+    @Entity
+    public class Entity 
+    {
+        @PartitionKey
+        private Long id;
+        
+        @TimeUUID
+        @Column 
+        private UUID date;
+        ...
+        
+    }    
 ```
 
 This is especially useful in **CQL** to map to `timeuuid` type so you can use **[Timeuuid functions]** like `dateOf()`/`now()`/`minTimeuuid()`/`maxTimeuuid()` or `unixTimestampOf()` on native queries
@@ -222,9 +338,7 @@ For collections and maps, **Cassandra** does not distinguish between empty colle
 
 Therefore if you save an empty list, it is equivalent to setting `null` to this list, thus **deleting** it. When reading back the list, **Cassandra** will return a null value so **Achilles** will map back to a null list.
 
- To avoid having to check for null, you can add the **`@EmptyCollectionIfNull`** annotation on a **collection or map**, **Achilles** will then map `null` value to an empty instance of the collection/map.
-
-> Please note that **Achilles** exposes the same behavior if the **`javax.validation.constraints.NotNull`** annotation is set on a collection/map
+To avoid having to check for null, you can add the **`@EmptyCollectionIfNull`** annotation on a **collection or map**, **Achilles** will then map `null` value to an empty instance of the collection/map.
 
 <br/>
 #### @JSON
@@ -240,32 +354,20 @@ Tell **Achilles** to serialize an un-supported data type into JSON string. Examp
     
     //Collection value encoding
     @Column
-    @JSON // or @JSON(value=true)
-    private List<MyPOJO> myPojosAsJson;
+    private List<@JSON MyPOJO> myPojosAsJson;
     
     //Map key encoding
     @Column
-    @JSON(key=true, value=false)
-    private Map<MyPOJO, String> mapKeyEncoding;
+    private Map<@JSON MyPOJO, String> mapKeyEncoding;
         
     //Map value encoding
     @Column
-    @JSON // or @JSON(value=true)
-    private Map<MyPOJO, String> mapKeyEncoding;
- 
-```
-
-<br/>
-#### @TimeUUID
-
-To map a Java `UUID` type to **Cassandra** `timeuuid` type, you need to add the **`@TimeUUID`** annotation on the target field.
-
-```java
-
-    @Column
-    @TimeUUID
-    private UUID date;
+    private Map<String, @JSON MyPOJO> mapValueEncoding;
     
+    // Tuple value encoding
+    @Column
+    private Tuple3<String, @JSON MyPOJO, Integer> tupleValueEncoding;
+ 
 ```
 
 <br/>
@@ -281,13 +383,16 @@ Define the insert and naming strategy on an entity.
  2. insert only **non null** fields of the entity 
 
 ```java
-@Entity
-@Strategy(insert = InsertStrategy.ALL_FIELDS)
-public class MyBean 
-{
-	@PartitionKey
-	private Long id;	
-	...
+
+    @Entity
+    @Strategy(insert = InsertStrategy.ALL_FIELDS)
+    public class MyBean 
+    {
+        @PartitionKey
+        private Long id;	
+        ...
+    }
+        
 ```
 	 
 Check here for more details on the **[Insert strategy]**
@@ -304,35 +409,32 @@ Check here for more details on the **[Insert strategy]**
  If not set, the strategy defaults to `info.archinnov.achilles.type.NamingStrategy.LOWER_CASE`
  
 ```java
-@Entity(keyspace="myKeyspace", table="myTable)
-@Strategy(naming = NamingStrategy.SNAKE_CASE)
-// final keyspace name will be transformed to 'my_keyspace' and table name to 'my_table'
-public class MyBean 
-{
-	@PartitionKey
-	private Long id;	
-	
-	@Column
-	private String firstName;  //column name transformed to 'first_name'
-	
-	@Column(name = "misc")
-	private String customInfo; //column name will be 'misc' because name defined on @Column will override any NamingStrategy
-	...
-	
+
+    @Entity(keyspace="myKeyspace", table="myTable")
+    @Strategy(naming = NamingStrategy.SNAKE_CASE)
+    // final keyspace name will be transformed to 'myKeyspace' and table name to 'myTable' because
+    // they are defined statically by @Entity
+    public class Entity 
+    {
+        @PartitionKey
+        private Long id;	
+        
+        @Column
+        private String firstName;  //column name transformed to 'first_name'
+        
+        @Column(name = "misc")
+        private String customInfo; //column name will be 'misc' because name defined on @Column will override any NamingStrategy
+        ...
+    }    
+        
 ```
  
 Check here for more details on the **[Naming strategy]** 
+
 <br/>
 #### @Enumerated
 
-Define the encoding for enum values. This annotation applies on simple field, on value of collections and on key & value of map.
-The enum exposes 2 attributes:
-
- 1. `key`: defines the encoding for maps key. Only applies to map types
- 2. `value`: defines the encoding for simple types and values of collections (list/set)
- 
- 
-There are 2 defined encoding types: **`Encoding.NAME`** and **`Encoding.ORDINAL`**, which use respectively the enum name & ordinal
+Define the encoding for enum values. There are 2 defined encoding types: **`Encoding.NAME`** and **`Encoding.ORDINAL`**, which use respectively the enum name & ordinal
 for encoding.
 
 Example:
@@ -344,56 +446,50 @@ Example:
     private Pricing pricing;
     
     @Column(name = "pricings")
-    @Enumerated(Encoding.NAME)
-    private List<Pricing> pricings;
+    private List<@Enumerated(Encoding.ORDINAL) Pricing> pricings;
     
     @Column(name = "pricing_per_country")
-    @Enumerated(key = Encoding.ORDINAL, value = Encoding.NAME)
-    private Map<Country, PricingType> pricingPerCountry;    
+    private Map<@Enumerated(Encoding.ORDINAL) Country, @Enumerated(Encoding.ORDINAL) PricingType> pricingPerCountry;    
 
 ```   
  More details on **[Enum type]**
  
 
 <br/>
-#### @TypeTransformer
+#### @Codec
 
-Transform a custom Java type into one of native types supported by the Java driver
-<br/>
-This annotation defines 2 attributes:
-<ul>
-  <li>keyCodecClass: class of Codec for Map key type transformation. <strong>Only useful for Map types</strong></li>
-  <li>valueCodecClass: class of Codec for simple, List and Set type transformation. Please note that in case of List & Set, the transformation applies to the values inside the List/Set, not to the List/Set itself</li>
-</ul>
+Define a custom codec system to encode any Java type into Cassandra-compatible types.
 
-The Codec class provided should implement the **[Codec]** interface.
+The provided Codec class  should implement the **[Codec]** interface.
 
 <br/>
 <br/>
 Let's consider the following codec transforming a <strong>Long</strong> to a <strong>String</strong>
 
 ```java
-public class LongToString implements Codec<Long,String> {
-    @Override
-    public Class<Long> sourceType() {
-        return Long.class;
-    }
 
-    @Override
-    public Class<String> targetType() {
-       return String.class;
+    public class LongToString implements Codec<Long,String> {
+        @Override
+        public Class<Long> sourceType() {
+            return Long.class;
+        }
+    
+        @Override
+        public Class<String> targetType() {
+           return String.class;
+        }
+    
+        @Override
+        public String encode(Long fromJava) throws AchillesTranscodingException {
+           return fromJava.toString();
+        }
+    
+        @Override
+        public Long decode(String fromCassandra) throws AchillesTranscodingException {
+           return Long.parseLong(fromCassandra);
+        }
     }
-
-    @Override
-    public String encode(Long fromJava) throws AchillesTranscodingException {
-       return fromJava.toString();
-    }
-
-    @Override
-    public Long decode(String fromCassandra) throws AchillesTranscodingException {
-       return Long.parseLong(fromCassandra);
-    }
-}
+    
 ```
   
 <br/>
@@ -402,56 +498,96 @@ Example of <strong>simple Long</strong> type to <strong>String</strong> type tra
 ```java
 
     @Column
-    @TypeTransformer(valueCodecClass = LongToString.class)
+    @Codec(LongToString.class)
     private Long longToString;
-```
-
-<br/>
-Example of <strong>List&lt;Long&gt;</strong> to <strong>List&lt;String&gt;</strong> transformation
-
-```java
-
-    @Column
-    @TypeTransformer(valueCodecClass = LongToString.class)
-    private List<Long> listOfLong;
-
-```
-
-<br/>
-Example of <strong>Set&lt;Long&gt;</strong> to <strong>Set&lt;String&gt;</strong> transformation
-
-```java
     
     @Column
-    @TypeTransformer(valueCodecClass = LongToString.class)
-    private Set<Long> setOfLong;
-
+    private List<@Codec(LongToString.class) Long> listOfLongToString;
+    
+    @Column
+    private Map<Integer, @Codec(LongToString.class) Long> mapOfLongToStringValue;
+    
 ```
 
 <br/>
-Example of key Map transformation: <strong>Map&lt;Long,Double&gt;</strong> to <strong>Map&lt;String,Double&gt;</strong>
+#### @Static
+
+Defines a static column
 
 ```java
 
-    @Column
-    @TypeTransformer(keyCodecClass = LongToString.class)
-    private Map<Long,Double> mapKeyTransformation;
-
+    @Entity
+    public class Entity {
+    
+        @PartitionKey
+        private Long id;
+        
+        @Column
+        @Static
+        private String staticVal;
+        
+        @ClusteringColumn
+        private Date date;
+        
+        ...
+    } 
 ```
+
+ The **`@Static`** annotation can only be used in an entity having **`@ClusteringColumn`** otherwise **Achilles** will
+raise an exception
+
 <br/>
-Example of value Map transformation: <strong>Map&lt;Integer,Long&gt;</strong> to <strong>Map&lt;Integer,String&gt;</strong>
+#### @Computed
+
+This annotation defines a computed column e.g. a column generated by a function call.
+For example to define the column `writetime(value)`:
 
 ```java
 
-    @Column
-    @TypeTransformer(valueCodecClass = LongToString.class)
-    private Map<Integer,Long> mapValueTransformation;
+    @Entity
+    public class Entity {
+    
+        ...
+        
+        @Column
+        private String value;
+        
+        @Computed(function = "writetime", alias="writetime_value", targetColumns = {"value"}, cqlClass = Long.class)
+        private Long valueWriteTime;
+    }
 
 ```
+
+This annotation defines 4 attributes:
+
+1. **function**: name of the CQL function to apply. It can be a pre-defined function like `writetime()` or an **user defined function**
+2. **alias**: alias for this column. Necessary for disambiguation in case the same function is applied on different columns
+3. **targetColumns**: list of **CQL columns** (and not Java field name) to apply the function to. If the function accepts
+multiple parameters, the order of the provided columns does matter
+4. **cqlClass**: the CQL-compatible java class that represents the output type of the function
+
+```java
+
+    @Entity
+    public class Entity {
+    
+        ...
+        
+        @Column("first_name")
+        private String firstname;
+        
+        @Computed(function = "writetime", alias="writetime_firstname", targetColumns = {"first_name"}, cqlClass = Long.class)
+        private Long valueWriteTime;
+    }
+
+```
+
+ In the above example, **targetColumns** should point to _first_name_, which is the CQL column, and not _firstname_ 
+which represents the Java field name  
+    
     
 [static column]: https://github.com/doanduyhai/Achilles/wiki/Static-Columns 
-[Clustered Entity]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#clustered-entity
-[Timeuuid functions]: http://www.datastax.com/documentation/cql/3.0/webhelp/index.html#cql/cql_reference/cql_data_types_c.html#reference_ds_axc_xk5_yj
+[Timeuuid functions]: http://docs.datastax.com/en/cql/3.3/cql/cql_reference/timeuuid_functions_r.html
 [Insert strategy]: https://github.com/doanduyhai/Achilles/wiki/Insert-Strategy
 [Enum type]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#enum-type 
 [Naming Strategy]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#naming-strategy

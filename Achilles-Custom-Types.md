@@ -1,232 +1,46 @@
-To support all **Cassandra** specific but powerful features such as tunable consistency levels or counters, **Achilles** introduces custom Java types:
+#### Tuples
 
-<br/>
-#### ConsistencyLevel
-It is an enum exposing all existing consistency levels in Cassandra:
-
-* ANY
-* ONE
-* TWO
-* THREE
-* QUORUM
-* LOCAL_ONE
-* LOCAL_QUORUM
-* EACH_QUORUM
-* ALL
-* LOCAL_SERIAL
-* SERIAL
-
- See **[Consistency Level]** for more details
-
-<br/>
-#### Counter
-This type represents a **Cassandra** counter column. It exposes the following methods:
-
-```java
-	public Long get();
-
-	public void incr();
-
-	public void incr(Long increment);
-
-	public void decr();
-
-	public void decr(Long decrement);
-```
-
- For more details on counters, see **[Counter type]**
-
-<br/>
-#### CounterBuilder
-
- The above `Counter` type can be retrieved only from a _managed_ entity. If you want to insert a transient entity having counter fields, you should use the `CounterBuilder` type provided by **Achilles**
-and call the `get()` method to have a handle on the counter proxy. 
-
- The builder exposes the following static methods:
-
-```java
-    public static Counter incr() 
-
-    public static Counter incr(Long incr) 
-
-    public static Counter decr() 
-
-    public static Counter decr(Long decr) 
-```
-
- The only sensible usage for `CounterBuilder` is for transient entity persistence. Example:
+ Since **Cassandra** supports tuple type and the **Java driver** only exposes a `com.datastax.driver.core.TupleValue`, 
+**Achilles** introduces **`Tuple1`**, **`Tuple2`**, ..., **`Tuple10`** types. They all extends the **`Tuple`** interface
+and exposes the following methods:
 
 ```java
     
+    //Get all tuple values, in the correct order
+    public List<Object> values();
+    
+    //Return the 1st component of the tuple
+    public A _1();
+    
+    //Return the 2nd component of the tuple
+    public B _2();
+    
+    ...
+    
+    //Return the 10th component of the tuple
+    public J _10();    
+
+```
+
+> Internally, **Achilles** will perform automatic conversion between those tuple types to/from 
+`com.datastax.driver.core.TupleValue` so that you can use them directly in your entities
+
+```java
+
     @Entity
-    public class UserEntity
-    {
-        @PartitionKey
-        private Long userId;
+    public class Entity {
     
         @Column
-        private Counter 
-    
-        private UserEntity(Long userId,.....,Counter popularity)
-        {
-            this.userId = userId;
-            ...
-            this.popularity = popularity;
-        }
-        ...
+        private Tuple3<String, List<String>, Long> tuple3;
+        
+         ...
     }
-
-    // Creating a new user with initial popularity value set to 100
-    manager.insert(new UserEntity(10L,....,CounterBuilder.incr(100L));
-
+    
 ```
 
-<br/>
-#### Options
+> Note: in the above example, there is no need to add **`@Frozen`** on the **`List<String>`**
+because all tuples are frozen by default.
 
- An `Options` is just a holder object for Cassandra specific **TTL**, **Timestamp**, **Consistency level** and other parameters
-
-```java
-class Options {
-
-    Optional<ConsistencyLevel> consistency;
-
-    Optional<Integer> ttl;
-
-    Optional<Long> timestamp;
-
-    List<LWTPredicate> lwtPredicates;
-
-    Optional<LWTResultListener> lwtResultListenerO = Optional.absent();
-    
-    Optional<com.datastax.driver.core.ConsistencyLevel> serialConsistencyO = Optional.absent();
-
-    boolean createProxy = false;
-    
-    public Optional<ConsistencyLevel> getConsistencyLevel() 		{
-        return Optional.fromNullable(consistency);
-    }
-
-    public Optional<Integer> getTtl() {
-        return ttl;
-    }
-
-    public Optional<Long> getTimestamp() {
-        return timestamp;
-    }
-
-    public boolean isIfNotExists() {
-        return lwtPredicates.size() == 1 && lwtPredicates.get(0).type() == LWTPredicate.LWTType.IF_NOT_EXISTS;
-    }
-
-    public boolean isIfExists() {
-        return lwtPredicates.size() == 1 && lwtPredicates.get(0).type() == LWTPredicate.LWTType.IF_EXISTS;
-    }
-
-    public List<LWTCondition> getLwtConditions() {
-        final List<?> lwtPredicates1 = FluentIterable.from(lwtPredicates).filter(FILTER_LWT_CONDITION).toList();
-        return (List<LWTCondition>)lwtPredicates1;
-    }
-
-    public List<LWTPredicate> getLwtPredicates() {
-        return lwtPredicates;
-    }
-
-    public boolean hasLWTConditions() {
-        return CollectionUtils.isNotEmpty(lwtPredicates);
-    }
-
-
-    public Optional<LWTResultListener> getLWTResultListener() {
-        return lwtResultListenerO;
-    }
-    
-    public Optional<com.datastax.driver.core.ConsistencyLevel> getSerialConsistency() {
-       return serialConsistencyO;
-    }
-    
-    public boolean shouldCreateProxy() {
-        return createProxy;
-    }
-}
-```
- 
- Options are used in conjunction with common PersistenceManager operations `insert()`, `update()`, `find()` and `delete()`.
-
- Normally you cannot instantiate an `Options` object yourself, you need to use the `OptionsBuilder` instead, check below.
-
-<br/>
-#### OptionsBuilder
-
- Main builder to create `Options`.
-
- The exposed methods are:
-
-```java
-Options options;
-
-// Consistency
-options = OptionsBuilder.withConsistency(QUORUM);
-
-// TTL
-options = OptionsBuilder.withTtl(10);
-
-// Timestamp 
-options = OptionsBuilder.withTimestamp(100L);
-
-
-// LWT 'IF NOT EXISTS'
-options = OptionsBuilder.ifNotExists();
-
-// LWT 'IF EXISTS'
-options = OptionsBuilder.ifExists();
-
-// LWT update conditions
-options = OptionsBuilder
-        .ifEqualCondition("name","John"),
-        .ifEqualCondition("age_in_years",33L);
- 
-// LWT result listener
-options = OptionsBuilder.lwtResultListener(listener);
-
-// LWT LOCAL_SERIAL instead of the default SERIAL value
-options = OptionsBuilder.lwtLocalSerial();
-
-// With proxy
-options = OptionsBuilder.withProxy();
-
-// Multiple options
-options = OptionsBuilder.withTtl(11)
-                .withConsistency(ANY)
-                .withTimestamp(111L)
-                .withProxy();
-```
-
-<br/>
-#### IndexCondition
-
-This class defines an index condition necessary for **[Indexed Query]**
-
-Below is the public constructor of an `IndexCondition` instance.
-
-```java
-/**
-	 * Shortcut constructor to build an EQUAL index condition
-	 * 
-	 * @param columnName
-	 *            name of indexed column
-	 * @param columnValue
-	 *            value of indexed column
-	 */
-	public IndexCondition(String columnName, Object columnValue) {
-		this.columnName = columnName;
-		this.indexRelation = IndexRelation.EQUAL;
-		this.columnValue = columnValue;
-	}
-```
-As you can notice, the support for secondary index is limited to **EQUALITY** clause. Inequalities on secondary indices do not provide predictable performance so **Achilles** does not support it by default.
-
-<br/>
 #### TypedMap
 
  The native query API used to return a `Map<String,Object>` as result. It is not very user-friendly because it forces you do manual type casting. Example:
@@ -284,48 +98,17 @@ As you can notice, the support for secondary index is limited to **EQUALITY** cl
  This is an interface defining the contract for a lifecycle interceptor. For more details, please check **[Interceptors]**
 
 ```java
-public interface Interceptor<T> 
-{
-	public void onEvent(T entity);
 
-	public List<Event> events();
-}
-```
-
-<br/>
-#### LWTCondition
-
-This class defines a Lightweight Transaction ( **LWT** ) condition for conditional update
-
-Below is the public constructor of a `LWTCondition` instance.
-
-```java
-
-    public LWTCondition(String columnName, Object value) {
-                this.columnName = columnName;
-                this.value = value;
-    }
+    public interface Interceptor<T> 
+    {
+        boolean acceptEntity(Class<?> entityClass);
+        
+        public void onEvent(T entity);
     
-```
-
-The `columnName` parameter represents the **CQL column name**, not the field name of the entity.
-
-Let's consider the following mapping:
-
-```java
-
-  @Column(name = "age_in_years")
-  private Long age;
-
-  @Column
-  private String name;
+        public List<Event> events();
+    }
 
 ```
-
-* LWT condition for `age`: `new LWTCondition("age_in_years",...)`
-* LWT condition for `name`: `new LWTCondition("name",...)` 
-
-For more details on LWT operations, please refer to **[Lightweight Transaction]**
 
 <br/>
 #### LWTResultListener
@@ -337,30 +120,36 @@ To intercepts the LWT operation result and current values, you can register a **
 The signature of the **`LWTResultListener`** is:
 
 ```java
-public interface LWTResultListener {
 
-    public void onSuccess();
+    public interface LWTResultListener {
 
-    public void onError(LWTResult lwtResult);
-}
+        default void onSuccess() {
+            // Do nothing
+        }
+
+        void onError(LWTResult lwtResult);
+    }
+    
 ```
 
 The **`LWTResult`** type is defined as:
 
 ```java
-public class LWTResult {
-        private final Operation operation;
-        private final TypedMap currentValues;
 
-        public LWTResult(Operation operation, TypedMap currentValues) {
-            this.operation = operation;
-            this.currentValues = currentValues;
+    public class LWTResult {
+            private final Operation operation;
+            private final TypedMap currentValues;
+    
+            public LWTResult(Operation operation, TypedMap currentValues) {
+                this.operation = operation;
+                this.currentValues = currentValues;
+            }
+    
+            ...
+    
+            public static enum Operation {INSERT, UPDATE}
         }
-
-        ...
-
-        public static enum Operation {INSERT, UPDATE}
-    }
+        
 ```
 
 For more details on LWT operations, please refer to **[Lightweight Transaction]**
@@ -412,16 +201,17 @@ The source type can be any Java type. The target type should be a Java type supp
 
 ```java
 
-public interface Codec<FROM, TO> {
-
-    Class<FROM> sourceType();
-
-    Class<TO> targetType();
-
-    TO encode(FROM fromJava) throws AchillesTranscodingException;
-
-    FROM decode(TO fromCassandra) throws AchillesTranscodingException;
-}
+    public interface Codec<FROM, TO> {
+    
+        Class<FROM> sourceType();
+    
+        Class<TO> targetType();
+    
+        TO encode(FROM fromJava) throws AchillesTranscodingException;
+    
+        FROM decode(TO fromCassandra) throws AchillesTranscodingException;
+    }
+    
 ```
 
 <br/>
@@ -453,61 +243,46 @@ Example of <strong>LongToString</strong> codec:
     }
 ```
 
-The codecs are necessary to define **[TypeTransformer]**
-
+ 
 <br/>
-#### AchillesFuture&lt;T&gt;
+#### SchemaNameProvider
 
-This class simply extends the **[ListenableFuture]** class with one method **`getImmediately()`**. This method intercepts
-all exceptions that could be raised during the blocking call to `get()` and return the following runtime exception
+This is an interface to be implemented to provide dynamic binding of keyspace/table name at runtime.
+The interface is
 
-* DriverException
-* DriverInternalError
-* AchillesLightWeightTransactionException
-* AchillesBeanValidationException
-* AchillesInvalidTableException
-* AchillesStaleObjectStateException
-* AchillesException
+```java
 
-For more details, please check **[Asynchronous Operations]** 
+	public interface SchemaNameProvider {
+	
+		/**
+		 * Provide keyspace name for entity class
+		 */
+		<T> String keyspaceFor(Class<T> entityClass);
+	
+		/**
+		 * Provide table name for entity class
+		 */
+		<T> String tableNameFor(Class<T> entityClass);
+	}
+
+```
+The provider can be used with **[CRUD API]** and **[DSL API]** 
  
 <br/>
 #### Empty
 
-It is just a marker enum for asynchronous operations. Sometimes an operation does not return any meaningful result (like `delete()` or `endBatch()`). 
+It is just a marker enum for asynchronous operations. Sometimes an operation does not return any meaningful result 
+(like `deleteById(...)` or `insert(...)`). 
 Still we need to be able to ensure that the asynchronous operation has been executed correctly by calling `get()`. 
-If the execution has been successful, the singleton Empty is returned, otherwise an exception is raised
+If the execution has been successful, the singleton **`Empty`** is returned, otherwise an exception is raised
  
 For more details, please check **[Asynchronous Operations]** 
 
-#### EntitiesWithPagingState&lt;T&gt;
-
-This is a wrapper class that encapsulates:
-
-* a `List<T>` of entity instances
-* a `com.datastax.driver.core.PagingState` paging state object
- 
-This wrapper class is used by the **[Typed Query]** 
- 
-#### TypedMapsWithPagingState
- 
-This is a wrapper class that encapsulates:
-
-* a `List<TypedMap>` of typed maps
-* a `com.datastax.driver.core.PagingState` paging state object
-
-This wrapper class is used by the **[Native Query]**
- 
-[Consistency Level]: https://github.com/doanduyhai/Achilles/wiki/Consistency-Level
-[Counter type]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#counter-type
-[Indexed Query]: https://github.com/doanduyhai/Achilles/wiki/Queries#indexed-query
+[CRUD API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#crud
+[DSL API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#dsl 
 [Interceptors]: https://github.com/doanduyhai/Achilles/wiki/Interceptors#introduction
 [Lightweight Transaction]: https://github.com/doanduyhai/Achilles/wiki/Lightweight-Transaction
 [Insert strategy]: https://github.com/doanduyhai/Achilles/wiki/Insert-Strategy
 [Enum type]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#enum-type 
-[TypeTransformer]: https://github.com/doanduyhai/Achilles/wiki/Type-Transformer
 [Naming strategy]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#naming-strategy
-[ListenableFuture]: http://docs.guava-libraries.googlecode.com/git/javadoc/com/google/common/util/concurrent/ListenableFuture.html
 [Asynchronous Operations]: https://github.com/doanduyhai/Achilles/wiki/Asynchronous-Operations
-[Typed Query]: https://github.com/doanduyhai/Achilles/wiki/Queries#typed-query
-[Native Query]: https://github.com/doanduyhai/Achilles/wiki/Queries#native-query
