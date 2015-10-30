@@ -6,6 +6,8 @@
 
 * [Architecture]
 
+* [IDE Configuration]
+
 * [5 minutes tutorial]
 
 * [Quick Reference]
