@@ -37,8 +37,8 @@ Below is the compatibility matrix between **Achilles**, **Java Driver** and **Ca
 	</thead>
 	<tbody>
 		<tr>
-			<td>4.0.0</td>
-			<td>2.2.0-rc3</td>
+			<td>4.0.1</td>
+			<td>3.0.0-alpha5</td>
 			<td>2.2.3</td>
 		</tr>		
 		<tr>
@@ -53,6 +53,10 @@ Below is the compatibility matrix between **Achilles**, **Java Driver** and **Ca
 		</tr>
     </tbody>
 </table>    
+
+> Warning: thre will be no new features for branches older than **4.x.x**. Those branches are
+only supported for bug fixes. New features will **not** be back-ported. Please upgrade to the
+latest version of **Achilles** to benefit from new features 
 
  To use **Achilles**, just add the following dependency in your **pom.xml**:
 
@@ -92,6 +96,7 @@ For unit-testing with embedded Cassandra, add this dependency with **test** scop
  10. commons-lang3 3.3.2
  11. commons-collections 3.2.1
  12. validation-api 1.1.0.Final
+ 13. org.eclipse.jdt.core.compiler-ecj 4.4.2
 
 ## Configure Your IDE
 

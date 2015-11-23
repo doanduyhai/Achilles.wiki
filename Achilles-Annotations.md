@@ -165,7 +165,7 @@ Example
 
         //Custom index
         @Column
-        @Index(indexClass = CustomIndex.class, indexOptions = "{'key1': 'value1', 'key2': 'value2'}")
+        @Index(indexClassName = "com.compagny.index.SecondaryIndex", indexOptions = "{'key1': 'value1', 'key2': 'value2'}")
         private String custom;
 		
 		...
@@ -189,14 +189,14 @@ Example
     
     CREATE CUSTOM my_entity_custom_index INDEX IF NOT EXISTS
     ON my_entity(custom)
-    USING xxx.yyy.CustomIndex
+    USING 'com.compagny.index.SecondaryIndex'
     WITH OPTIONS = {'key1': 'value1', 'key2': 'value2'};
 </pre> 
 
  The **`@Index`** annotation exposes the following attributes:
  
 1. **name**: index name. If not provided, will be "fieldname_index"
-2. **indexClass**: class of custom index. This class should be present on the server
+2. **indexClassName**: class name of custom index. This class should be present on the Cassandra server
 3. **indexOptions**: index option string. Use the JSON map style {'key1': 'property1', 'key2': 'property2', ...}
 
 <br/>

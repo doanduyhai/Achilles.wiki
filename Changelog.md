@@ -1,4 +1,9 @@
 ## Branch 4.0.x
+* **4.0.1**
+    * Support UPDATE ... IF EXISTS    
+    * Upgrade to Java Driver **3.0.0-alpha5**    
+    * Refactor AnnotationTree to support Eclipse compiler    
+
 * **4.0.0**
     * Complete rewrite    
 

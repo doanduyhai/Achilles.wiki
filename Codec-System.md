@@ -99,5 +99,46 @@ Example of value Map transformation: <strong>Map&lt;Integer,Long&gt;</strong> to
     private Map<Integer,@Codec(LongToString.class) Long> mapValueTransformation;
 ```
 
+ You can also set the `@Codec` annotation on the target class. Example:
+ 
+```java
+ 
+    // Codec definition
+    public class BeanToStringCodec implements Codec<MyBean, String> {
+    
+        @Override
+        public Class<MyBean> sourceType() { return MyBean.class };
+
+        @Override
+        public Class<String> targetType() { return String.class };
+
+        @Override
+        public String encode(MyBean fromJava) throws AchillesTranscodingException {...};
+
+        @Override
+        public MyBean decode(String fromCassandra) throws AchillesTranscodingException {...};    
+    }
+    
+    
+    // Custom bean with @Codec annotation
+    @Codec(BeanToStringCodec.class)
+    public class MyBean {
+    
+        ...
+    }    
+ 
+    //Usage
+    
+    @Entity
+    public class MyEntity {
+    
+        ...
+        
+        @Column
+        private MyBean myBean; //No need to add @Codec because already defined on class MyBean
+    }
+``` 
+ 
+ 
 [@Codec]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Annotations#codec
 [Codec]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#codec 

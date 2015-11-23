@@ -32,7 +32,8 @@ you must trigger a manual rebuild of the project so that **Achilles** can re-gen
   
 ## Configuration for Eclipse
 
- The configuration for **Eclipse** is trickier, due to the following **[buggy API]** in the JDK 8.
+ The configuration for **Eclipse** requires more manual configuration because there is no support 
+ for automatic annotation processor detection from classpath, contrary to **IntelliJ**.
  
  First, right click on your project and select **Properties**
  
@@ -45,48 +46,37 @@ you must trigger a manual rebuild of the project so that **Achilles** can re-gen
  
  ![Eclipse Step 2](https://raw.github.com/wiki/doanduyhai/Achilles/assets/IDE/Eclipse/Eclipse2.png)
  
- **Eclipse** will add a new source folder **target/generated-sources/annotations** to your project source layout
+ **Eclipse** will add a new source folder **target/generated-sources/annotations** to your project source layout.
+ Then, expand the **Annotation Processing** menu and click on **Factory Path**. There you should click on the button
+ **Add Variable ...**
  
  ![Eclipse Step 3](https://raw.github.com/wiki/doanduyhai/Achilles/assets/IDE/Eclipse/Eclipse3.png)
  
- Unlike **IntelliJ**, **Eclipse** cannot auto detect annotation processors from the classpath and due to the
- forementioned **[buggy API]**, we need to generate the **Achilles** meta classes using **Maven**.
-  
- Right-click on your project again and choose **Run As**, **Maven build...**
-   
+ Select the **M2_REPO** variable and click on the button **Extend...**
+ 
  ![Eclipse Step 4](https://raw.github.com/wiki/doanduyhai/Achilles/assets/IDE/Eclipse/Eclipse4.png)
-   
- In the opened popup, set **clean compile** to the **Goals:** field. Optionally you can set **clean compile -X** to have
- debug information about code generation
-  
+ 
+ Navigate in the Maven repository folder until you find **`info/archinnov/achilles-core/<version>/achilles-core-<version>-shaded.jar`**
+ and select it. 
+ 
+> **It is important to select the shaded jar and not the normal jar**
+ 
  ![Eclipse Step 5](https://raw.github.com/wiki/doanduyhai/Achilles/assets/IDE/Eclipse/Eclipse5.png)
-  
- To compile the code using **Achilles** annotation processor, click on the **Run** icon and choose the **Maven** build
- configuration you just created. 
-  
+ 
+ Back to the **Factory Path** menu, click on the **Advanced...** button 
+ 
  ![Eclipse Step 6](https://raw.github.com/wiki/doanduyhai/Achilles/assets/IDE/Eclipse/Eclipse6.png)
  
-> It's done. Now, every time you modify your entity mapping (add a new column, update an annotation, change some types ...), 
-  you must run the **Maven** build so that **Achilles** can re-generate the updated meta classes.
+ Ensure that you can see `info.archinnov.achilles.internals.apt.processors.AchillesProcessor` in the popup
  
-## Buggy Annotation Processing API in JDK8
+ ![Eclipse Step 7](https://raw.github.com/wiki/doanduyhai/Achilles/assets/IDE/Eclipse/Eclipse7.png)
  
-The main reason **Achilles** annotation processor does not work with **Eclipse** ECJ compiler is that the current
-API to retrieve annotations on generic types is buggy, to say the least.
+ Validate the changes by clicking on **Apply**. If prompted to rebuild the project, select **Yes**
  
- I have asked a **[question]** on StackOverflow, as well as posted a **[topic]** on Oracle developer forum and a
-**[thread]** on the OpenJDK mailing list but with no success so far.
-
- I have also asked _Brian Goetz_ and _Remy Forax_ on **[Twitter]** but no response yet, so far.
+ Once the project is rebuilt, you should see new generated classes in the **target/generated-sources/annotations** folder
  
- If you have any idea about solving this issue, you're welcomed 
+ ![Eclipse Step 8](https://raw.github.com/wiki/doanduyhai/Achilles/assets/IDE/Eclipse/Eclipse8.png)
  
 
 [Annotation Processor]: http://hannesdorfmann.com/annotation-processing/annotationprocessing101/
 [IntelliJ]: https://www.jetbrains.com/idea/
-
-[buggy API]: https://github.com/doanduyhai/Achilles/wiki/IDE-Configuration#buggy-annotation-processing-api-in-jdk8
-[question]: http://stackoverflow.com/questions/31842774/how-to-get-type-annotations-attribute-values-for-variableelement-with-java8
-[topic]: https://community.oracle.com/thread/3720940
-[thread]: http://mail.openjdk.java.net/pipermail/core-libs-dev/2015-May/033320.html
-[Twitter]: https://twitter.com/doanduyhai/status/659034514749042688
