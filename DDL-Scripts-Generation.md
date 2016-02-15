@@ -12,7 +12,7 @@ Example of entity:
 
 ```java
 
-    @Entity
+    @Table
     public class UserEntity
     {
     

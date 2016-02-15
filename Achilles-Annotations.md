@@ -1,7 +1,7 @@
 Below is a list of all **Achilles** annotations. 
 
 <br/> 
-#### @Entity
+#### @Table
 
  Indicates that an entity is candidate for persistence. By default **Achilles** creates a table whose name is the **short class name** of the entity.
  If you want to define a specific keyspace name, set the `keyspace` attribute. 
@@ -11,7 +11,7 @@ Below is a list of all **Achilles** annotations.
  
 ```java
 
-    @Entity(keyspace = "back_end", table="users")
+    @Table(keyspace = "back_end", table="users")
     public class User 
     {
         ...
@@ -23,6 +23,26 @@ Below is a list of all **Achilles** annotations.
 <br/>
 >	**Please note that Cassandra limits the table name to 48 characters max (because of limitations in Windows for file path max lengths)**
 
+
+<br/> 
+#### @MaterializedView
+
+Marks a class as a **materialized view** and let **Achilles** manage it
+
+```java
+
+    @MaterializedView(baseEntity = UserEntity.class)
+    public class UserByCountryView {...}
+    
+``` 
+
+This annotation defines 3 attributes:
+
+* **baseEntity** (MANDATORY): the entity class from which this materialized view is derived
+* **keyspace** (OPTIONAL): the name of the keyspace in which this materialized view belongs to
+* **view** (OPTIONAL): the name of the materialized view. Defaults to the short class name if not provided
+
+See **[Materialized View Mapping]** for more details
 
 <br/>
 #### @Column
@@ -99,7 +119,7 @@ The attribute **`asc`** indicates the sorting order. By default **asc = true**
 
 ```java
 
-    @Entity
+    @Table
     public class MyEntity 
     {
         @PartitionKey
@@ -127,7 +147,7 @@ Example
 
 ```java
 
-    @Entity
+    @Table
     public class User {
 
 		@PartitionKey
@@ -223,7 +243,7 @@ Then you can re-use the UDT class in another entity
 
 ```java
 
-    @Entity
+    @Table
     public class Tweet {
     
         @PartitionKey
@@ -248,7 +268,7 @@ Define a frozen UDT or nested frozen UDT/collection
 
 ```java
 
-    @Entity
+    @Table
     public class Entity {
     
         @Column
@@ -277,7 +297,7 @@ Define a frozen UDT or nested frozen UDT/collection
 
 ```java
 
-    @Entity
+    @Table
     @Consistency(read=ConsistencyLevel.ONE, write=ConsistencyLevel.QUORUM, serial=ConsistencyLevel.SERIAL)
     public class Entity 
     {
@@ -295,7 +315,7 @@ Define a frozen UDT or nested frozen UDT/collection
 
 ```java
 
-    @Entity
+    @Table
     @TTL(3600) //1h time to live
     public class Entity 
     {
@@ -315,7 +335,7 @@ This annotation tells **Achilles** to map a Java `UUID` field to **Cassandra** `
 
 ```java
 
-    @Entity
+    @Table
     public class Entity 
     {
         @PartitionKey
@@ -384,7 +404,7 @@ Define the insert and naming strategy on an entity.
 
 ```java
 
-    @Entity
+    @Table
     @Strategy(insert = InsertStrategy.ALL_FIELDS)
     public class MyBean 
     {
@@ -410,10 +430,10 @@ Check here for more details on the **[Insert strategy]**
  
 ```java
 
-    @Entity(keyspace="myKeyspace", table="myTable")
+    @Table(keyspace="myKeyspace", table="myTable")
     @Strategy(naming = NamingStrategy.SNAKE_CASE)
     // final keyspace name will be transformed to 'myKeyspace' and table name to 'myTable' because
-    // they are defined statically by @Entity
+    // they are defined statically by @Table
     public class Entity 
     {
         @PartitionKey
@@ -516,7 +536,7 @@ Defines a static column
 
 ```java
 
-    @Entity
+    @Table
     public class Entity {
     
         @PartitionKey
@@ -544,7 +564,7 @@ For example to define the column `writetime(value)`:
 
 ```java
 
-    @Entity
+    @Table
     public class Entity {
     
         ...
@@ -568,7 +588,7 @@ multiple parameters, the order of the provided columns does matter
 
 ```java
 
-    @Entity
+    @Table
     public class Entity {
     
         ...
@@ -584,11 +604,86 @@ multiple parameters, the order of the provided columns does matter
 
  In the above example, **targetColumns** should point to _first_name_, which is the CQL column, and not _firstname_ 
 which represents the Java field name  
+
+<br/>
+#### @CodecRegistry
+
+ Marker annotation to be used on configuration class for compile-time code generation. The type (`class`, 
+`abstract class` or `interface`) having this annotation will expose a list of codecs to be used by **Achilles** 
+during source code parsing. 
+
+Ex:
+
+```java
+    @CodecRegistry
+    public [class | abstract class | interface] MyCodecRegistry {
     
+        //Source type = int, target type = String (according to IntToStringCodec codec)
+        @Codec(IntToStringCodec.class)
+        private int intToString;
     
+        //Source type = MyOwnType, target type = String (according to MyOwnTypeToStringCodec codec)
+        @Codec(MyOwnTypeToStringCodec.class)
+        private MyOwnType myOwnTypeToString;
+    
+        //Source type = AnotherBean, target type = String (because of {@literal @}JSON)
+        @JSON
+        private AnotherBean beanToJSON;
+    
+        //Source type = MyEnum, target type = int (because of Encoding.ORDINAL)
+        @Enumerated(Encoding.ORDINAL)
+        private MyEnum enumToOrdinal;
+    }    
+```    
+
+See **[Codec Registry]** for more details
+
+<br/>
+#### @RuntimeCodec
+
+ Transform a custom Java type into one of native types supported by the Java driver. Normally you'll use the `@Codec` 
+annotation and provide a codec class but if your codec class is stateful or its construction needs some  external 
+dependencies and cannot be instantiated using the default no-args constructor, you can register the codec using this 
+annotation and build it at runtime before injecting it into **Achilles**
+
+Ex:
+
+```java
+
+   /Compile time
+   @Column
+   @RuntimeCodec(cqlClass = String.class)
+   private MyBean bean;
+  
+   //Runtime
+   final Cluster cluster = .... // Create Java driver cluster object
+   final Codec<MyBean, String> statefulCodec = new .... // Create your codec with initialization logic here
+   final CodecSignature<MyBean, String> codecSignature = new CodecSignature(MyBean.class, String.class);
+  
+   ManagerFactory factory = ManagerFactoryBuilder
+                                .builder(cluster)
+                                ...
+                                .withRuntimeCodec(codecSignature, codec)
+                                .build();
+```
+
+A codec is looked up and identified uniquely at runtime using the following information:
+
+* **sourceType**
+* **targetType** (see **cqlClass** below)
+* optionally, **codecName** (see below) if provided
+
+The **`@RuntimeCodec`** annotation has 2 attributes:
+
+1. **cqlClass** (MANDATORY): specify the target CQL type for the runtime codec. It is necessary to provide this type
+at compile time so that **Achilles** can generate appropriate meta data
+2. **codecName** (OPTIONAL): useful to distinguish 2 different codecs having the same **sourceType** and **targetType** 
+
+[Materialized View Mapping]: https://github.com/doanduyhai/Achilles/wiki/Materialized-View-Mapping
 [static column]: https://github.com/doanduyhai/Achilles/wiki/Static-Columns 
 [Timeuuid functions]: http://docs.datastax.com/en/cql/3.3/cql/cql_reference/timeuuid_functions_r.html
 [Insert strategy]: https://github.com/doanduyhai/Achilles/wiki/Insert-Strategy
-[Enum type]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#enum-type 
-[Naming Strategy]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#naming-strategy
+[Enum type]: https://github.com/doanduyhai/Achilles/wiki/Table-Mapping#enum-type 
+[Naming Strategy]: https://github.com/doanduyhai/Achilles/wiki/Table-Mapping#naming-strategy
 [Codec]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#codec
+[Codec Registry]: https://github.com/doanduyhai/Achilles/wiki/Codec-System#codec-registry

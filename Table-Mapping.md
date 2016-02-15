@@ -14,14 +14,14 @@
   
 ### Entity matching
 * **Achilles** entities must conform to _JavaBean convention_ with respect to accessors.
-* A Java bean is candidate to be an **Achilles** entity if it is annotated with **`@Entity`**
+* A Java bean is candidate to be an **Achilles** entity if it is annotated with **`@Table`**
 * All entities must have at least one field annotated with **`@PartitionKey`** 
 * All entities must have a public constructor so that initialization block will be invoked when instantiated by **Achilles**
 
 <br/>
 ### Table name
 
-* If the attribute _table_ is provided by the **`@Entity`** annotation, it will be used as table name in **Cassandra** for the entity
+* If the attribute _table_ is provided by the **`@Table`** annotation, it will be used as table name in **Cassandra** for the entity
 * Otherwise, the table name is derived from the entity class name (not fully qualified name) by replacing all **"."** characters by **"_"**
 
 In any case, the provided or derived table name should match the regexp pattern : `[a-zA-Z0-9_]{1,48}`
@@ -32,7 +32,7 @@ Examples:
 
 ```java
 	
-	@Entity
+	@Table
 	public class MyEntity
 	{
 		@PartitionKey
@@ -45,7 +45,7 @@ Inferred table name = **myentity**
 
 ```java
 
-	@Entity(table = "another_entity")
+	@Table(table = "another_entity")
 	public class AnotherEntity 
 	{
 		@PartitionKey
@@ -247,7 +247,7 @@ Then you can re-use the UDT class in another entity
 
 ```java
 
-    @Entity
+    @Table
     public class Tweet {
     
         @PartitionKey
@@ -272,7 +272,7 @@ It is necessary to use the **`@Frozen`** annotation on the UDT field
  
 ```java
 
-	@Entity
+	@Table
  	public class Entity {
  	
  		...
@@ -295,7 +295,7 @@ Nested collections, UDT or tuples do not need the **`@Frozen`** annotation eithe
  
 ```java
 
-    @Entity
+    @Table
     public class Entity {
     
         ...
@@ -324,7 +324,7 @@ Example:
 
 ```java
 
-	@Entity(table = "user_tweets")
+	@Table(table = "user_tweets")
 	@Consistency(read = QUORUM, write = QUORUM, serial = SERIAL)
 	public class UseEntity {
 	
@@ -372,7 +372,7 @@ Examples:
 
 ```java
 
-	@Entity(table = "parent")
+	@Table(table = "parent")
 	public class ParentEntity {
 	  @PartitionKey 
 	  private Long id;
@@ -381,7 +381,7 @@ Examples:
 	  private String name;
 	}
 	
-	@Entity(table = "child")
+	@Table(table = "child")
 	public class ChildEntity extends ParentEntity {
 	  @Column
 	  private String type;
@@ -414,14 +414,14 @@ Examples:
 	  private Long id;
 	}
 	
-	@Entity(table = "child1")
+	@Table(table = "child1")
 	public class Child1Entity extends ParentEntity {
 	  @Column
 	  private String name;
 	}
 
 
-	@Entity(table = "child2")
+	@Table(table = "child2")
 	public class Child2Entity extends ParentEntity {
 	  @Column
 	  private String type;
@@ -493,7 +493,7 @@ Example:
 
 ```java
 
-	@Entity(keyspace="myKeyspace", table="myTable)
+	@Table(keyspace="myKeyspace", table="myTable)
 	@Strategy(naming = NamingStrategy.SNAKE_CASE)
 	// final keyspace name will be  'myKeyspace' and table name to 'myTable' because defined statically
 	public class MyBean 

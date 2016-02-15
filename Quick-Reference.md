@@ -2,7 +2,7 @@ Let's consider the following entity for all the below examples:
 
 ```java
 	
-	@Entity
+	@Table
 	public class User
 	{
 		@PartitionKey
@@ -127,7 +127,7 @@ Let's consider the following entity for all the below examples:
 
 ```java
 
-	@Entity(table = "lines")
+	@Table(table = "lines")
 	public class TweetLine
 	{
 	
@@ -255,7 +255,7 @@ To declare a JavaBean as UDT
  
 ```java
 	
-	@Entity
+	@Table
 	public class Tweet
 	{
 		@PartitionKey
@@ -301,7 +301,7 @@ Each meta class contains a `public static` field for each property. For example,
 
 ```java
 
-	@Entity
+	@Table
 	public static User {
 	
 		@PartitionKey
@@ -539,7 +539,7 @@ and `com.datastax.driver.core.TupleValue`
 
 ```java
 	
-	@Entity
+	@Table
 	@Consistency(read=ConsistencyLevel.ONE, write=ConsistencyLevel.QUORUM, serial = ConsistencyLevel.SERIAL)
 	public class User
 	{
@@ -569,7 +569,7 @@ and `com.datastax.driver.core.TupleValue`
 ### Defining TTL statically
 ```java
 	  
-	@Entity
+	@Table
 	@TTL(1000)
 	public class User
 	{
@@ -735,7 +735,7 @@ To have tighter control on LWT updates, inserts or deletes, **Achilles** lets yo
 
 ```java
 	
-	@Entity(table = "retweet_count")
+	@Table(table = "retweet_count")
 	public class Retweets {
 	
 		@PartitionKey
@@ -867,7 +867,7 @@ Extract **encoded** bound values. The encoding relies on **Achilles** **[Codec S
 <br/>
 ## Injecting schema name at runtime
 
-Normally you define the keyspace/table name statically using the **`@Entity`** annotation.
+Normally you define the keyspace/table name statically using the **`@Table`** annotation.
 However, in a multi-tenant environment, the keyspace/table name is not known ahead of time but only
 during runtime. For this, **Achilles** defines an interface **`SchemaNameProvider`**:
 

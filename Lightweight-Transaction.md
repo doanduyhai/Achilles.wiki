@@ -48,7 +48,7 @@ On the **[DSL API]**
 
 ```java
 	
-	@Entity(table = "user")
+	@Table(table = "user")
 	public class User {
 		@PartitionKey
 		private Long id;

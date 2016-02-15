@@ -1,4 +1,40 @@
-## Branch 4.0.x
+## Branch 4.x
+* **4.1.0**
+    * **BREAKING CHANGE** Rename **`@Entity`** to **`@Table`**
+    * Upgrade Cassandra version to 3.3
+    * Fixes #237 Support for Materialized Views
+    * Add scriptTemplate support for AchillesTestResoureBuilder
+    * Add JDK Optional codec
+    * Onsite codec declaration override codec registry
+    * Support JDK8 Date types
+    * Fixes JavaDoc rendering issue on DSL methods
+    * Use exact type when calling get/set on Row object
+    * Only generate UDT schema associated for managed entity classes at runtime
+    * Make AchillesProcessor stateful and do not regenerate classes many times
+    * Update JavaPoet to version 1.5.1
+    * Add support for numeric array data types
+    * Fixes #222 Support for @RuntimeCodec
+    * **BREAKING CHANGE** Remove support for @Codec on class, prefer @CodecRegistry    
+    * Code cleaning    
+    * Forbid to have 2 entities with the same class name    
+    * Implement compile time codec registry    
+    * Replace stream().forEach() by simple for loops    
+    * Fixes integration test    
+    * Fixes #235 Entity mapped on non existing table/keyspace cause nullpointer exception    
+    * Use simple for loop instead of useless stream.forEach()    
+    * By Default, clean data folder for embedded Cassandra    
+    * Fixes #230 null pointer on invalid keyspace    
+    * Fixes #231 Upgrade driver version to 3.0.0    
+    * Upgrade Cassandra version to 3.2.1    
+    * Better error message for Schema comparison    
+    * Clean generated source files on each rebuild    
+    * Disable incremental compilation to fix successive 'mvn compile' issue    
+    * Update Maven Surefire Plugin version to 2.13    
+    * Update Cassandra version to 3.1.1    
+    * Update Java Driver version to 3.0.0-rc1    
+    * Fix Tracing on class level logger    
+    * Add validation for nested types    
+
 * **4.0.1**
     * Support UPDATE ... IF EXISTS    
     * Upgrade to Java Driver **3.0.0-alpha5**    
@@ -238,7 +274,7 @@
     * Upgrade to Java Driver 2.0.6 and Cassandra 2.0.10
     * Fixes #95 **[Type transformer]**
     * Fixes #136 Achilles is consuming too many resources
-    * Fixes #42 Add a **[naming strategy]** to @Entity
+    * Fixes #42 Add a **[naming strategy]** to @Table
     * Fixes #111 Reoganize Maven dependencies
     * Fixes #127 NativeQuery should expose Iterator&th;TypedMap&gt;
     * Fixes #112 Use Set instead of List for lifecycle interceptors to avoid duplicate
@@ -454,7 +490,7 @@
 
 * **1.7**: stable release
 
-[static columns]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#static-columns
+[static columns]: https://github.com/doanduyhai/Achilles/wiki/Table-Mapping#static-columns
 [SchemaBuilder]: https://github.com/doanduyhai/Achilles/wiki/SchemaBuilder
 [Support for OSGI]: https://github.com/doanduyhai/Achilles/wiki/OSGI-Support
 [Data lossless automatic schema modification]: https://github.com/doanduyhai/Achilles/wiki/Dynamic-Schema-Update
@@ -464,7 +500,7 @@
 [Slice Query API]: https://github.com/doanduyhai/Achilles/wiki/Queries#slice-query
 [native query]: https://github.com/doanduyhai/Achilles/wiki/Queries#native-query
 [typed query]: https://github.com/doanduyhai/Achilles/wiki/Queries#typed-query
-[multi keyspaces]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Annotations#entity
-[naming strategy]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#naming-strategy
+[multi keyspaces]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Annotations#table
+[naming strategy]: https://github.com/doanduyhai/Achilles/wiki/Table-Mapping#naming-strategy
 [Type transformer]: https://github.com/doanduyhai/Achilles/wiki/Type-Transformer
 [Direct Update Proxy]: https://github.com/doanduyhai/Achilles/wiki/Direct-Update-Proxy

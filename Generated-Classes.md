@@ -8,7 +8,7 @@ Using compile-time code generation through **[Annotation Processor]**, **Achille
 
 ### Meta classes
 
-For each entity class annotated with **`@Entity`**, **Achilles** will generate a corresponding
+For each entity class annotated with **`@Table`**, **Achilles** will generate a corresponding
 **`info.archinnov.achilles.generated.meta.entity.<entity_class_name>_AchillesMeta`** class
 
 This meta class exposes the following useful methods:
@@ -30,7 +30,7 @@ Each meta class contains a `public static` field for each property. For example,
 
 ```java
 
-	@Entity
+	@Table
 	public static User {
 	
 		@PartitionKey

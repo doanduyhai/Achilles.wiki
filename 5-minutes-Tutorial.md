@@ -8,7 +8,7 @@ First, make sure that you have configured your IDE correctly, otherwise, read th
     import info.archinnov.achilles.annotations.Column;
     import info.archinnov.achilles.annotations.PartitionKey;
      
-    @Entity(table="users") 
+    @Table(table="users") 
     public class User 
     {
         @PartitionKey
@@ -154,7 +154,7 @@ First, make sure that you have configured your IDE correctly, otherwise, read th
 
 ```java
 
-    @Entity(table="timeline")
+    @Table(table="timeline")
     public class Timeline
     {
         @PartitionKey

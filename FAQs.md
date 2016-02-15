@@ -22,7 +22,7 @@
 	If you want to propose a pull-request, please respect the following points:
 
 	1. Each new feature/piece of code added to the code base should be at least unit-tested
-	2. Add a new integration test (IT) whenever possible for the new code
+	2. Add a new integration test (IT) whenever possible for the new code	
 
 [Apache Solr]: http://www.datastax.com/what-we-offer/products-services/datastax-enterprise/apache-solr
 [mailing list]: https://groups.google.com/forum/?hl=fr#!forum/cassandra-achilles

@@ -18,7 +18,7 @@ In a shell, type:
 The generator will scan your **&lt;jar_containing_your_entity_classes&gt;** file for the generated meta classes and
 generate the CQL schema into the **&lt;target_cql_script&gt;** file using the provided **&lt;keyspace_name&gt;**.
 
-> Please note that if the keyspace name is defined statically on the entity using **`@Entity`**, it will override
+> Please note that if the keyspace name is defined statically on the entity using **`@Table`**, it will override
 the given **&lt;keyspace_name&gt;**
 
 ### As a jar dependency

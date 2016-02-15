@@ -24,10 +24,10 @@
 
 * **KEYSPACE_NAME** (OPTIONAL): provide the keyspace name to connect to. 
 If not provided, **Achilles** will use the keyspace name defined on each entity using the `keyspace` 
-attribute of the **`@Entity`** annotation. 
+attribute of the **`@Table`** annotation. 
 
 > If you do not provide the keyspace name in configuration and your entity does not define any keyspace
-name statically on the **`@Entity`** annotation, **Achilles** will raise an exception at runtime
+name statically on the **`@Table`** annotation, **Achilles** will raise an exception at runtime
 
 #### JSON Serialization
 
@@ -158,6 +158,13 @@ The given provider should implement the `info.archinnov.achilles.type.SchemaName
 
 More details on **[Dynamic Schema Name]**
 
+
+#### Runtime Codec
+
+* **RUNTIME_CODECS** (OPTIONAL): inject a list of stateful codecs to be used by Achilles. Those codecs are instantiated at runtime.
+
+See **[Runtime Codecs]** for more details
+
 #### Asynchronous Operations
 
 * **EXECUTOR_SERVICE** (OPTIONAL): define the executor service (thread pool) to be used by **Achilles** for its internal asynchronous operations
@@ -223,6 +230,7 @@ Example:
 
 [DSL API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#dsl
 [Insert Strategy]: https://github.com/doanduyhai/Achilles/wiki/Insert-Strategy  
-[Naming Strategy]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#naming-strategy
+[Naming Strategy]: https://github.com/doanduyhai/Achilles/wiki/Table-Mapping#naming-strategy
 [Asynchronous Operations]: https://github.com/doanduyhai/Achilles/wiki/Asynchronous-Operations
 [Dynamic Schema Name]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#dynamic-schema-name
+[Runtime Codecs]: https://github.com/doanduyhai/Achilles/wiki/Codec-System#runtime-codecs

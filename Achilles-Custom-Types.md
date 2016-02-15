@@ -27,7 +27,7 @@ and exposes the following methods:
 
 ```java
 
-    @Entity
+    @Table
     public class Entity {
     
         @Column
@@ -278,11 +278,23 @@ If the execution has been successful, the singleton **`Empty`** is returned, oth
  
 For more details, please check **[Asynchronous Operations]** 
 
+<br/>
+#### CodecSignature
+
+Utility class to identify uniquely a codec. A codec signature is composed of:
+
+* **sourceType**
+* **targetType** 
+* optionally, **codecName** if provided
+
+See **[Runtime Codec]** for more details
+
 [CRUD API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#crud
 [DSL API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#dsl 
 [Interceptors]: https://github.com/doanduyhai/Achilles/wiki/Interceptors#introduction
 [Lightweight Transaction]: https://github.com/doanduyhai/Achilles/wiki/Lightweight-Transaction
 [Insert strategy]: https://github.com/doanduyhai/Achilles/wiki/Insert-Strategy
-[Enum type]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#enum-type 
-[Naming strategy]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#naming-strategy
+[Enum type]: https://github.com/doanduyhai/Achilles/wiki/Table-Mapping#enum-type 
+[Naming strategy]: https://github.com/doanduyhai/Achilles/wiki/Table-Mapping#naming-strategy
 [Asynchronous Operations]: https://github.com/doanduyhai/Achilles/wiki/Asynchronous-Operations
+[Runtime Codec]: https://github.com/doanduyhai/Achilles/wiki/Codec-System#runtime-codec

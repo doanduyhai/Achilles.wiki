@@ -34,27 +34,35 @@
         * [Configuration]
 <br/><br/>
 * **[Achilles Custom Types]**
+<br/><br/>
 * **[Achilles Annotations]**
 <br/><br/>
-* **Entity Mapping** 
-    
-    * [Entity Mapping]
-        * [Common rules][Common mapping rules]
-        * [Static columns]
-        * [Collection & Map support][Entity collection and map support] 
-        * [Enum Type]
-        * [Counter Type]
-        * [UDT Support]
-        * [Tuple Types]
-        * [Computed Columns]
-        * [Consistency Level]
-        * [Value-less Entity]
-        * [TimeUUID]
-        * [Secondary Index]
-        * [Inheritance Mapping]
-        * [Naming Strategy]     
-        * [Insert Strategy]   
-    * [Codec System]
+* **[Supported Java Types]**
+<br/><br/>
+* [Table Mapping]
+    * [Common rules][Common mapping rules]
+    * [Static columns]
+    * [Collection & Map support][Entity collection and map support] 
+    * [Enum Type]
+    * [Counter Type]
+    * [UDT Support]
+    * [Tuple Types]
+    * [Computed Columns]
+    * [Consistency Level]
+    * [Value-less Entity]
+    * [TimeUUID]
+    * [Secondary Index]
+    * [Inheritance Mapping]
+    * [Naming Strategy]     
+    * [Insert Strategy]
+<br/><br/>
+* [Materialized View Mapping]           
+<br/><br/>           
+* [Codec System]
+    * [Definition And Usage][Codec definition and usage]
+    * [Codec Declaration And Type]
+        * [Codec Registry]    
+        * [Runtime Codec]    
 <br/><br/>    
 * [DDL Script Generation]
 * [Schema Generator]
@@ -118,6 +126,8 @@
     * [POST LOAD Validation]
     * [Validation Group][Validation Group]
     * [Extending validation to others lifecycle events][Extending Validation]
+<br/><br/>
+* [Migration From 3.x Guide]
 <br/><br/>    
 * [FAQs]
 
@@ -158,25 +168,33 @@
 
 [Achilles Annotations]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Annotations
 
-[Entity Mapping]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping
-[Common mapping rules]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#common-rules
-[Static columns]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#static-columns 
-[Entity collection and map support]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#collection-and-map-support
-[Enum Type]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#enum-type
-[Counter Type]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#counter-type
-[UDT Support]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#udt-support
-[Tuple Types]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#tuple-types
-[Computed Columns]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#computed-columns
-[Consistency Level]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#consistency-level
-[Clustered Entity]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#clustered-entity
-[Composite Partition Key]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#composite-partition-key
-[Value-less Entity]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#value-less-entity
-[TimeUUID]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#time-uuid
-[Secondary Index]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#secondary-index
-[Inheritance Mapping]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#inheritance-strategy
-[Naming Strategy]: https://github.com/doanduyhai/Achilles/wiki/Entity-Mapping#naming-strategy
+[Supported Java Types]: https://github.com/doanduyhai/Achilles/wiki/Supported-Java-Types
+
+[Table Mapping]: https://github.com/doanduyhai/Achilles/wiki/Table-Mapping
+[Common mapping rules]: https://github.com/doanduyhai/Achilles/wiki/Table-Mapping#common-rules
+[Static columns]: https://github.com/doanduyhai/Achilles/wiki/Table-Mapping#static-columns 
+[Entity collection and map support]: https://github.com/doanduyhai/Achilles/wiki/Table-Mapping#collection-and-map-support
+[Enum Type]: https://github.com/doanduyhai/Achilles/wiki/Table-Mapping#enum-type
+[Counter Type]: https://github.com/doanduyhai/Achilles/wiki/Table-Mapping#counter-type
+[UDT Support]: https://github.com/doanduyhai/Achilles/wiki/Table-Mapping#udt-support
+[Tuple Types]: https://github.com/doanduyhai/Achilles/wiki/Table-Mapping#tuple-types
+[Computed Columns]: https://github.com/doanduyhai/Achilles/wiki/Table-Mapping#computed-columns
+[Consistency Level]: https://github.com/doanduyhai/Achilles/wiki/Table-Mapping#consistency-level
+[Clustered Entity]: https://github.com/doanduyhai/Achilles/wiki/Table-Mapping#clustered-entity
+[Composite Partition Key]: https://github.com/doanduyhai/Achilles/wiki/Table-Mapping#composite-partition-key
+[Value-less Entity]: https://github.com/doanduyhai/Achilles/wiki/Table-Mapping#value-less-entity
+[TimeUUID]: https://github.com/doanduyhai/Achilles/wiki/Table-Mapping#time-uuid
+[Secondary Index]: https://github.com/doanduyhai/Achilles/wiki/Table-Mapping#secondary-index
+[Inheritance Mapping]: https://github.com/doanduyhai/Achilles/wiki/Table-Mapping#inheritance-strategy
+[Naming Strategy]: https://github.com/doanduyhai/Achilles/wiki/Table-Mapping#naming-strategy
+
+[Materialized View Mapping]: https://github.com/doanduyhai/Achilles/wiki/Materialized-View-Mapping
 
 [Codec System]: https://github.com/doanduyhai/Achilles/wiki/Codec-System
+[Codec definition and usage]: https://github.com/doanduyhai/Achilles/wiki/Codec-System#definition-and-usage
+[Codec Declaration And Type]: https://github.com/doanduyhai/Achilles/wiki/Codec-System#codec-declaration-and-type
+[Codec Registry]: https://github.com/doanduyhai/Achilles/wiki/Codec-System#codec-registry
+[Runtime Codec]: https://github.com/doanduyhai/Achilles/wiki/Codec-System#runtime-codec
 
 [DDL Script Generation]: https://github.com/doanduyhai/Achilles/wiki/DDL-Scripts-Generation
 
@@ -240,6 +258,8 @@
 [POST LOAD Validation]: https://github.com/doanduyhai/Achilles/wiki/Bean-Validation#post-load-validation
 [Validation Group]: https://github.com/doanduyhai/Achilles/wiki/Bean-Validation#validation-group
 [Extending Validation]: https://github.com/doanduyhai/Achilles/wiki/Bean-Validation#extending-validation-to-others-lifecycle-events
+
+[Migration From 3.x Guide]: https://github.com/doanduyhai/Achilles/wiki/Migration-Guide
 
 [FAQs]: https://github.com/doanduyhai/Achilles/wiki/FAQs
 
