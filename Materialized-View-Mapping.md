@@ -36,7 +36,7 @@ restricted API:
   
 * `crud().findById(...)`
 * `dsl().select()...`
-* `query().typeQueryForSelect(...)`
+* `query().typedQueryForSelect(...)`
 * `query().nativeQuery(...)`
 
 For `query().nativeQuery(...)`, a runtime check is performed on the provided statement to ensure it is a **SELECT** statement
