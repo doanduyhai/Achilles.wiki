@@ -679,6 +679,62 @@ The **`@RuntimeCodec`** annotation has 2 attributes:
 at compile time so that **Achilles** can generate appropriate meta data
 2. **codecName** (OPTIONAL): useful to distinguish 2 different codecs having the same **sourceType** and **targetType** 
 
+<br/>
+#### @FunctionRegistry
+
+Marks a class as a function registry and let **Achilles** manage it
+
+```java
+@FunctionRegistry
+public interface MyFunctions {
+
+    Integer sumOf(int val1, int val2);
+
+    Long toLong(Date javaDate);
+}
+```
+   
+Note: it is possible to declare several function registries in your source code, just annotate them with **`@FunctionRegistry`**
+
+Warning: it is not possible to declare 2 different functions with the same name and signature in the same keyspace
+**Achilles** will raise a compilation error when encountering such case. Ex:  
+
+```java
+@FunctionRegistry
+public interface MyFunctionRegistry {
+
+
+    String toString(long value);
+
+    String toString(int value); // OK because parameter type is different
+
+    String toString(long value); // KO because same signature as the first function
+}
+```
+   
+> Remark 1: functions return types cannot be primitive, use boxed types instead   
+> Remark 2: **Achilles**' codec system also applies for function parameters and return type
+ 
+```java
+@FunctionRegistry
+public interface FunctionsWithCodecSystemRegistry {
+
+    // CQL function signature = listtojson(consistencylevels list<text>), returns text
+    String listToJson(List<@Enumerated ConsistencyLevel> consistencyLevels);
+
+    // CQL function signature = getinvalue(input text), returns text
+    @Codec(IntToString.class) String getIntValue(String input);
+
+}
+```
+   
+> Remark 3: functions name and parameters' name are lower-cased by Cassandra automatically 
+
+The **`@FunctionRegistry`** annotation accepts a **keyspace** attribute to specify in which **keyspace** the declared
+functions belong to. If not specified the currently logged keyspace will be used.
+
+See **[Functions Mapping]** for more details
+
 [Materialized View Mapping]: https://github.com/doanduyhai/Achilles/wiki/Materialized-View-Mapping
 [static column]: https://github.com/doanduyhai/Achilles/wiki/Static-Columns 
 [Timeuuid functions]: http://docs.datastax.com/en/cql/3.3/cql/cql_reference/timeuuid_functions_r.html
@@ -687,3 +743,4 @@ at compile time so that **Achilles** can generate appropriate meta data
 [Naming Strategy]: https://github.com/doanduyhai/Achilles/wiki/Table-Mapping#naming-strategy
 [Codec]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#codec
 [Codec Registry]: https://github.com/doanduyhai/Achilles/wiki/Codec-System#codec-registry
+[Functions Mapping]: https://github.com/doanduyhai/Achilles/wiki/Functions-Mapping

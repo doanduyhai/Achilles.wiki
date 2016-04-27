@@ -57,6 +57,8 @@
     * [Insert Strategy]
 <br/><br/>
 * [Materialized View Mapping]           
+<br/><br/>
+* [Functions Mapping]
 <br/><br/>           
 * [Codec System]
     * [Definition And Usage][Codec definition and usage]
@@ -189,6 +191,7 @@
 [Naming Strategy]: https://github.com/doanduyhai/Achilles/wiki/Table-Mapping#naming-strategy
 
 [Materialized View Mapping]: https://github.com/doanduyhai/Achilles/wiki/Materialized-View-Mapping
+[Functions Mapping]: https://github.com/doanduyhai/Achilles/wiki/Functions-Mapping
 
 [Codec System]: https://github.com/doanduyhai/Achilles/wiki/Codec-System
 [Codec definition and usage]: https://github.com/doanduyhai/Achilles/wiki/Codec-System#definition-and-usage

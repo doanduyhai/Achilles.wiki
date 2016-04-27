@@ -3,8 +3,8 @@ the compilation lifecycle of the Java compiler.
 
 Therefore, in order to use **Achilles**, you must configure carefully your IDE.
 
-Right now, due to the **[buggy API]** for annotation processor in the JDK 8, it is recommended to use **[IntelliJ]**
-instead of **Eclipse**
+Because of the very minimalist support for annotation processors in **Eclipse**,  it is recommended to use **[IntelliJ]** but 
+**Achilles** can work with **Eclipse** too, providing some extensive configuration (see below)
 
 ## Configuration for IntelliJ
 
@@ -31,6 +31,43 @@ instead of **Eclipse**
 you must trigger a manual rebuild of the project so that **Achilles** can re-generate the updated meta classes.
   
 ## Configuration for Eclipse
+
+ Before configuring your **Eclipse**, you should ensure first that you have the `achilles-core-<version>-shaded.jar` in your **Maven** repository. For this:
+ 
+ * Edit your `pom.xml` and replace 
+  
+```xml
+	<dependency>
+		<groupId>info.archinnov</groupId>
+		<artifactId>achilles-core</artifactId>
+		<version>${achilles.version}</version>
+	</dependency>
+```
+  
+  by 
+  
+```xml
+	<dependency>
+		<groupId>info.archinnov</groupId>
+		<artifactId>achilles-core</artifactId>
+		<version>${achilles.version}</version>
+		<classifier>shaded</classifier>
+	</dependency>
+```  
+
+> Note that we added the `<classifier>shaded</classifier>`
+    
+  * Then open a shell terminal, go to your project root folder and execute `mvn dependency:resolve`
+  
+  * Edit your `pom.xml` again and remove the line `<classifier>shaded</classifier>` to get back to
+     
+```xml
+	<dependency>
+		<groupId>info.archinnov</groupId>
+		<artifactId>achilles-core</artifactId>
+		<version>${achilles.version}</version>
+	</dependency>
+```
 
  The configuration for **Eclipse** requires more manual configuration because there is no support 
  for automatic annotation processor detection from classpath, contrary to **IntelliJ**.
@@ -59,7 +96,8 @@ you must trigger a manual rebuild of the project so that **Achilles** can re-gen
  Navigate in the Maven repository folder until you find **`info/archinnov/achilles-core/<version>/achilles-core-<version>-shaded.jar`**
  and select it. 
  
-> **It is important to select the shaded jar and not the normal jar**
+> **It is important to select the shaded jar and not the normal jar**. In the example, the version is achilles-core-4.0.1-shaded.jar 
+but you should of course select the correct version that matches the **Achilles** version in your `pom.xml` 
  
  ![Eclipse Step 5](https://raw.github.com/wiki/doanduyhai/Achilles/assets/IDE/Eclipse/Eclipse5.png)
  
@@ -76,6 +114,65 @@ you must trigger a manual rebuild of the project so that **Achilles** can re-gen
  Once the project is rebuilt, you should see new generated classes in the **target/generated-sources/annotations** folder
  
  ![Eclipse Step 8](https://raw.github.com/wiki/doanduyhai/Achilles/assets/IDE/Eclipse/Eclipse8.png)
+
+## Annotation processor debug messages & issues during compilation
+  
+All info/error messages of the **Achilles** processor are displayed in the output console/compilation output console
+ 
+With **IntelliJ**, processor messages are displayed in the **`Messages** window:
+
+ ![IntelliJ Annotation Processor Output](https://raw.github.com/wiki/doanduyhai/Achilles/assets/IDE/IntelliJ/IntelliJ_AP_Output.png)
+ 
+With **Eclipse**, processor messages are displayed in the **`Error Log`** window:
+
+ ![Eclipse Annotation Processor Output](https://raw.github.com/wiki/doanduyhai/Achilles/assets/IDE/Eclipse/Eclipse_AP_Output.png)
+  
+In some cases, if the processor does not generate the code correctly, you may need to do a clean build with Maven (this is actually the only
+method that is working 100% in any case). For this open a shell terminal and type `mvn clean compile` then go back to the IDE and refresh
+your project, you should see the generated code.
+  
+Sometimes if you're making a mistake with the annotations on the entities or your annotations are violating some rules enforced by
+**Achilles**, you'll see an explicit compilation error message in the output console/compilation output console.
+
+For example, if you're creating an User entity without any `@PartitionKey`, the annotation processor will issue an explicit error message:
+
+```java
+
+@Table(keyspace = KEYSPACE, table = USERS)
+public class UserEntity {
+
+    //@PartitionKey  ---> ERROR BECAUSE NO PARTITION KEY DEFINED ON THE ENTITY
+    private String login;
+
+    @NotEmpty
+    @Column
+    private String pass;
+
+    @Column
+    private String firstname;
+
+    @Column
+    private String lastname;
+    
+    ...
+}    
+```
+
+With **IntelliJ**:
+
+  ![IntelliJ Annotation Processor Error Output](https://raw.github.com/wiki/doanduyhai/Achilles/assets/IDE/IntelliJ/IntelliJ_AP_Error_Output.png)
+
+With **Eclipse**:
+
+  ![Eclipse Annotation Processor Error Output](https://raw.github.com/wiki/doanduyhai/Achilles/assets/IDE/Eclipse/Eclipse_AP_Error_Output.png)
+
+Please note that if there is an error with your entity annotations, the processor will stop generating classes so that you'll get 
+a lot of compilation errors because some infrastructure classes like `info.archinnov.achilles.generated.ManagerFactory`, 
+`info.archinnov.achilles.generated.ManagerFactoryBuilder` or all the `info.archinnov.achilles.generated.manager.XXX_Manager` classes
+are note generated. This is a normal behavior.
+
+After you fix the annotation issue, just rebuild the project and everything should be fine.
+ 
  
 
 [Annotation Processor]: http://hannesdorfmann.com/annotation-processing/annotationprocessing101/

@@ -375,10 +375,10 @@ Examples:
 	@Table(table = "parent")
 	public class ParentEntity {
 	  @PartitionKey 
-	  private Long id;
+	  protected Long id;
 	
 	  @Column
-	  private String name;
+	  protected String name;
 	}
 	
 	@Table(table = "child")
@@ -443,6 +443,10 @@ Examples:
 	  type text
 	);
 ```
+
+
+> Please note that all fields in parent classes should have `protected` or `package protected` visibility otherwise **Achilles**
+cannot access them and parse their annotations
 
 <br/>
 ## Naming Strategy

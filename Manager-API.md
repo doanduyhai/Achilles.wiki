@@ -70,6 +70,19 @@ The DSL exposes the following final methods:
 
 * `Iterator<ENTITY> iterator()`: return an iterator for found entities
 
+* `TypedMap getTypedMap()`: get the first found CQL row as an instance of `TypedMap`
+* `Tuple2<TypedMap, ExecutionInfo> getTypedMapWithStatus()`: get the first found CQL row with execution info as an instance of `TypedMap`
+* `CompletableFuture<TypedMap> getTypedMapAsync()`: get the first found CQL row asynchronously as an instance of `TypedMap`
+* `CompletableFuture<Tuple2<TypedMap, ExecutionInfo>> getTypedMapAsyncWithStats()`: get the first found CQL row with execution info asynchronously an instance of `TypedMap`
+
+* `List<TypedMap> getTypedMaps()`: get the found CQL rows as a list of `TypedMap`
+* `List<Tuple2<TypedMap, ExecutionInfo>> getTypedMapsWithStats()`: get the found CQL rows with execution info as a list of `TypedMap`
+* `CompletableFuture<List<TypedMap>> getTypedMapsAsync()`: get the found CQL rows asynchronously as a list of `TypedMap`
+* `CompletableFuture<Tuple2<List<TypedMap>, ExecutionInfo>> getTypedMapsAsyncWithStats()`: get the found CQL rows with execution info asynchronously as a list of `TypedMap`
+
+* `Iterator<TypedMap> typedMapIterator()`: return an iterator for found CQL rows as `TypedMap`
+
+
 It is not mandatory to provide values for the **WHERE** clause, you can call the method 
 **`without_WHERE_Clause()`** to retrieve values
 

@@ -1,4 +1,32 @@
 ## Branch 4.x
+* **4.2.0**
+    * Add @SuppressWarning on generated code
+    * SELECT DSL TypedMap API renaming
+    * Upgrade to Cassandra 3.5
+    * Upgrade version to 4.2.0-SNAPSHOT before release
+    * Update AbstractManagerFactoryBuilder to inject SERIAL consistency level
+    * Fix #245 Consistency level ordering
+    * Fixes #246 Add guard before checking isXXXCompiler()
+    * Fixes #248 Fix dependency injection ordering bug 2
+    * Fixes #244 Fix dependency injection ordering
+    * Fixes #240 Do not check for clustering column when inserting only static columns
+    * Fixes #227 Support for UDF/Aggregates
+    * Upgrade to Cassandra 3.4
+    * Call shutdownNow() on single thread executor upon termination
+    * Internal refactoring
+    * Internal renaming of TypeParsingResult to FieldMetaSignature
+    * Fixed debug log issue (PR #250 from bhuvanrawal/debug_log_fix)
+    * Update Commons-Collections (PR #243 from cgils/master)
+    * Fixes #225 Add support for function calls/UDF call in DSL API
+    * Fix typo in tracing logs
+    * Fix small typo on @Table javadoc
+    * Provide more details for JDKOptional TypeTokens
+    * Catch all exceptions during compile-time and print the complete stack trace
+    * Add missing dependency on org.ow2.asm.asm 5.0.4 and driver class CassandraTypeParser
+    * Make SELECT DSL also return TypedMap in addition of entity
+    * Use an unsafe Cassandra Daemon for unit testing
+    * Fixes issue with UDT schema not created when UDT is nested in collection
+
 * **4.1.0**
     * **BREAKING CHANGE** Rename **`@Entity`** to **`@Table`**
     * Upgrade Cassandra version to 3.3

@@ -35,6 +35,7 @@
 		.withDurableWrite(true)
 		.withScript("src/test/resources/startup_script.cql")
 		.withScriptTemplate("src/test/resources/startup_script_template.cql", values)
+		.useUnsafeCassandraDeamon() //Use unsafe Cassandra deamon for TESTING ONLY
 		.buildNativeSession() || buildNativeCluster() || buildServer();
 	
 ```
