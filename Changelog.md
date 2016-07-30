@@ -1,4 +1,16 @@
 ## Branch 4.x
+* **4.2.1**
+    * Upgrade Cassandra version to 3.7
+    * Upgrade to Java driver 3.1.0
+    * Disable unsafe Cassandra daemon
+    * Fixes #254 Multi-Layer UDT fails on createBeanFromUDT()
+    * Add optional input for PagingState, RetryPolicy, ConsistencyLevels and OutgoingPayload
+    * Add new methods to return iterator() along with ExecutionInfo
+    * Fix bug when querying with ( ... ) tuple notation on clustering columns
+    * Fix error in log message formatting
+    * Add optional version of statement parameters for nullable input
+    * Remove 'password' as reserved keyword
+    
 * **4.2.0**
     * Add @SuppressWarning on generated code
     * SELECT DSL TypedMap API renaming
