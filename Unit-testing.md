@@ -53,7 +53,7 @@ public class MyTest
 {
 
 	@Rule
-	public AchillesTestResource resource =  AchillesTestResourceBuilder
+	public AchillesTestResource<ManagerFactory> resource =  AchillesTestResourceBuilder
         .forJunit()
         .withScript("script1.cql")
         .withScript("script2.cql")
@@ -69,7 +69,7 @@ public class MyTest
             .build()
         );
 
-	private User_Manager userManager = resource.forUser();
+	private User_Manager userManager = resource.getManagerFactory().forUser();
 
 	@Test
 	public void should_test_something() throws Exception
