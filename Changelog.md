@@ -1,4 +1,10 @@
 ## Branch 4.x
+* **4.2.2**
+    * Move ScriptExecutor from 'achilles-embedded' up to 'achilles-common'
+    * Fix #256 Insufficient param for String.format in DEBUG log
+    * Fix counter incr/decr generated code
+    * Only return the first page of data instead of all pages
+    
 * **4.2.1**
     * Upgrade Cassandra version to 3.7
     * Upgrade to Java driver 3.1.0
