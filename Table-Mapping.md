@@ -514,6 +514,33 @@ Example:
 	
 ```
 
+The case of the column name defined with **`@Column`** will be respected by **Achilles** and if the column name has mixed upper & lower cases, **Achilles** will enclose it between double quotes when creating the table.  
+
+ Example:
+
+```java
+
+    @Column("itemsCount")
+    private Long itemsCount;
+     
+```
+
+ The generated DDL script would be:
+
+```sql
+
+CREATE TABLE ...
+(
+    ...
+    
+    "itemsCount" bigint,
+    
+    ...
+)
+```
+
+Similarly, all generated CQL statements will enquote the column name.
+
 [@Index]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Annotations#index
 [Tuples]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#tuples
 [@Computed]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Annotations#computed

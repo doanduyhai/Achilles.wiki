@@ -58,7 +58,34 @@ Indicates a field to be mapped by **Achilles**. When the `value` attribute of **
     private Long age;
      
 ``` 
-> Remark: the custom `value` set on a column will override any **[Naming Strategy]** defined on the table/globally
+> Remark: the custom `value` set on a column will override any **[Naming Strategy]** defined on the table/globally. 
+
+The case of the column name defined with **`@Column`** will be respected by **Achilles** and if the column name has mixed upper & lower cases, **Achilles** will enclose it between double quotes when creating the table.  
+
+ Example:
+
+```java
+
+    @Column("itemsCount")
+    private Long itemsCount;
+     
+```
+
+ The generated DDL script would be:
+
+```sql
+
+CREATE TABLE ...
+(
+    ...
+    
+    "itemsCount" bigint,
+    
+    ...
+)
+```
+
+Similarly, all generated CQL statements will enquote the column name.
 
 
 <br/>

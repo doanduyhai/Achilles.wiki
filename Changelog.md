@@ -1,4 +1,10 @@
 ## Branch 4.x
+* **4.2.3**
+    * Stop using unsafe embedded Cassandra in IT tests
+    * Add missing UDT DDL logs
+    * Fix #257 Handle upper-cased column name specified on @Column
+    * Fix #259 Incorrect bound values for UPDATE when using TTL
+    
 * **4.2.2**
     * Move ScriptExecutor from 'achilles-embedded' up to 'achilles-common'
     * Fix #256 Insufficient param for String.format in DEBUG log
