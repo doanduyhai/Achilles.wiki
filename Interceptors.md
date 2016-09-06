@@ -83,7 +83,7 @@ There are some gotchas when using interceptors:
 
 ##### Null-check. 
 
-Indeed when you craft your own CQL query using the **[Query API]**, you may not select all fields to be retrieved. 
+Indeed when you craft your own CQL query using the **[RAW API]**, you may not select all fields to be retrieved. 
 Consequently the entity will have some null fields when the **POST_LOAD** interceptors are applied. 
 For safety and to avoid the dreadful `NullPointerException`, it is strongly recommended to perform null checks 
 in the code of your interceptors. 
@@ -98,4 +98,4 @@ In most cases there is no sensible reason to do so.
 **To avoid `NullPointerException`, Achilles will enforce null check (but not value check) 
 on the primary key after each PRE_INSERT/PRE_DELETE interceptor invocation.**
 
-[Query API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#query
+[RAW API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#raw-queries

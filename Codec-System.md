@@ -60,6 +60,7 @@ Example of <strong>simple Long</strong> type to <strong>String</strong> type tra
     @Column
     @Codec(LongToString.class)
     private Long longToString;
+    
 ```
 
 <br/>
@@ -227,10 +228,8 @@ Ex:
 
 ### Runtime Codec
 
- Transform a custom Java type into one of native types supported by the Java driver. Normally you'll use the `@Codec` 
-annotation and provide a codec class but if your codec class is stateful or its construction needs some  external 
-dependencies and cannot be instantiated using the default no-args constructor, you can register the codec using this 
-annotation and build it at runtime before injecting it into **Achilles**
+ Transform a custom Java type into one of native types supported by the Java driver. Normally you'll use the `@Codec` annotation and provide a codec class but if your codec class is stateful or its construction needs some  external 
+dependencies and cannot be instantiated using the default no-args constructor, you can register the codec using this annotation and build it at runtime before injecting it into **Achilles**
 
 Ex:
 

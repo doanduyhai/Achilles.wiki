@@ -20,22 +20,22 @@
 	CassandraEmbeddedServerBuilder
 		.builder()
 		.withClusterName("Test Cluster")
-		.withDataFolder("/home/user/cassandra/data")
 		.withCommitLogFolder("/home/user/cassandra/commitlog")
-		.withSavedCachesFolder("/home/user/cassandra/saved_caches")
-		.cleanDataFilesAtStartup(true)
-		.withClusterName("Test Cluster")
-		.withKeyspaceName("achilles_test")
 		.withConcurrentReads(16)
 		.withConcurrentWrites(16)
 		.withCQLPort(9042)
-		.withThriftPort(9160)
-		.withStoragePort(7990)
-		.withStorageSSLPort(7999)
+		.withDataFolder("/home/user/cassandra/data")
 		.withDurableWrite(true)
+		.withHintsFolder("/home/user/cassandra/hints")
+		.withKeyspaceName("achilles_test")
+		.withParams(new TypedMap(...))
+		.withSavedCachesFolder("/home/user/cassandra/saved_caches")
 		.withScript("src/test/resources/startup_script.cql")
 		.withScriptTemplate("src/test/resources/startup_script_template.cql", values)
-		.useUnsafeCassandraDeamon() //Use unsafe Cassandra deamon for TESTING ONLY
+		.withStoragePort(7990)
+		.withStorageSSLPort(7999)
+		.withThriftPort(9160)
+		.cleanDataFilesAtStartup(true)
 		.buildNativeSession() || buildNativeCluster() || buildServer();
 	
 ```

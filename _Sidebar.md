@@ -28,8 +28,10 @@
 
 * [Achilles Versioning]
 
-* **Bootstraping Achilles**
-    * **Configuration Parameters** 
+* [Configuring Achilles at compile time]
+
+* **Bootstraping Achilles at runtime**
+    * **Runtime Configuration Parameters** 
         * [Parameters]
         * [Configuration]
 <br/><br/>
@@ -41,6 +43,7 @@
 <br/><br/>
 * [Table Mapping]
     * [Common rules][Common mapping rules]
+    * [Column Mapping Strategy]
     * [Static columns]
     * [Collection & Map support][Entity collection and map support] 
     * [Enum Type]
@@ -79,7 +82,7 @@
     * [Manager API]
         * [CRUD API]    
         * [DSL API]    
-        * [Query API]    
+        * [RAW API]    
         * [Dynamic Schema Name]    
         * [Raw Statement Generation]    
         * [Other Methods]    	
@@ -129,7 +132,10 @@
     * [Validation Group][Validation Group]
     * [Extending validation to others lifecycle events][Extending Validation]
 <br/><br/>
-* [Migration From 3.x Guide]
+* [Multi-Project support]
+<br/><br/>
+* [Migration From 4.x to 5.x Guide]
+* [Migration From 3.x to 4.x Guide]
 <br/><br/>    
 * [FAQs]
 
@@ -163,6 +169,8 @@
 
 [Achilles Versioning]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Versioning
 
+[Configuring Achilles at compile time]: https://github.com/doanduyhai/Achilles/wiki/Compile-Time-Config
+
 [Parameters]: https://github.com/doanduyhai/Achilles/wiki/Configuration-Parameters#parameters
 [Configuration]: https://github.com/doanduyhai/Achilles/wiki/Configuration-Parameters#configuration
 
@@ -174,6 +182,7 @@
 
 [Table Mapping]: https://github.com/doanduyhai/Achilles/wiki/Table-Mapping
 [Common mapping rules]: https://github.com/doanduyhai/Achilles/wiki/Table-Mapping#common-rules
+[Column Mapping Strategy]: https://github.com/doanduyhai/Achilles/wiki/Table-Mapping#column-mapping-strategy
 [Static columns]: https://github.com/doanduyhai/Achilles/wiki/Table-Mapping#static-columns 
 [Entity collection and map support]: https://github.com/doanduyhai/Achilles/wiki/Table-Mapping#collection-and-map-support
 [Enum Type]: https://github.com/doanduyhai/Achilles/wiki/Table-Mapping#enum-type
@@ -214,7 +223,7 @@
 [Manager API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API
 [CRUD API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#crud
 [DSL API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#dsl
-[Query API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#query
+[RAW API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#raw-queries
 [Dynamic Schema Name]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#dynamic-schema-name
 [Raw Statement Generation]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#raw-statement-generation
 [Other Methods]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#other-methods
@@ -262,7 +271,9 @@
 [Validation Group]: https://github.com/doanduyhai/Achilles/wiki/Bean-Validation#validation-group
 [Extending Validation]: https://github.com/doanduyhai/Achilles/wiki/Bean-Validation#extending-validation-to-others-lifecycle-events
 
-[Migration From 3.x Guide]: https://github.com/doanduyhai/Achilles/wiki/Migration-Guide
+[Multi-Project support]: https://github.com/doanduyhai/Achilles/wiki/Multi-Project-Support
+[Migration From 4.x to 5.x Guide]: https://github.com/doanduyhai/Achilles/wiki/Migration-Guide-4-to-5
+[Migration From 3.x to 4.x Guide]: https://github.com/doanduyhai/Achilles/wiki/Migration-Guide-3-to-4
 
 [FAQs]: https://github.com/doanduyhai/Achilles/wiki/FAQs
 

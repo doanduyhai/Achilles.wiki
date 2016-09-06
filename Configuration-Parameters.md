@@ -223,7 +223,7 @@ Example:
             .withKeyspaceName("my_keyspace")
             .withExecutorServiceMinThreadCount(5)
             .withExecutorServiceMaxThreadCount(10)
-            .forceTableCreation(false)
+            .doForceTableCreation(false)
             .build();
                  
 ``` 

@@ -1,48 +1,123 @@
 Below is a list of all **Achilles** annotations. 
 
-<br/> 
-#### @Table
 
- Indicates that an entity is candidate for persistence. By default **Achilles** creates a table whose name is the **short class name** of the entity.
- If you want to define a specific keyspace name, set the `keyspace` attribute. 
- If you want to define a specific table name, set the `table` attribute.
- 
- Example:
- 
+<br/>
+#### @ClusteringColumn
+
+This annotation indicates which field is a clustering column. 
+Put this annotation on several fields to have many clustering columns. 
+The attribute **`value`** indicates the ordering of this clustering column.
+If you want to store the data in reversed order, set the attribute `asc` to **false**
+The attribute **`asc`** indicates the sorting order. By default **asc = true** 
+
+>	Unlike Java indexes, the ordering starts at 1. It is a design choice since it is more natural for human being to start counting at 1
+
+
 ```java
 
-    @Table(keyspace = "back_end", table="users")
-    public class User 
+    @Table
+    public class MyEntity 
     {
-        ...
+        @PartitionKey
+        private Long userId;
+        
+        @ClusteringColumn(value = 1, asc = false)
+        private Date date;
+         
+        @ClusteringColumn(2)
+        private String type;
+        
         ...
     }
     
 ```
 
 <br/>
->	**Please note that Cassandra limits the table name to 48 characters max (because of limitations in Windows for file path max lengths)**
+#### @Codec
 
+Define a custom codec system to encode any Java type into Cassandra-compatible types.
 
-<br/> 
-#### @MaterializedView
+The provided Codec class  should implement the **[Codec]** interface.
 
-Marks a class as a **materialized view** and let **Achilles** manage it
+<br/>
+<br/>
+Let's consider the following codec transforming a <strong>Long</strong> to a <strong>String</strong>
 
 ```java
 
-    @MaterializedView(baseEntity = UserEntity.class)
-    public class UserByCountryView {...}
+    public class LongToString implements Codec<Long,String> {
+        @Override
+        public Class<Long> sourceType() {
+            return Long.class;
+        }
     
-``` 
+        @Override
+        public Class<String> targetType() {
+           return String.class;
+        }
+    
+        @Override
+        public String encode(Long fromJava) throws AchillesTranscodingException {
+           return fromJava.toString();
+        }
+    
+        @Override
+        public Long decode(String fromCassandra) throws AchillesTranscodingException {
+           return Long.parseLong(fromCassandra);
+        }
+    }
+    
+```
+  
+<br/>
+Example of <strong>simple Long</strong> type to <strong>String</strong> type transformation
 
-This annotation defines 3 attributes:
+```java
 
-* **baseEntity** (MANDATORY): the entity class from which this materialized view is derived
-* **keyspace** (OPTIONAL): the name of the keyspace in which this materialized view belongs to
-* **view** (OPTIONAL): the name of the materialized view. Defaults to the short class name if not provided
+    @Column
+    @Codec(LongToString.class)
+    private Long longToString;
+    
+    @Column
+    private List<@Codec(LongToString.class) Long> listOfLongToString;
+    
+    @Column
+    private Map<Integer, @Codec(LongToString.class) Long> mapOfLongToStringValue;
+    
+```
 
-See **[Materialized View Mapping]** for more details
+<br/>
+#### @CodecRegistry
+
+ Marker annotation to be used on configuration class for compile-time code generation. The type (`class`, 
+`abstract class` or `interface`) having this annotation will expose a list of codecs to be used by **Achilles** 
+during source code parsing. 
+
+Ex:
+
+```java
+    @CodecRegistry
+    public [class | abstract class | interface] MyCodecRegistry {
+    
+        //Source type = int, target type = String (according to IntToStringCodec codec)
+        @Codec(IntToStringCodec.class)
+        private int intToString;
+    
+        //Source type = MyOwnType, target type = String (according to MyOwnTypeToStringCodec codec)
+        @Codec(MyOwnTypeToStringCodec.class)
+        private MyOwnType myOwnTypeToString;
+    
+        //Source type = AnotherBean, target type = String (because of {@literal @}JSON)
+        @JSON
+        private AnotherBean beanToJSON;
+    
+        //Source type = MyEnum, target type = int (because of Encoding.ORDINAL)
+        @Enumerated(Encoding.ORDINAL)
+        private MyEnum enumToOrdinal;
+    }    
+```    
+
+See **[Codec Registry]** for more details
 
 <br/>
 #### @Column
@@ -87,82 +162,209 @@ CREATE TABLE ...
 
 Similarly, all generated CQL statements will enquote the column name.
 
-
 <br/>
-#### @PartitionKey
+#### @CompileTimeConfig
 
-This annotation indicates which field is a partition key for the table
-Put this annotation on several fields to have a composite partition key. 
-The attribute **`value`** indicates the ordering of this partition component in a composite partition key.
-The attribute **`value`** defaults to 1.
-
->	Unlike Java indexes, the ordering starts at 1. It is a design choice since it is more natural for human being to start counting at 1
+You can specify configuration parameters at **compie time** using the **`CompileTimeConfig`** as below:
 
 ```java
 
-	private static class Entity 
-	{
-		@PartitionKey
-		private Long id;
-
-		@ClusteringColumn
-		private UUID date;
-		...
-	}
-	
-	private static class CompositePartitionEntity
-	{
-		@PartitionKey(1)
-		private Long id;
-
-		@PartitionKey(2)
-		private String type;
-
-		@ClusteringColumn
-		private UUID date;
-		...
-	}	
-
+    @CompileTimeConfig(cassandraVersion = CassandraVersion.CASSANDRA_3_0_X)
+    public interface AchillesConfig {
+    
+    }
 ```
-<br/> 
 
- In the above example, `id` and `type` are part of the composite partition key. `date` is the clustering key.
+Depending on the chosen version, **Achilles** will generate appropriate DSL code. 
+You can also specify the **[column mapping strategy]**, **[naming strategy]**, **[insert strategy]** and the project name.
 
-> Remark: all fields annotated with **`@PartitionKey`** should be consecutive with respect to their ordering. 
-Failing this condition will raise an exception during compilation
-
+See **[Configuring Achilles at compile time]** for more details.
 
 <br/>
-#### @ClusteringColumn
+#### @Computed
 
-This annotation indicates which field is a clustering column. 
-Put this annotation on several fields to have many clustering columns. 
-The attribute **`value`** indicates the ordering of this clustering column.
-If you want to store the data in reversed order, set the attribute `asc` to **false**
-The attribute **`asc`** indicates the sorting order. By default **asc = true** 
-
->	Unlike Java indexes, the ordering starts at 1. It is a design choice since it is more natural for human being to start counting at 1
-
+This annotation defines a computed column e.g. a column generated by a function call.
+For example to define the column `writetime(value)`:
 
 ```java
 
     @Table
-    public class MyEntity 
-    {
-        @PartitionKey
-        private Long userId;
-        
-        @ClusteringColumn(value = 1, asc = false)
-        private Date date;
-         
-        @ClusteringColumn(2)
-        private String type;
-        
+    public class Entity {
+    
         ...
+        
+        @Column
+        private String value;
+        
+        @Computed(function = "writetime", alias="writetime_value", targetColumns = {"value"}, cqlClass = Long.class)
+        private Long valueWriteTime;
+    }
+
+```
+
+This annotation defines 4 attributes:
+
+1. **function**: name of the CQL function to apply. It can be a pre-defined function like `writetime()` or an **user defined function**
+2. **alias**: alias for this column. Necessary for disambiguation in case the same function is applied on different columns
+3. **targetColumns**: list of **CQL columns** (and not Java field name) to apply the function to. If the function accepts
+multiple parameters, the order of the provided columns does matter
+4. **cqlClass**: the CQL-compatible java class that represents the output type of the function
+
+```java
+
+    @Table
+    public class Entity {
+    
+        ...
+        
+        @Column("first_name")
+        private String firstname;
+        
+        @Computed(function = "writetime", alias="writetime_firstname", targetColumns = {"first_name"}, cqlClass = Long.class)
+        private Long valueWriteTime;
+    }
+
+```
+
+ In the above example, **targetColumns** should point to _first_name_, which is the CQL column, and not _firstname_ 
+which represents the Java field name  
+
+<br/>
+#### @Consistency
+
+ This annotation should be used on an entity 
+
+ You need to specify the *read*, *write* and *serial*  attribute to define the corresponding consistency level.
+
+ Example:
+
+```java
+
+    @Table
+    @Consistency(read=ConsistencyLevel.ONE, write=ConsistencyLevel.QUORUM, serial=ConsistencyLevel.SERIAL)
+    public class Entity 
+    {
+        ...
+    
     }
     
 ```
+
+
+<br/>
+#### @EmptyCollectionIfNull
+
+For collections and maps, **Cassandra** does not distinguish between empty collection/map and null collection/map. 
+
+Therefore if you save an empty list, it is equivalent to setting `null` to this list, thus **deleting** it. When reading back the list, **Cassandra** will return a null value so **Achilles** will map back to a null list.
+
+To avoid having to check for null, you can add the **`@EmptyCollectionIfNull`** annotation on a **collection or map**, **Achilles** will then map `null` value to an empty instance of the collection/map.
+
+
+<br/>
+#### @Enumerated
+
+Define the encoding for enum values. There are 2 defined encoding types: **`Encoding.NAME`** and **`Encoding.ORDINAL`**, which use respectively the enum name & ordinal
+for encoding.
+
+Example:
+
+```java
+
+    @Column(name = "pricing")
+    @Enumerated(Encoding.ORDINAL)
+    private Pricing pricing;
+    
+    @Column(name = "pricings")
+    private List<@Enumerated(Encoding.ORDINAL) Pricing> pricings;
+    
+    @Column(name = "pricing_per_country")
+    private Map<@Enumerated(Encoding.ORDINAL) Country, @Enumerated(Encoding.ORDINAL) PricingType> pricingPerCountry;    
+
+```   
+ More details on **[Enum type]**
+
+<br/>
+#### @Frozen
+
+Define a frozen UDT or nested frozen UDT/collection
+
+```java
+
+    @Table
+    public class Entity {
+    
+        @Column
+        @Frozen
+        private MyUDT myUdt;
+        
+        @Column
+        private List<@Frozen MyUDT> udtList;
+        
+        @Column
+        private List<@Frozen Map<Integer, String>> nestedCollection;
+    
+    }
+
+```
+
+
+<br/>
+#### @FunctionRegistry
+
+Marks a class as a function registry and let **Achilles** manage it
+
+```java
+@FunctionRegistry
+public interface MyFunctions {
+
+    Integer sumOf(int val1, int val2);
+
+    Long toLong(Date javaDate);
+}
+```
+   
+Note: it is possible to declare several function registries in your source code, just annotate them with **`@FunctionRegistry`**
+
+Warning: it is not possible to declare 2 different functions with the same name and signature in the same keyspace
+**Achilles** will raise a compilation error when encountering such case. Ex:  
+
+```java
+@FunctionRegistry
+public interface MyFunctionRegistry {
+
+
+    String toString(long value);
+
+    String toString(int value); // OK because parameter type is different
+
+    String toString(long value); // KO because same signature as the first function
+}
+```
+   
+> Remark 1: functions return types cannot be primitive, use boxed types instead   
+> Remark 2: **Achilles**' codec system also applies for function parameters and return type
  
+```java
+@FunctionRegistry
+public interface FunctionsWithCodecSystemRegistry {
+
+    // CQL function signature = listtojson(consistencylevels list<text>), returns text
+    String listToJson(List<@Enumerated ConsistencyLevel> consistencyLevels);
+
+    // CQL function signature = getinvalue(input text), returns text
+    @Codec(IntToString.class) String getIntValue(String input);
+
+}
+```
+   
+> Remark 3: functions name and parameters' name are lower-cased by Cassandra automatically 
+
+The **`@FunctionRegistry`** annotation accepts a **keyspace** attribute to specify in which **keyspace** the declared
+functions belong to. If not specified the currently logged keyspace will be used.
+
+See **[Functions Mapping]** for more details
+
 <br/>
 #### @Index
 
@@ -247,147 +449,6 @@ Example
 3. **indexOptions**: index option string. Use the JSON map style {'key1': 'property1', 'key2': 'property2', ...}
 
 <br/>
-#### @UDT
-
-Put on a JavaBean, this annotation indicates that this class is an UDT
-
-```java
-
-    @UDT(keyspace = "my_ks", name="user_udt")
-    public class UserUDT {
-    
-        @Column
-        private String firstname;
-        
-        @Column
-        private String lastname;
-        
-        ...
-    }
-```
-
-Then you can re-use the UDT class in another entity
-
-```java
-
-    @Table
-    public class Tweet {
-    
-        @PartitionKey
-        private UUID tweetId;
-        
-        @Column
-        private String content;
-        
-        @Column
-        @Frozen
-        private UserUDT author;
-    }
-
-```
-
-It is necessary to use the **`@Frozen`** annotation on the UDT field
-
-<br/>
-#### @Frozen
-
-Define a frozen UDT or nested frozen UDT/collection
-
-```java
-
-    @Table
-    public class Entity {
-    
-        @Column
-        @Frozen
-        private MyUDT myUdt;
-        
-        @Column
-        private List<@Frozen MyUDT> udtList;
-        
-        @Column
-        private List<@Frozen Map<Integer, String>> nestedCollection;
-    
-    }
-
-```
-
- 
-<br/>
-#### @Consistency
-
- This annotation should be used on an entity 
-
- You need to specify the *read*, *write* and *serial*  attribute to define the corresponding consistency level.
-
- Example:
-
-```java
-
-    @Table
-    @Consistency(read=ConsistencyLevel.ONE, write=ConsistencyLevel.QUORUM, serial=ConsistencyLevel.SERIAL)
-    public class Entity 
-    {
-        ...
-    
-    }
-    
-```
-
-<br/>
-#### @TTL
-
- This annotation should be used on an entity to define the default time to live in seconds
-  
-
-```java
-
-    @Table
-    @TTL(3600) //1h time to live
-    public class Entity 
-    {
-        ...
-    
-    }
-    
-```  
-
-
-<br/>
-#### @TimeUUID
-
-This annotation tells **Achilles** to map a Java `UUID` field to **Cassandra** `timeuuid` type.
-
- Example:
-
-```java
-
-    @Table
-    public class Entity 
-    {
-        @PartitionKey
-        private Long id;
-        
-        @TimeUUID
-        @Column 
-        private UUID date;
-        ...
-        
-    }    
-```
-
-This is especially useful in **CQL** to map to `timeuuid` type so you can use **[Timeuuid functions]** like `dateOf()`/`now()`/`minTimeuuid()`/`maxTimeuuid()` or `unixTimestampOf()` on native queries
-
-<br/>
-#### @EmptyCollectionIfNull
-
-For collections and maps, **Cassandra** does not distinguish between empty collection/map and null collection/map. 
-
-Therefore if you save an empty list, it is equivalent to setting `null` to this list, thus **deleting** it. When reading back the list, **Cassandra** will return a null value so **Achilles** will map back to a null list.
-
-To avoid having to check for null, you can add the **`@EmptyCollectionIfNull`** annotation on a **collection or map**, **Achilles** will then map `null` value to an empty instance of the collection/map.
-
-<br/>
 #### @JSON
 
 Tell **Achilles** to serialize an un-supported data type into JSON string. Example:
@@ -416,6 +477,137 @@ Tell **Achilles** to serialize an un-supported data type into JSON string. Examp
     private Tuple3<String, @JSON MyPOJO, Integer> tupleValueEncoding;
  
 ```
+
+<br/> 
+#### @MaterializedView
+
+Marks a class as a **materialized view** and let **Achilles** manage it
+
+```java
+
+    @MaterializedView(baseEntity = UserEntity.class)
+    public class UserByCountryView {...}
+    
+``` 
+
+This annotation defines 3 attributes:
+
+* **baseEntity** (MANDATORY): the entity class from which this materialized view is derived
+* **keyspace** (OPTIONAL): the name of the keyspace in which this materialized view belongs to
+* **view** (OPTIONAL): the name of the materialized view. Defaults to the short class name if not provided
+
+See **[Materialized View Mapping]** for more details
+
+<br/>
+#### @PartitionKey
+
+This annotation indicates which field is a partition key for the table
+Put this annotation on several fields to have a composite partition key. 
+The attribute **`value`** indicates the ordering of this partition component in a composite partition key.
+The attribute **`value`** defaults to 1.
+
+>	Unlike Java indexes, the ordering starts at 1. It is a design choice since it is more natural for human being to start counting at 1
+
+```java
+
+	private static class Entity 
+	{
+		@PartitionKey
+		private Long id;
+
+		@ClusteringColumn
+		private UUID date;
+		...
+	}
+	
+	private static class CompositePartitionEntity
+	{
+		@PartitionKey(1)
+		private Long id;
+
+		@PartitionKey(2)
+		private String type;
+
+		@ClusteringColumn
+		private UUID date;
+		...
+	}	
+
+```
+<br/> 
+
+ In the above example, `id` and `type` are part of the composite partition key. `date` is the clustering key.
+
+> Remark: all fields annotated with **`@PartitionKey`** should be consecutive with respect to their ordering. 
+Failing this condition will raise an exception during compilation
+
+<br/>
+#### @RuntimeCodec
+
+ Transform a custom Java type into one of native types supported by the Java driver. Normally you'll use the `@Codec` 
+annotation and provide a codec class but if your codec class is stateful or its construction needs some  external 
+dependencies and cannot be instantiated using the default no-args constructor, you can register the codec using this 
+annotation and build it at runtime before injecting it into **Achilles**
+
+Ex:
+
+```java
+
+   /Compile time
+   @Column
+   @RuntimeCodec(cqlClass = String.class)
+   private MyBean bean;
+  
+   //Runtime
+   final Cluster cluster = .... // Create Java driver cluster object
+   final Codec<MyBean, String> statefulCodec = new .... // Create your codec with initialization logic here
+   final CodecSignature<MyBean, String> codecSignature = new CodecSignature(MyBean.class, String.class);
+  
+   ManagerFactory factory = ManagerFactoryBuilder
+                                .builder(cluster)
+                                ...
+                                .withRuntimeCodec(codecSignature, codec)
+                                .build();
+```
+
+A codec is looked up and identified uniquely at runtime using the following information:
+
+* **sourceType**
+* **targetType** (see **cqlClass** below)
+* optionally, **codecName** (see below) if provided
+
+The **`@RuntimeCodec`** annotation has 2 attributes:
+
+1. **cqlClass** (MANDATORY): specify the target CQL type for the runtime codec. It is necessary to provide this type
+at compile time so that **Achilles** can generate appropriate meta data
+2. **codecName** (OPTIONAL): useful to distinguish 2 different codecs having the same **sourceType** and **targetType** 
+
+<br/>
+#### @Static
+
+Defines a static column
+
+```java
+
+    @Table
+    public class Entity {
+    
+        @PartitionKey
+        private Long id;
+        
+        @Column
+        @Static
+        private String staticVal;
+        
+        @ClusteringColumn
+        private Date date;
+        
+        ...
+    } 
+```
+
+ The **`@Static`** annotation can only be used in an entity having **`@ClusteringColumn`** otherwise **Achilles** will
+raise an exception
 
 <br/>
 #### @Strategy
@@ -478,289 +670,113 @@ Check here for more details on the **[Insert strategy]**
  
 Check here for more details on the **[Naming strategy]** 
 
-<br/>
-#### @Enumerated
+<br/> 
+#### @Table
 
-Define the encoding for enum values. There are 2 defined encoding types: **`Encoding.NAME`** and **`Encoding.ORDINAL`**, which use respectively the enum name & ordinal
-for encoding.
-
-Example:
-
-```java
-
-    @Column(name = "pricing")
-    @Enumerated(Encoding.ORDINAL)
-    private Pricing pricing;
-    
-    @Column(name = "pricings")
-    private List<@Enumerated(Encoding.ORDINAL) Pricing> pricings;
-    
-    @Column(name = "pricing_per_country")
-    private Map<@Enumerated(Encoding.ORDINAL) Country, @Enumerated(Encoding.ORDINAL) PricingType> pricingPerCountry;    
-
-```   
- More details on **[Enum type]**
+ Indicates that an entity is candidate for persistence. By default **Achilles** creates a table whose name is the **short class name** of the entity.
+ If you want to define a specific keyspace name, set the `keyspace` attribute. 
+ If you want to define a specific table name, set the `table` attribute.
  
-
-<br/>
-#### @Codec
-
-Define a custom codec system to encode any Java type into Cassandra-compatible types.
-
-The provided Codec class  should implement the **[Codec]** interface.
-
-<br/>
-<br/>
-Let's consider the following codec transforming a <strong>Long</strong> to a <strong>String</strong>
-
+ Example:
+ 
 ```java
 
-    public class LongToString implements Codec<Long,String> {
-        @Override
-        public Class<Long> sourceType() {
-            return Long.class;
-        }
-    
-        @Override
-        public Class<String> targetType() {
-           return String.class;
-        }
-    
-        @Override
-        public String encode(Long fromJava) throws AchillesTranscodingException {
-           return fromJava.toString();
-        }
-    
-        @Override
-        public Long decode(String fromCassandra) throws AchillesTranscodingException {
-           return Long.parseLong(fromCassandra);
-        }
+    @Table(keyspace = "back_end", table="users")
+    public class User 
+    {
+        ...
+        ...
     }
     
 ```
-  
-<br/>
-Example of <strong>simple Long</strong> type to <strong>String</strong> type transformation
-
-```java
-
-    @Column
-    @Codec(LongToString.class)
-    private Long longToString;
-    
-    @Column
-    private List<@Codec(LongToString.class) Long> listOfLongToString;
-    
-    @Column
-    private Map<Integer, @Codec(LongToString.class) Long> mapOfLongToStringValue;
-    
-```
 
 <br/>
-#### @Static
+>	**Please note that Cassandra limits the table name to 48 characters max (because of limitations in Windows for file path max lengths)**
 
-Defines a static column
+<br/>
+#### @TimeUUID
+
+This annotation tells **Achilles** to map a Java `UUID` field to **Cassandra** `timeuuid` type.
+
+ Example:
 
 ```java
 
     @Table
-    public class Entity {
-    
+    public class Entity 
+    {
         @PartitionKey
         private Long id;
         
-        @Column
-        @Static
-        private String staticVal;
-        
-        @ClusteringColumn
-        private Date date;
-        
+        @TimeUUID
+        @Column 
+        private UUID date;
         ...
-    } 
+        
+    }    
 ```
 
- The **`@Static`** annotation can only be used in an entity having **`@ClusteringColumn`** otherwise **Achilles** will
-raise an exception
+This is especially useful in **CQL** to map to `timeuuid` type so you can use **[Timeuuid functions]** like `dateOf()`/`now()`/`minTimeuuid()`/`maxTimeuuid()` or `unixTimestampOf()` on native queries
+ 
+<br/>
+#### @TTL
+
+ This annotation should be used on an entity to define the default time to live in seconds
+  
+
+```java
+
+    @Table
+    @TTL(3600) //1h time to live
+    public class Entity 
+    {
+        ...
+    
+    }
+    
+```  
 
 <br/>
-#### @Computed
+#### @UDT
 
-This annotation defines a computed column e.g. a column generated by a function call.
-For example to define the column `writetime(value)`:
+Put on a JavaBean, this annotation indicates that this class is an UDT
 
 ```java
 
-    @Table
-    public class Entity {
+    @UDT(keyspace = "my_ks", name="user_udt")
+    public class UserUDT {
     
-        ...
-        
         @Column
-        private String value;
-        
-        @Computed(function = "writetime", alias="writetime_value", targetColumns = {"value"}, cqlClass = Long.class)
-        private Long valueWriteTime;
-    }
-
-```
-
-This annotation defines 4 attributes:
-
-1. **function**: name of the CQL function to apply. It can be a pre-defined function like `writetime()` or an **user defined function**
-2. **alias**: alias for this column. Necessary for disambiguation in case the same function is applied on different columns
-3. **targetColumns**: list of **CQL columns** (and not Java field name) to apply the function to. If the function accepts
-multiple parameters, the order of the provided columns does matter
-4. **cqlClass**: the CQL-compatible java class that represents the output type of the function
-
-```java
-
-    @Table
-    public class Entity {
-    
-        ...
-        
-        @Column("first_name")
         private String firstname;
         
-        @Computed(function = "writetime", alias="writetime_firstname", targetColumns = {"first_name"}, cqlClass = Long.class)
-        private Long valueWriteTime;
+        @Column
+        private String lastname;
+        
+        ...
+    }
+```
+
+Then you can re-use the UDT class in another entity
+
+```java
+
+    @Table
+    public class Tweet {
+    
+        @PartitionKey
+        private UUID tweetId;
+        
+        @Column
+        private String content;
+        
+        @Column
+        @Frozen
+        private UserUDT author;
     }
 
 ```
 
- In the above example, **targetColumns** should point to _first_name_, which is the CQL column, and not _firstname_ 
-which represents the Java field name  
-
-<br/>
-#### @CodecRegistry
-
- Marker annotation to be used on configuration class for compile-time code generation. The type (`class`, 
-`abstract class` or `interface`) having this annotation will expose a list of codecs to be used by **Achilles** 
-during source code parsing. 
-
-Ex:
-
-```java
-    @CodecRegistry
-    public [class | abstract class | interface] MyCodecRegistry {
-    
-        //Source type = int, target type = String (according to IntToStringCodec codec)
-        @Codec(IntToStringCodec.class)
-        private int intToString;
-    
-        //Source type = MyOwnType, target type = String (according to MyOwnTypeToStringCodec codec)
-        @Codec(MyOwnTypeToStringCodec.class)
-        private MyOwnType myOwnTypeToString;
-    
-        //Source type = AnotherBean, target type = String (because of {@literal @}JSON)
-        @JSON
-        private AnotherBean beanToJSON;
-    
-        //Source type = MyEnum, target type = int (because of Encoding.ORDINAL)
-        @Enumerated(Encoding.ORDINAL)
-        private MyEnum enumToOrdinal;
-    }    
-```    
-
-See **[Codec Registry]** for more details
-
-<br/>
-#### @RuntimeCodec
-
- Transform a custom Java type into one of native types supported by the Java driver. Normally you'll use the `@Codec` 
-annotation and provide a codec class but if your codec class is stateful or its construction needs some  external 
-dependencies and cannot be instantiated using the default no-args constructor, you can register the codec using this 
-annotation and build it at runtime before injecting it into **Achilles**
-
-Ex:
-
-```java
-
-   /Compile time
-   @Column
-   @RuntimeCodec(cqlClass = String.class)
-   private MyBean bean;
-  
-   //Runtime
-   final Cluster cluster = .... // Create Java driver cluster object
-   final Codec<MyBean, String> statefulCodec = new .... // Create your codec with initialization logic here
-   final CodecSignature<MyBean, String> codecSignature = new CodecSignature(MyBean.class, String.class);
-  
-   ManagerFactory factory = ManagerFactoryBuilder
-                                .builder(cluster)
-                                ...
-                                .withRuntimeCodec(codecSignature, codec)
-                                .build();
-```
-
-A codec is looked up and identified uniquely at runtime using the following information:
-
-* **sourceType**
-* **targetType** (see **cqlClass** below)
-* optionally, **codecName** (see below) if provided
-
-The **`@RuntimeCodec`** annotation has 2 attributes:
-
-1. **cqlClass** (MANDATORY): specify the target CQL type for the runtime codec. It is necessary to provide this type
-at compile time so that **Achilles** can generate appropriate meta data
-2. **codecName** (OPTIONAL): useful to distinguish 2 different codecs having the same **sourceType** and **targetType** 
-
-<br/>
-#### @FunctionRegistry
-
-Marks a class as a function registry and let **Achilles** manage it
-
-```java
-@FunctionRegistry
-public interface MyFunctions {
-
-    Integer sumOf(int val1, int val2);
-
-    Long toLong(Date javaDate);
-}
-```
-   
-Note: it is possible to declare several function registries in your source code, just annotate them with **`@FunctionRegistry`**
-
-Warning: it is not possible to declare 2 different functions with the same name and signature in the same keyspace
-**Achilles** will raise a compilation error when encountering such case. Ex:  
-
-```java
-@FunctionRegistry
-public interface MyFunctionRegistry {
-
-
-    String toString(long value);
-
-    String toString(int value); // OK because parameter type is different
-
-    String toString(long value); // KO because same signature as the first function
-}
-```
-   
-> Remark 1: functions return types cannot be primitive, use boxed types instead   
-> Remark 2: **Achilles**' codec system also applies for function parameters and return type
- 
-```java
-@FunctionRegistry
-public interface FunctionsWithCodecSystemRegistry {
-
-    // CQL function signature = listtojson(consistencylevels list<text>), returns text
-    String listToJson(List<@Enumerated ConsistencyLevel> consistencyLevels);
-
-    // CQL function signature = getinvalue(input text), returns text
-    @Codec(IntToString.class) String getIntValue(String input);
-
-}
-```
-   
-> Remark 3: functions name and parameters' name are lower-cased by Cassandra automatically 
-
-The **`@FunctionRegistry`** annotation accepts a **keyspace** attribute to specify in which **keyspace** the declared
-functions belong to. If not specified the currently logged keyspace will be used.
-
-See **[Functions Mapping]** for more details
+It is necessary to use the **`@Frozen`** annotation on the UDT field
 
 [Materialized View Mapping]: https://github.com/doanduyhai/Achilles/wiki/Materialized-View-Mapping
 [static column]: https://github.com/doanduyhai/Achilles/wiki/Static-Columns 
@@ -771,3 +787,5 @@ See **[Functions Mapping]** for more details
 [Codec]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#codec
 [Codec Registry]: https://github.com/doanduyhai/Achilles/wiki/Codec-System#codec-registry
 [Functions Mapping]: https://github.com/doanduyhai/Achilles/wiki/Functions-Mapping
+[column mapping strategy]: https://github.com/doanduyhai/Achilles/wiki/Table-Mapping#column-mapping-strategy
+[Configuring Achilles at compile time]: https://github.com/doanduyhai/Achilles/wiki/Compile-Time-Config

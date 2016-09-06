@@ -79,20 +79,22 @@ On the **[DSL API]**
 		.dsl()
 		.update()
 		.fromBaseTable()
-		.where()
 		...
-		.credits_Set(...) //set new credits
-		.ifCredits_Eq(...) //check for previous credits value
+		.credits().Set(...) //set new credits
+		...
+		.where()
+		.if_Credits().Eq(...) //check for previous credits value
 		.execute();
 		
 	manager
 		.dsl()
 		.update()
 		.fromBaseTable()
+		...
+		.credits().Set(...) //set new credits
 		.where()
 		...
-		.credits_Set(...) //set new credits
-		.ifCredits_Gte(...) //check for previous credits value >=
+		.if_Credits().Gte(...) //check for previous credits value >=
 		.execute();
 
 	// Conditional delete
@@ -112,7 +114,7 @@ On the **[DSL API]**
 		....
 		.where()
 		...
-		.ifCredits_Eq(...) //check for previous credits value
+		.if_Credits().Eq(...) //check for previous credits value
 		.execute();
 							
 ```

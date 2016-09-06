@@ -23,13 +23,24 @@ Let's consider the following entity for all the below examples:
 ```
 
 <br/>
-## Inserting a transient entity
+## Inserting an entity
 
 ```java
 	
 	manager
 		.crud()
 		.insert(new User(10L,"John","DOE"))
+		.execute();
+		
+```
+
+## Inserting an entity as JSON (from Cassandra 2.2.x and after)
+
+```java
+	
+	manager
+		.crud()
+		.insertJSON("{\"userid\": 10, \"firstname\": \"John\", \"lastname\": \"DOE\"}")
 		.execute();
 		
 ```
@@ -43,9 +54,25 @@ Let's consider the following entity for all the below examples:
 		.dsl()
 		.update()
 		.fromBaseTable()
-		.firstName_Set("Jonathan")
+		.firstName().Set("Jonathan")
 		.where()
-		.userId_Eq(10L)
+		.userId().Eq(10L)
+		.execute();
+
+```
+
+<br/>
+## Updating a property for an entity using JSON (from Cassandra 2.2.x and after)
+
+```java
+	
+	manager
+		.dsl()
+		.update()
+		.fromBaseTable()
+		.firstName().Set_FromJSON("\"Jonathan\"")
+		.where()
+		.userId().Eq_FromJSON("10")
 		.execute();
 
 ```
@@ -98,12 +125,27 @@ Let's consider the following entity for all the below examples:
     	.biography()
     	.fromBaseTable()
     	.where()
-    	.userId_Eq(10L)
+    	.userId().Eq(10L)
     	.execute();
     
 ```
 
+### Using the delete DSL with JSON (from Cassandra 2.2.x and after)
+
+```java
+
+    manager
+    	.dsl()
+    	.delete()
+    	.biography()
+    	.fromBaseTable()
+    	.where()
+    	.userId().Eq_FromJSON("10")
+    	.execute();
+```    
+
 <br/>
+
 ### Using the update DSL
 ```java
 	
@@ -111,9 +153,9 @@ Let's consider the following entity for all the below examples:
 		.dsl()
 		.update()
 		.fromBaseTable()
-		.biography_Set(null)
+		.biography.Set(null)
 		.where()
-		.userId_Eq(10L)
+		.userId().Eq(10L)
 		.execute();
 ```
 
@@ -166,9 +208,8 @@ Let's consider the following entity for all the below examples:
 		.select()
 		.allColumns_FromBaseTable()
 		.where()
-		.userId_Eq(10L)
-		.type_And_tweetId_Lt(LineType.TIMELINE, lastUUID)
-		.type_Gte(LineType.TIMELINE)
+		.userId().Eq(10L)
+		.type_And_tweetId().type_And_tweetId_Lt_And_type_Gte(LineType.TIMELINE, lastUUID, LineType.TIMELINE) 
 		.limit(10)
 		.getList();
 ```
@@ -184,9 +225,8 @@ Let's consider the following entity for all the below examples:
 		.select()
 		.allColumns_FromBaseTable()
 		.where()
-		.userId_Eq(10L)
-		.type_And_tweetId_Lt(LineType.TIMELINE, lastUUID)
-		.type_Gte(LineType.TIMELINE)
+		.userId().Eq(10L)
+		.type_And_tweetId().type_And_tweetId_Lt_And_type_Gte(LineType.TIMELINE, lastUUID, LineType.TIMELINE)
 		.withFetchSize(100) // Fetch Size = 100 for each page
 		.iterator();
 	
@@ -209,8 +249,8 @@ Let's consider the following entity for all the below examples:
 		.delete()
 		.allColumns_FromBaseTable()
 		.where()
-		.userId_Eq(10L)
-		.type_Eq(LineType.TIMELINE)
+		.userId().Eq(10L)
+		.type().Eq(LineType.TIMELINE)
 		.execute();
 		
 ```
@@ -273,7 +313,7 @@ To declare a JavaBean as UDT
 	}	
 ```
 
-> Please notice that the **`@Frozen`** annotation is mandatory for UDT
+> Please notice that the **`@Frozen`** annotation is mandatory for UDT. Unfrozen UDT is only available for Cassandra 3.6 and after
 
 <br/>
 ## Accessing Meta Classes for Encoding/Decoding functions
@@ -337,13 +377,13 @@ and `com.datastax.driver.core.TupleValue`
       
 <br/>
 ## Querying Cassandra
-### Native query using the **[Query API]**
+### Native query using the **[RAW API]**
 
 ```java
 
 	final Statement statement = session.newSimpleStatement("SELECT firstname,lastname FROM user LIMIT :lim");
 	List<TypedMap> rows = userManager
-		.query()
+		.raw()
 		.nativeQuery(statement, 100)
 		.getList();
 	
@@ -357,14 +397,14 @@ and `com.datastax.driver.core.TupleValue`
 ```
 
 
-### Typed query using the **[Query API]**
+### Typed query using the **[RAW API]**
 
 ```java
 	
 	final Statement statement = session.newSimpleStatement("SELECT firstname,lastname FROM user LIMIT :lim");
 
 	List<User> users = userManager
-		.query()
+		.raw()
 		.typedQueryForSelect(statement, 100)
 		.getList();
 	
@@ -412,8 +452,8 @@ and `com.datastax.driver.core.TupleValue`
 		.select()
 		.allColumns_FromBaseTable()
 		.where()
-		.userId_Eq(10L)
-		.type_Eq(LineType.TIMELINE)
+		.userId().Eq(10L)
+		.type().Eq(LineType.TIMELINE)
 		.limit(30)
 		.getListAsync();
 		
@@ -424,7 +464,7 @@ and `com.datastax.driver.core.TupleValue`
 		.fromBaseTable()
 		.lastname_Set("new lastname")
 		.where()
-		.userId_Eq(10L)
+		.userId().Eq(10L)
 		.executeAsync();	
     			
     			
@@ -433,24 +473,24 @@ and `com.datastax.driver.core.TupleValue`
 		.delete()
 		.allColumns_FromBaseTable()
 		.where()
-		.userId_Eq(10L)
-		.type_Eq(LineType.TIMELINE)
+		.userId().Eq(10L)
+		.type().Eq(LineType.TIMELINE)
 		.executeAsync();
     	
 ```
 
-### Asynchronous for the **[Query API]**
+### Asynchronous for the **[RAW API]**
 
 ```java
 
 	final Statement statement = session.newSimpleStatement("SELECT firstname,lastname FROM user LIMIT :lim");
 	CompletableFuture<List<TypedMap>> futureTypedMaps = userManager
-		.query()
+		.raw()
 		.nativeQuery(statement, 100)
 		.getListAsync();
 	
 	CompletableFuture<List<User>> futureUsers = userManager
-		.query()
+		.raw()
 		.typedQueryForSelect(statement, 100)
 		.getListAsync();
 	
@@ -489,8 +529,8 @@ and `com.datastax.driver.core.TupleValue`
 		.select()
 		.allColumns_FromBaseTable()
 		.where()
-		.userId_Eq(10L)
-		.type_Eq(LineType.TIMELINE)
+		.userId().Eq(10L)
+		.type().Eq(LineType.TIMELINE)
 		.limit(30)
 		.getListWithStats();
 		
@@ -501,7 +541,7 @@ and `com.datastax.driver.core.TupleValue`
 		.fromBaseTable()
 		.lastname_Set("new lastname")
 		.where()
-		.userId_Eq(10L)
+		.userId().Eq(10L)
 		.executeWithStats();	
     			
     			
@@ -510,24 +550,24 @@ and `com.datastax.driver.core.TupleValue`
 		.delete()
 		.allColumns_FromBaseTable()
 		.where()
-		.userId_Eq(10L)
-		.type_Eq(LineType.TIMELINE)
+		.userId().Eq(10L)
+		.type().Eq(LineType.TIMELINE)
 		.executeWithStats();
     	
 ```
 
-### For the **[Query API]**
+### For the **[RAW API]**
 
 ```java
 
 	final Statement statement = session.newSimpleStatement("SELECT firstname,lastname FROM user LIMIT :lim");
 	Tuple2<List<TypedMap>, ExecutionInfo> typedMapsWithStats = userManager
-		.query()
+		.raw()
 		.nativeQuery(statement, 100)
 		.getListWithStats();
 	
 	Tuple2<List<User>, ExecutionInfo> usersWithStats = userManager
-		.query()
+		.raw()
 		.typedQueryForSelect(statement, 100)
 		.getListWithStats();
 	
@@ -664,9 +704,9 @@ and `com.datastax.driver.core.TupleValue`
 		.dsl()
 		.update()
 		.fromBaseTable()
-		.firstName_Set("new firstname")
+		.firstName().Set("new firstname")
 		...
-		.ifFirstname_Eq("previous_firstname")
+		.if_Firstname().Eq("previous_firstname")
 		...		
 
 	userManager
@@ -680,7 +720,7 @@ and `com.datastax.driver.core.TupleValue`
 		.dsl()
 		.delete()
 		...
-		.ifFirstname_Eq("previous_firstname")
+		.if_Firstname().Eq("previous_firstname")
 		...		
 		
 ```
@@ -766,6 +806,84 @@ To have tighter control on LWT updates, inserts or deletes, **Achilles** lets yo
 
 Once the entity mapping is defined the **[CRUD API]** for counter tables
 is restricted to **`deleteById()`** and  **`deleteByPartitionKeys()`** methods (no **`insert()`**).
+
+<br/>
+## Using materialized views (from Cassandra 3.0.X and after)
+
+ To declare a materialized view, use the **@MaterializedView** annotation:
+ 
+```java
+
+@MaterializedView(baseEntity = EntitySensor.class, view = "sensor_by_type")
+public class ViewSensorByType {
+
+    @PartitionKey
+    @Enumerated
+    private SensorType type;
+
+    @ClusteringColumn(1)
+    private Long sensorId;
+
+    @ClusteringColumn(2)
+    private Long date;
+
+    @Column
+    private Double value;
+    
+    ...
+    //Getters & setters
+}
+
+@Table(table = "sensor")
+public class EntitySensor {
+
+    @PartitionKey
+    private Long sensorId;
+
+    @ClusteringColumn
+    private Long date;
+
+    @Enumerated
+    @Column
+    private SensorType type;
+
+    @Column
+    private Double value;
+    
+    ...
+    //Getters & setters
+}                
+```
+
+ The view should reference a base table using the attribute **`baseEntity`**.  It should also re-use the same
+columns that belong to the base table primary key, possibly in a different order.
+ 
+ **Achilles** will generate only SELECT APIs for those views, UPDATE and DELETE operations are not possible.
+ 
+ See **[Materialized View Mapping]** for more details
+
+<br/>
+## Function mapping (from Cassandra 2.2.X and after)
+
+You can declare the **signature** of your functions in a class/interface so that **Achilles** can generate type-safe
+API for you to be able to invoke them in the Select DSL API.
+
+For this, use the **`@FunctionRegistry`** annotation:
+
+For more details, see **[Functions Mapping]**
+
+```java
+
+@FunctionRegistry
+public interface MyFunctionRegistry {
+
+    Long convertToLong(String longValue);
+}
+```
+
+> Please note that you'll need to declare your user-defined function by yourself with **Cassandra**, **Achilles** only
+takes care of the function signature for the code generation, not the function declaration.
+
 
 <br/>
 ## Simple object mapping
@@ -963,9 +1081,11 @@ To debug **Achilles** behavior, you can enable DML statements logging by setting
 
 [CRUD API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#crud
 [DSL API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#dsl
-[Query API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#query
+[RAW API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#raw-queries
 [Codec System]: https://github.com/doanduyhai/Achilles/wiki/Codec-System
 [LWTCondition]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#lwtcondition
 [Achilles JUnit test resource]: https://github.com/doanduyhai/Achilles/wiki/Unit-testing#test-resources
 [Asynchronous Operations]: https://github.com/doanduyhai/Achilles/wiki/Asynchronous-Operations
 [here]: https://github.com/doanduyhai/Achilles/wiki/Schema-Generator
+[Materialized View Mapping]: https://github.com/doanduyhai/Achilles/wiki/Materialized-View-Mapping
+[Functions Mapping]: https://github.com/doanduyhai/Achilles/wiki/Functions-Mapping

@@ -52,7 +52,7 @@ The Select DSL look like:
         .lastname()
         .fromBaseTable()
         .where()
-        .userId_Eq(id)
+        .userId().Eq(id)
         .getOne();   
 ```   
 
@@ -86,6 +86,10 @@ The DSL exposes the following final methods:
 It is not mandatory to provide values for the **WHERE** clause, you can call the method 
 **`without_WHERE_Clause()`** to retrieve values
 
+Please note that as soon as you invoke a function call (with `.function()`, **Achilles** can only return the results as **[TypedMap]** and not as entities) because it cannot map the result of the function call into a field of your entity.
+
+If you need to map the result of a function call into a field of your entity, use the **`@Computed`** annotation instead.
+
 Similar to the **[CRUD API]**, you can define runtime values for consistency levels, retry policy, ...
 
 #### Update DSL
@@ -98,9 +102,9 @@ The Update DSL look like:
         .dsl()
         .update()
         .fromBaseTable()
-        .firstname_Set("new firstname")
+        .firstname().Set("new firstname")
         .where()
-        .userId_Eq(id)
+        .userId().Eq(id)
         .execute();   
 ```   
 
@@ -126,7 +130,7 @@ The Delete DSL look like:
         .lastname()
         .fromBaseTable()
         .where()
-        .userId_Eq(id)
+        .userId().Eq(id)
         .execute();   
 ```   
 
@@ -139,9 +143,9 @@ The DSL exposes the following final methods:
 
 Similar to the **[CRUD API]**, you can define runtime values for consistency levels, retry policy, ...
 
-### Query
+### Raw Queries
    
-The Query API lets you inject any instance of:
+The RAW queries API lets you inject any instance of:
 
 * **`com.datastax.driver.core.RegularStatement`**
 * **`com.datastax.driver.core.PreparedStatement`**
@@ -159,7 +163,7 @@ instance. Thus this API can only be used for **SELECT** statements.
     Statement statement = ...;
     
     User instance = userManager
-        .query()
+        .raw()
         .typedQueryForSelect(statement)
         .getOne();
 
@@ -190,7 +194,7 @@ instance(s) of **[TypedMap]**.
 
     Statement statement = ...;
     final TypedMap found = userManager
-        .query()
+        .raw()
         .nativeQuery(statement)
         .getOne();
 ```

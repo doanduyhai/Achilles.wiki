@@ -1,3 +1,23 @@
+## Branch 5.x
+* **5.0.0**
+    * Bump version to 5.0.0-SNAPSHOT
+    * Update FunctionCall interface because JAVA-1086 is solved
+    * Write DML log in a single call to logger.debug()
+    * Add CAST system function
+    * Add multi-columns slice restrictions for UPDATE/DELETE
+    * Add Support for JSON
+    * Rename manager.query() to manager.raw()
+    * Return TypedMap only if there is a function call in SELECT DSL
+    * Merge Raw and Typed queries under the same package
+    * Refactor TypedMap interfaces
+    * Split IT modules to match Cassandra version
+    * Fix #255 Allow multiples projects to run in the same JVM
+    * Normalize the DSL CodeGen
+    * Reorganize UPDATE/DELETE DSL CodeGen
+    * Allow selection of UDT fields
+    * Version DSL CodeGen classes
+    * Version Validators
+    
 ## Branch 4.x
 * **4.2.3**
     * Stop using unsafe embedded Cassandra in IT tests

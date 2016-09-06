@@ -63,7 +63,11 @@ Each property meta class will expose:
 2. `public VALUEFROM decodeFromGettable(GettableData gettableData)`: decode the value of the current property from the **`GettableData`** object.
 The **`GettableData`** is the common interface for `com.datastax.driver.core.Row`, `com.datastax.driver.core.UDTValue` 
 and `com.datastax.driver.core.TupleValue`
-      
+
+For type-safe function call (from **Cassandra_2_2_X** and after), **Achilles** also generates a `COLUMNS` field inside the **`info.archinnov.achilles.generated.meta.entity.<entity_class_name>_AchillesMeta`** class. This field will expose all the entity fields with the correct mirror type useful for type-safe function calls.
+
+For more details, see **[Functions Mapping]**
+
 ### Manager classes
 
 In addition to meta classes, **Achilles** also generates for each entity a
@@ -71,7 +75,7 @@ In addition to meta classes, **Achilles** also generates for each entity a
  
 1. `crud()`: exposes the **[CRUD API]** 
 2. `dsl()`: exposes the **[DSL API]** 
-3. `query()`: exposes the **[Query API]**  
+3. `raw()`: exposes the **[RAW API]**  
 
 ### Manager Factory class
 
@@ -85,10 +89,14 @@ different entity classes.
 code of **all** entity classes and related **UDT** classes should be compiled together in one go.
 
 If your project import some external entity classes shipped in a **.jar** file, **Achilles** does not have access to its
-source code, thus cannot generate all the meta and manager classes for those entities
+source code, thus cannot generate all the meta and manager classes for those entities.
+
+Read **[multi-project support]** if you need this feature
 
 
 [Annotation Processor]: http://hannesdorfmann.com/annotation-processing/annotationprocessing101/
 [CRUD API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#crud
 [DSL API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#dsl
-[Query API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#query
+[Raw API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#raw-queries
+[multi-project support]: https://github.com/doanduyhai/Achilles/wiki/Multi-Project-Support
+[Functions Mapping]: https://github.com/doanduyhai/Achilles/wiki/Functions-Mapping

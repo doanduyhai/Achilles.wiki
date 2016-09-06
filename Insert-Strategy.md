@@ -73,7 +73,7 @@ To avoid that you'll need to issue a `delete()` operation before inserting again
 
 ### Configuration
 
-Insert strategy can be customized for each entity. To choose between one or other strategy, 
+Insert strategy can be customized for each entity or globally using the **`@CompileTimeConfig`** annotation. To choose between one or other strategy, 
 annotate your entity with **`@Strategy(insert = ...)`**. There are 2 possible values
  
 
@@ -84,3 +84,27 @@ annotate your entity with **`@Strategy(insert = ...)`**. There are 2 possible va
     * Pros: does not create useless `tombstone` 
     * Cons: may introduce data inconsistency when overwriting existing partition with new value
 
+<strong><u>Insert Strategy priority</u></strong>
+
+<table border="1">
+	<thead>
+		<tr>
+			<th>Priority (ascending order)</th>
+			<th>Description</th>
+		</tr>
+	</thead>
+	<tbody>
+		<tr>
+			<td>1 (lowest priority)</td>
+			<td>Global naming strategy defined at compile time on <strong>@CompileTimeConfig</strong></td>
+		</tr>
+		<tr>
+			<td>2</td>
+			<td>Locally on each entity using the <strong>@Strategy</strong> annotation</td>
+		</tr>
+		<tr>
+			<td>3 (highest priority)</td>
+			<td>at runtime, using the <em>.withInsertStrateg()</em> method on the <em>manager.crud().inser()</em> DSL </td>
+		</tr>
+	</body>
+</table>

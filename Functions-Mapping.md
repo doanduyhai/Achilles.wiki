@@ -63,21 +63,21 @@ In order to guarantee **type-safe function calls** in its API, **Achilles** will
 An example of generated type classes:
 
 ```
-// Native supported types
-Array_Byte_Type
-Array_Primitive_byte_Type
-...
-BigDecimal_Type
-BigInteger_Type
-Boolean_Type
-...
-ZonedDateTme_Type
-
-// Non native types present in user entities, views & function registries
-List_String_Type
-Optional_String_Type
-Tuple2_Integer_List_String_Type
-...
+    // Native supported types
+    Array_Byte_Type
+    Array_Primitive_byte_Type
+    ...
+    BigDecimal_Type
+    BigInteger_Type
+    Boolean_Type
+    ...
+    ZonedDateTme_Type
+    
+    // Non native types present in user entities, views & function registries
+    List_String_Type
+    Optional_String_Type
+    Tuple2_Integer_List_String_Type
+    ...
 ```
 
 The naming convention for those type classes is quite simple, they all end with **`_Type`** suffix. The type name is normalized by replacing any **<** or **>** by **\_** . For example if the type **`Map<Integer, List<String>>`** is used in an entity, the type class **`Map_Integer_List_String_Type`** will be generated  
@@ -96,14 +96,14 @@ Those classes will be useful for the Select **[DSL API]**. Example:
 
 ```java
 
-manager
-    .dsl()
-    .select()
-    .id()
-    .function(SystemFunctions.toUnixTimestamp(SimpleEntity_AchillesMeta.COLUMNS.DATE), "dateAsLong")
-    .function(SystemFunctions.writetime(SimpleEntity_AchillesMeta.COLUMNS.VALUE), "writetimeOfValue")
-    .fromBaseTable()
-    ...
+    manager
+        .dsl()
+        .select()
+        .id()
+        .function(SystemFunctions.toUnixTimestamp(SimpleEntity_AchillesMeta.COLUMNS.DATE), "dateAsLong")
+        .function(SystemFunctions.writetime(SimpleEntity_AchillesMeta.COLUMNS.VALUE), "writetimeOfValue")
+        .fromBaseTable()
+        ...
 ```
 
 The **`SystemFunctions.toUnixTimestamp(Date_Type input)`** signature accepts a **`Date_Type`** type class as input. To be able to apply this function we have to provide a column that has the same type. Fortunately, for each entity **Achilles** generates a class **`XXX_AchillesMeta.COLUMNS`** which list all annotated fields of the entity **`XXX`** and the type of those columns are one of the generated type class.
@@ -112,13 +112,13 @@ Please note that it is possible to have nested function calls as long as the inp
 
 ```java
 
-manager
-    .dsl()
-    .select()
-    .id()
-    .function(SystemFunctions.max(SystemFunctions.writetime(SimpleEntity_AchillesMeta.COLUMNS.VALUE)), "maxWritetimeOfValue")
-    .fromBaseTable()
-    ...
+    manager
+        .dsl()
+        .select()
+        .id()
+        .function(SystemFunctions.max(SystemFunctions.writetime(SimpleEntity_AchillesMeta.COLUMNS.VALUE)), "maxWritetimeOfValue")
+        .fromBaseTable()
+        ...
 
 ```
 
@@ -126,19 +126,21 @@ You can also call **UDF** / **UDA** using the class **`info.archinnov.achilles.g
 
 ```java
 
-manager
-    .dsl()
-    .select()
-    .id()
-    .function(FunctionsRegistry.list_to_json(SimpleEntity_AchillesMeta.COLUMNS.CONSISTENCY_LIST)), "consistency_list_to_json")
-    .fromBaseTable()
+    manager
+        .dsl()
+        .select()
+        .id()
+        .function(FunctionsRegistry.list_to_json(SimpleEntity_AchillesMeta.COLUMNS.CONSISTENCY_LIST)), "consistency_list_to_json")
+        .fromBaseTable()
     ...
 
 ```
 
 The **`function(FunctionCall functionCall, String alias)`** method requires a 2<sup>nd</sup> parameter which is the alias for this function call. With **Cassandra** it is not mandatory to define an alias, you can always retrieve the function call value on a row using the canonical name `function_name(column_name *)` but it is much more easier and error-proof to require an explicit alias for every function call.
 
-Please note that when you're using a function call at runtime, it is recommended to return a **`TypedMap`** so that you can retrieve the value of this function call from the CQL row. Indeed if you ask **Achilles** to return an entity, the value of the function call will not be mapped to the entity ... (unless you're using the **`@ComputedColumn`** feature).
+Please note that when you're using a function call at runtime throught the SELECT DSL API, **Achilles** can only return a **`TypedMap`** because it cannot map the value of this function call from the CQL row. 
+
+If you want to map the result of a function call to a field of an entity, use the **`@ComputedColumn`** annotation instead.
 
 Example:
 
@@ -151,15 +153,13 @@ Example:
             .function(FunctionsRegistry.list_to_json(SimpleEntity_AchillesMeta.COLUMNS.CONSISTENCY_LIST)), "consistency_list_to_json")
             .fromBaseTable()
             .where()
-            .id_Eq(id)
+            .id().Eq(id)
             .getTypedMap();
 
     // Retrieve the function call result using the alias
     String json = row.getTyped("consistency_list_to_json");
     
 ```
-
- 
 
 
 [Supported Java Types]: https://github.com/doanduyhai/Achilles/wiki/Supported-Java-Types

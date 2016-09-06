@@ -1,4 +1,4 @@
-If you are migrating from **Achilles 3.x** branch, below are the changes and how to transition:
+If you are migrating from **Achilles 3.x** to **Achilles 4.x**, below are the changes and how to transition:
 
 #### Annotation Changes
 
@@ -47,8 +47,8 @@ The old **`PersistenceManager`** is now replaced by compile-time generated Manag
 
 #### Query API
  
- The **Typed Query** API is replaced by **`query().typeQueryForSelect(...)`**. See **[Query API]**
- The **Native Query** API is replaced by **`query().nativeQuery(...)`**. See **[Query API]**
+ The **Typed Query** API is replaced by **`query().typeQueryForSelect(...)`**. See **[RAW API]**
+ The **Native Query** API is replaced by **`query().nativeQuery(...)`**. See **[RAW API]**
  The **Indexed Query** API has been removed and will be replaced by a **`indexQuery()`** API later
 
 
@@ -151,4 +151,4 @@ The old JUnit bootstrap has been changed:
 [Codec System]: https://github.com/doanduyhai/Achilles/wiki/Codec-System
 [CRUD API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#crud
 [DSL API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#dsl 
-[Query API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#query
+[RAW API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#raw-queries

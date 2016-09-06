@@ -1,5 +1,25 @@
 First, make sure that you have configured your IDE correctly, otherwise, read the **[IDE Configuration]** section first
-### Bean Mapping #
+
+### Compile time configuration
+
+Before creating any class, we should tell **Achilles** the version of **Cassandra** we're using. For this, just create 
+an empty class/interface annotated with **`@CompileTimeConfig`**
+
+```java
+
+    @CompileTimeConfig(cassandraVersion = CassandraVersion.CASSANDRA_3_0_X)
+    public interface AchillesConfig {
+    
+    }
+```
+
+Here we specify that we are using **Cassandra** version 3.0.X. Depending on the chosen version, **Achilles** will generate
+appropriate DSL code. You can also specify the **[column mapping strategy]**, **[naming strategy]**, **[insert strategy]** 
+and the project name.
+
+See **[Configuring Achilles at compile time]** for more details
+
+### Bean Mapping
 
  Let's create an **User** bean
 
@@ -51,7 +71,7 @@ First, make sure that you have configured your IDE correctly, otherwise, read th
     }
 ```
 
- Now compile your project so that **Achilles** annotation processor can generate the relevant meta classes.
+ Now compile/rebuild your project so that **Achilles** annotation processor can generate the relevant meta classes. 
  
 ### Bootstrap #
 
@@ -63,14 +83,14 @@ First, make sure that you have configured your IDE correctly, otherwise, read th
     ManagerFactory managerFactory = ManagerFactoryBuilder
         .builder(cluster)
         .withDefaultKeyspaceName("Test Keyspace")
-        .forceTableCreation(true)
+        .doForceSchemaCreation(true)
         .build();
         
     User_Manager manager = managerFactory.forUser();
         
 ```
 
- The `forceTableCreation(true)`  parameter tells **Achilles** to force the tables creation if they do not exist or not. 
+ The `doForceSchemaCreation(true)`  parameter asks **Achilles** to force the tables creation if they do not exist. 
  This flag should be set to **false** most of the time when going to Production. Set it to **true** during development phase 
  to let **Achilles** do the work for you. You can track the schema creation statements by looking at 
  **[DDL Scripts Generation]**)
@@ -84,7 +104,7 @@ First, make sure that you have configured your IDE correctly, otherwise, read th
 	...
 ```
 > Hint: **Achilles** generated classes follow a very simple convention. Generated manager class is named as 
-**EntityClassName_Manager**
+<strong>&lt;your-entity-classname&gt;_Manager</strong>
 	
 ### Usage #
 
@@ -140,15 +160,15 @@ First, make sure that you have configured your IDE correctly, otherwise, read th
         .dsl()
         .update()
         .fromBaseTable()
-        .favoriteTags_AddTo("achilles")
+        .favoriteTags().AddTo("achilles")
         .where()
-        .id_Eq(1L)
+        .id().Eq(1L)
         .execute();
 ```
 
 ### Clustered entities
 
- To use **Cassandra** native wide rows structure, you can define a **clustered entity**. An entity is **clustered** when it has
+ To use **Cassandra** native wide partitions, you can define a **clustered entity**. An entity is **clustered** when it has
  at least one **clustering column** 
                                           
 
@@ -221,8 +241,8 @@ Later, you can retrieved the saved tweets using the generated **[DSL API]** :
         .select()
         .allColumns_FromBaseTable()
         .where()
-        .id_Eq(userId)
-        .tweetId_Gte_And_Lt(uuid2, uuid4)
+        .id().Eq(userId)
+        .tweetId().Gte_And_Lt(uuid2, uuid4)
         .orderByAscending()
         .limit(10)
         .getList();
@@ -239,4 +259,7 @@ Later, you can retrieved the saved tweets using the generated **[DSL API]** :
 [DSL API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#dsl
 [Documentation]: https://github.com/doanduyhai/Achilles/wiki
 [DDL Scripts Generation]: https://github.com/doanduyhai/Achilles/wiki/DDL-Scripts-Generation
-
+[Configuring Achilles at compile time]: https://github.com/doanduyhai/Achilles/wiki/Compile-Time-Config
+[column mapping strategy]: https://github.com/doanduyhai/Achilles/wiki/Table-Mapping#column-mapping-strategy
+[naming strategy]: https://github.com/doanduyhai/Achilles/wiki/Table-Mapping#naming-strategy
+[insert strategy]: https://github.com/doanduyhai/Achilles/wiki/Insert-Strategy

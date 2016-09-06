@@ -1,16 +1,13 @@
  For bean mapping, only **field-based access type** is supported by **Achilles**. 
- Furthermore, there is no default mapping for fields. If you want a field to be mapped, 
- you must annotate it with **`@Column`** / **`@PartitionKey`** / **`@ClusteringColumn`** / **`@Computed`**. 
+ Furthermore, there is no default mapping for fields. If you want a field to be mapped,  you must annotate it with **`@Column`** / **`@PartitionKey`** / **`@ClusteringColumn`** / **`@Computed`**. 
  All fields that are not annotated by either annotations is considered transient by **Achilles**
  
 <br/>
 ## Common rules
 
- **Achilles** maps an entity into a **Cassandra** table. Each row represents an instance of the entity 
- and each column represents a field.
+ **Achilles** maps an entity into a **Cassandra** table. Each row represents an instance of the entity and each column represents a field.
 
- For clustered entities, each tuple of (partition key, clustering column, ...) represent a logical row 
- although it translates into distinct columns by the underlying storage engine.
+ For clustered entities, each tuple of (partition key, clustering column 1, ...clustering column N) represent a logical row although it translates into distinct physical columns by the underlying storage engine.
   
 ### Entity matching
 * **Achilles** entities must conform to _JavaBean convention_ with respect to accessors.
@@ -58,7 +55,10 @@ Inferred table name = **another_entity**
 <br/>
 ### Field mapping
 
-A field is managed by **Achilles** if it is annotated with **`@Column`** / **`@PartitionKey`** / **`@ClusteringColumn`** / **`@Computed`** 
+A field is managed by **Achilles** if it is annotated with **`@Column`** / **`@PartitionKey`** / **`@ClusteringColumn`** / **`@Computed`**. 
+This is the **explicit** column mapping default behavior. You also can opt-in for an **implicit** column mapping behavior. See
+**[Column Mapping Strategy]** for more details on this
+
 
 <br/>
 ##### Column name
@@ -99,8 +99,28 @@ Column name in **Cassandra** = **age_in_year**
 
 ### Un-mapped fields
 
- It is possible to have values stored in **Cassandra** that is not mapped to any field/property of the entity.
-In this case **Achilles** will simply ignore them
+ It is possible to have values stored in **Cassandra** that is not mapped to any field/property of the entity. In this case **Achilles** will simply ignore them
+
+<br/><br/>
+## Column Mapping Strategy
+
+The default strategy for field/column mapping is to use the **`@PartitionKey`**, **`@ClusteringColumn`** and **`@Column`** annotations. This is the **explicit** mapping strategy. However, you can choose an **implicit** mapping strategy so that **Achilless** will pick all fields of your Java bean as **Cassandra** columns, except those annotated by **`@Transient`**.
+  
+In any case, the **`@PartitionKey`** and **`@ClusteringColumn`** annotations are still required to define the primary key of your table.
+
+You can specify the column mapping strategy at compile time using the **`@CompileTimeConfig`** annotation:
+
+```java
+
+    @CompileTimeConfig(cassandraVersion = CassandraVersion.CASSANDRA_3_0_X, columnMappingStrategy = ColumnMappingStrategy.IMPLICIT)
+    public interface AchillesConfig {
+    
+    }
+```
+
+The default behavior is **`ColumnMappingStrategy.EXPLICIT`**
+
+See **[Configuring Achilles at compile time]** for more details
 
 <br/><br/>
 ## Static columns
@@ -141,9 +161,8 @@ Example:
 ```
 
  In the **CQL** semantics, a **null** collection/map or an **empty** collection/map is equivalent. This is not the case in Java.
-To avoid null check in client code, you can add the **`@EmptyCollectionIfNull`** annotation on the collection/map. 
-This way when deserializing values from **Cassandra**, **Achilles** will instantiate an empty collection/map 
-instead of **`null`**   
+
+ To avoid null check in client code, you can add the **`@EmptyCollectionIfNull`** annotation on the collection/map. This way when deserializing values from **Cassandra**, **Achilles** will instantiate an empty collection/map instead of **`null`**   
   
 <br/>
 ## Enum type
@@ -152,11 +171,10 @@ instead of **`null`**
 
 ```java
 
-
-   	public enum Country {  
+    public enum Country {  
         USA, CANADA, FRANCE, UNITED_KINGDOM, GERMANY ...
     }
-    
+        
     public enum Pricing {
         PREMIUM, VALUE, ECONOMIC ...
     }
@@ -164,6 +182,7 @@ instead of **`null`**
 ```
 
  **Achilles** does support enum types using the **`@Enumerated`** annotation. By default enums are serialized as String using the `name()` method. 
+ 
  **Consequently, the ordering for enum types is based on their name, and not their natural ordering in Java (based on declaration order).**
  
 ```java
@@ -174,8 +193,7 @@ instead of **`null`**
 
 ```
  
- This is an important detail and can be a gotcha if you don't pay attention when doing slice queries on entities
-having an enum as clustering column.
+ This is an important detail and can be a gotcha if you don't pay attention when doing slice queries on entities having an enum as clustering column.
  
  **Achilles** also lets you serialize the enums using their ordinal. In this case, you must change the value to **`Encoding.ORDINAL`**
  
@@ -201,32 +219,30 @@ having an enum as clustering column.
 
  
 > Please note that when **Achilles** encounters an enum without the **`@Enumerated`** annotation (on simple value, collections or maps), 
-it will encode it using the name. This is the default behavior
+it will encode it using the name. This is the **default behavior**
 
  
 <br/>
 ## Counter type
 
-Use the **`@Counter`** annotation on a column of type **`Long`** to indicate it is a counter column.
-Please note that if an entity contains a counter type, all other columns (normal and static) should also
-be of counter type.
+Use the **`@Counter`** annotation on a column of type **`Long`** to indicate it is a counter column. Please note that if an entity contains a counter type, all other columns (normal and static) should also
+ be of counter type. However, **clustering columns** can be of type different than counter.
 
 Example:
 ```java
 
-	...
-	@Column
-	@Counter
-	private Long tweetsCount;
-	... 
+    ...
+    @Column
+    @Counter
+    private Long tweetsCount;
+    ... 
 
 ```
 
 <br/>
 ## UDT support
 
-**Achilles** supports **Cassandra** UDT (**User Defined Type**) mapping. To mark a JavaBean as an UDT, just use the
-**`@UDT`** annotation:
+**Achilles** supports **Cassandra** UDT ( **User Defined Type** ) mapping. To mark a JavaBean as an UDT, just use the **`@UDT`** annotation:
 
 ```java
 
@@ -272,20 +288,20 @@ It is necessary to use the **`@Frozen`** annotation on the UDT field
  
 ```java
 
-	@Table
- 	public class Entity {
- 	
- 		...
- 		
- 		@Column
- 		private Tuple3<Integer, String, List<String>> tuple3;
- 	
- 	}
+    @Table
+    public class Entity {
+    
+        ...
+        
+        @Column
+        private Tuple3<Integer, String, List<String>> tuple3;
+    
+    }
 ```
 
  There are 10 classes for tuple types: **`Tuple1`**, **`Tuple2`**, ..., **`Tuple10`**. See **[Tuples]** for more details
  
-> Note: it is not necessary to add **`@Frozen`** on tuple columns because they are by default already frozen.
+> Note: it is not necessary to add **`@Frozen`** on tuple columns because they are **by default already frozen**.
 Nested collections, UDT or tuples do not need the **`@Frozen`** annotation either 
 
 <br/>
@@ -309,8 +325,7 @@ Nested collections, UDT or tuples do not need the **`@Frozen`** annotation eithe
 
 ```
  
-Please note that field mapped to computed values are only retrieve for SELECT query. They will be ignored
-for INSERT/UPDATE/DELETE queries.
+Please note that field mapped to computed values are only retrieve for SELECT query. They will be ignored for INSERT/UPDATE/DELETE.
  
 For more details, see **[@Computed]** 
 
@@ -324,18 +339,18 @@ Example:
 
 ```java
 
-	@Table(table = "user_tweets")
-	@Consistency(read = QUORUM, write = QUORUM, serial = SERIAL)
-	public class UseEntity {
-	
-		@PartitionKey
-		private Long id;
-	
-		@Column
-		private String name;
-	
-		...
-	}
+    @Table(table = "user_tweets")
+    @Consistency(read = QUORUM, write = QUORUM, serial = SERIAL)
+    public class UseEntity {
+    
+        @PartitionKey
+        private Long id;
+    
+        @Column
+        private String name;
+    
+        ...
+    }
 ```
  
  In the above example:
@@ -362,8 +377,7 @@ To add a secondary index on a column, use the **`@Index`** annotation. For more 
 <br/>
 ## Inheritance strategy
 
-**Achilles** does support mapping inheritance. The strategy is **one table per class**. 
-This is the most natural and straightforward strategy for inheritance.
+**Achilles** does support mapping inheritance. The strategy is **one table per class**. This is the most natural and straightforward strategy for inheritance.
 
 
 Examples:
@@ -372,20 +386,20 @@ Examples:
 
 ```java
 
-	@Table(table = "parent")
-	public class ParentEntity {
-	  @PartitionKey 
-	  protected Long id;
-	
-	  @Column
-	  protected String name;
-	}
-	
-	@Table(table = "child")
-	public class ChildEntity extends ParentEntity {
-	  @Column
-	  private String type;
-	}
+    @Table(table = "parent")
+    public class ParentEntity {
+      @PartitionKey 
+      protected Long id;
+    
+      @Column
+      protected String name;
+    }
+
+    @Table(table = "child")
+    public class ChildEntity extends ParentEntity {
+      @Column
+      private String type;
+    }
 	
 ```
 
@@ -393,39 +407,39 @@ Examples:
 
 ```sql
 
-	CREATE TABLE parent(
-	  id bigint PRIMARY KEY,
-	  name text
-	);
-	
-	CREATE TABLE child(
-	  id bigint PRIMARY KEY,
-	  name text,
-	  type text
-	);
+    CREATE TABLE parent(
+      id bigint PRIMARY KEY,
+      name text
+    );
+    
+    CREATE TABLE child(
+      id bigint PRIMARY KEY,
+      name text,
+      type text
+    );
 ```
 
 **Case 2**:
 
 ```java
 	
-	public class ParentEntity {
-	  @PartitionKey 
-	  private Long id;
-	}
-	
-	@Table(table = "child1")
-	public class Child1Entity extends ParentEntity {
-	  @Column
-	  private String name;
-	}
+    public class ParentEntity {
+      @PartitionKey 
+      private Long id;
+    }
+    
+    @Table(table = "child1")
+    public class Child1Entity extends ParentEntity {
+      @Column
+      private String name;
+    }
 
 
-	@Table(table = "child2")
-	public class Child2Entity extends ParentEntity {
-	  @Column
-	  private String type;
-	}
+    @Table(table = "child2")
+    public class Child2Entity extends ParentEntity {
+      @Column
+      private String type;
+    }
 	
 ```
 
@@ -433,20 +447,19 @@ Examples:
 
 ```sql
 
-	CREATE TABLE child1(
-	  id bigint PRIMARY KEY,
-	  name text
-	);
-	
-	CREATE TABLE child2(
-	  id bigint PRIMARY KEY,
-	  type text
-	);
+    CREATE TABLE child1(
+      id bigint PRIMARY KEY,
+      name text
+    );
+    
+    CREATE TABLE child2(
+      id bigint PRIMARY KEY,
+      type text
+    );
 ```
 
 
-> Please note that all fields in parent classes should have `protected` or `package protected` visibility otherwise **Achilles**
-cannot access them and parse their annotations
+> Please note that all fields in parent classes should have `protected` or `package protected` visibility otherwise **Achilles** cannot access them and parse their annotations
 
 <br/>
 ## Naming Strategy
@@ -462,7 +475,7 @@ You can define a strategy to transform the keyspace name, table name and column 
 The naming strategy can be defined at 2 places, by their ascending order of priority:
 
 <ol>
-    <li>globally using the configuration parameter <strong>NAMING_STRATEGY</strong>: this strategy will apply to all entities</li>
+    <li>globally using the attribute <strong>namingStrategy()</strong> on the **`@CompileTimeConfig`** annotation: this strategy will apply to all entities</li>
     <li>locally on each class using the <strong>@Strategy</strong> annotation</li>
 </ol>
 
@@ -479,15 +492,15 @@ However, all those strategies are overriden if you set the name on the column ma
 	</thead>
 	<tbody>
 		<tr>
-			<td>1</td>
-			<td>Global naming strategy defined by configuration</td>
+			<td>1 (lowest priority)</td>
+			<td>Global naming strategy defined at compile time on <strong>@CompileTimeConfig</strong></td>
 		</tr>
 		<tr>
 			<td>2</td>
 			<td>Locally on each entity using the <strong>@Strategy</strong> annotation</td>
 		</tr>
 		<tr>
-			<td>3</td>
+			<td>3 (highest priority)</td>
 			<td>Defined using the <em>value</em> attribute on the <strong>@Column</strong> annotation</td>
 		</tr>
 	</body>
@@ -497,21 +510,21 @@ Example:
 
 ```java
 
-	@Table(keyspace="myKeyspace", table="myTable)
-	@Strategy(naming = NamingStrategy.SNAKE_CASE)
-	// final keyspace name will be  'myKeyspace' and table name to 'myTable' because defined statically
-	public class MyBean 
-	{
-		@PartitionKey
-		private Long id;	
-		
-		@Column
-		private String firstName;  //column name transformed to 'first_name'
-		
-		@Column(name = "misc")
-		private String customInfo; //column name will be 'misc' because name defined on @Column will override any NamingStrategy
-		...
-	
+    @Table(keyspace="myKeyspace", table="myTable)
+    @Strategy(naming = NamingStrategy.SNAKE_CASE)
+    // final keyspace name will be  'myKeyspace' and table name to 'myTable' because defined statically
+    public class MyBean 
+    {
+        @PartitionKey
+        private Long id;	
+        
+        @Column
+        private String firstName;  //column name transformed to 'first_name'
+        
+        @Column(name = "misc")
+        private String customInfo; //column name will be 'misc' because name defined on @Column will override any NamingStrategy
+        ...
+    }	
 ```
 
 The case of the column name defined with **`@Column`** will be respected by **Achilles** and if the column name has mixed upper & lower cases, **Achilles** will enclose it between double quotes when creating the table.  
@@ -541,6 +554,8 @@ CREATE TABLE ...
 
 Similarly, all generated CQL statements will enquote the column name.
 
+[Column Mapping Strategy]: https://github.com/doanduyhai/Achilles/wiki/Table-Mapping#column-mapping-strategy
+[Configuring Achilles at compile time]: https://github.com/doanduyhai/Achilles/wiki/Compile-Time-Config
 [@Index]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Annotations#index
 [Tuples]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#tuples
 [@Computed]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Annotations#computed

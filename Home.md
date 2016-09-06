@@ -19,6 +19,8 @@
 - Support for **Lightweight Transaction** with dedicated listener interface 
 - Support for **Materialized View**
 - Support for typed-safe **Function calls** 
+- Support for the new **JSON** API 
+- Support for multi-project compilation unit 
 - Flexible naming strategy & insert strategy
 - Runtime **Schema Name Provider** for multi-tenant environments
 - Full compatibility with Java 8 **CompletableFuture**
@@ -40,6 +42,11 @@ Below is the compatibility matrix between **Achilles**, **Java Driver** and **Ca
             </tr>
         </thead>
         <tbody>
+            <tr>
+                <td>5.0.0</td>
+                <td>3.1.0</td>
+                <td>3.7</td>
+            </tr>        
             <tr>
                 <td>4.2.3</td>
                 <td>3.1.0</td>
@@ -64,7 +71,7 @@ Below is the compatibility matrix between **Achilles**, **Java Driver** and **Ca
     </table>
 </div>
 
-> Warning: there will be no new features for branches older than **4.2.x**. Those branches are
+> Warning: there will be no new features for branches older than **5.0.x**. Those branches are
 only supported for bug fixes. New features will **not** be back-ported. Please upgrade to the
 latest version of **Achilles** to benefit from new features
 

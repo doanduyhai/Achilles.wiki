@@ -1,4 +1,4 @@
-All the **[CRUD API]**, **[DSL API]** and **[Query API]** support asynchronous execution 
+All the **[CRUD API]**, **[DSL API]** and **[RAW API]** support asynchronous execution 
  
  
 ## Asynchronous CRUD 
@@ -136,25 +136,25 @@ All the **[CRUD API]**, **[DSL API]** and **[Query API]** support asynchronous e
 ```java
 
 	final CompletableFuture<User> future = userManager
-		.query()
+		.raw()
 		.typedQueryForSelect(...)
 		...
 		.getOneAsync();
 
 	final CompletableFuture<Tuple2<User, ExecutionInfo>> future = userManager
-		.query()
+		.raw()
 		.typedQueryForSelect(...)
 		...
 		.getOneAsyncWithStats();
 				
 	final CompletableFuture<List<User>> futures = userManager
-		.query()
+		.raw()
 		.typedQueryForSelect(...)
 		...
 		.getListAsync();
 
 	final CompletableFuture<Tuple2<List<User>, ExecutionInfo>> futures = userManager
-		.query()
+		.raw()
 		.typedQueryForSelect(...)
 		...
 		.getListAsyncWithStats();				
@@ -165,37 +165,37 @@ All the **[CRUD API]**, **[DSL API]** and **[Query API]** support asynchronous e
 ```java
 
 	final CompletableFuture<TypedMap> future = userManager
-		.query()
+		.raw()
 		.nativeQuery(...)
 		...
 		.getOneAsync();
 
 	final CompletableFuture<Tuple2<TypedMap, ExecutionInfo>> future = userManager
-		.query()
+		.raw()
 		.nativeQuery(...)
 		...
 		.getOneAsyncWithStats();
 
 	final CompletableFuture<List<TypedMap>> futures = userManager
-		.query()
+		.raw()
 		.nativeQuery(...)
 		...
 		.getListAsync();
 
 	final CompletableFuture<Tuple2<List<TypedMap>, ExecutionInfo>> futures = userManager
-		.query()
+		.raw()
 		.nativeQuery(...)
 		...
 		.getListAsyncWithStats();
 		
 	final CompletableFuture<Empty> future = userManager
-		.query()
+		.raw()
 		.nativeQuery(...)
 		...
 		.executeAsync();
 
 	final CompletableFuture<ExecutionInfo> future = userManager
-		.query()
+		.raw()
 		.nativeQuery(...)
 		...
 		.executeAsyncWithStats();	
@@ -270,5 +270,5 @@ Otherwise you can always manually call the `shutDown()`method.
 
 [CRUD API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#crud
 [DSL API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#dsl
-[Query API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#query
+[RAW API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#raw-queries
 [Thread Pool Config]: https://github.com/doanduyhai/Achilles/wiki/Configuration-Parameters#asynchronous-operations

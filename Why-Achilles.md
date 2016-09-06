@@ -29,8 +29,10 @@ clustered entity, batch mode ...)
  The third generation (**Achilles 3.x**) drops the **Thrift** implementation to move on with full **CQL** and 
 offers support for all new features in **Cassandra 2.x**
  
- The current generation (**Achilles 4.x**) is a complete rewrite, it uses compile-time code generation to offer greater type-safety
-as well as a fluent DSL query builder. 
+ The forth generation (**Achilles 4.x**) is a complete rewrite, it uses compile-time code generation to offer greater type-safety
+as well as a fluent DSL query builder.
+ 
+ The current generation (**Achilles 5.x**) enhances source code generation and adapts the generated source code to your Cassandra version 
 
 
 
