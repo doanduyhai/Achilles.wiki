@@ -1,10 +1,8 @@
-**Achilles** is using **[Annotation Processor]** to generate source-code at **compile time** by hooking into
-the compilation lifecycle of the Java compiler.
+**Achilles** is using **[Annotation Processor]** to generate source-code at **compile time** by hooking into the compilation lifecycle of the Java compiler.
 
 Therefore, in order to use **Achilles**, you must configure carefully your IDE.
 
-Because of the very minimalist support for annotation processors in **Eclipse**,  it is recommended to use **[IntelliJ]** but 
-**Achilles** can work with **Eclipse** too, providing some extensive configuration (see below)
+Because of the very minimalist support for annotation processors in **Eclipse**,  it is recommended to use **[IntelliJ]** but **Achilles** can work with **Eclipse** too, providing some extensive configuration (see below)
 
 ## Configuration for IntelliJ
 
@@ -16,9 +14,7 @@ Because of the very minimalist support for annotation processors in **Eclipse**,
  
  ![IntelliJ Step 2](https://raw.github.com/wiki/doanduyhai/Achilles/assets/IDE/IntelliJ/IntelliJ_2.png)
  
- Select your project in the list on the right pane, select **Enable annotation processing**, choose 
- **Obtain processors from project classpath**, choose **Module content root** and set the following values
- for the directory:
+ Select your project in the list on the right pane, select **Enable annotation processing**, choose  **Obtain processors from project classpath**, choose **Module content root** and set the following values for the directory:
  
  <ul>
    <li>Production sources directory: <strong>target/generated-sources/annotations</strong></li>
@@ -27,6 +23,15 @@ Because of the very minimalist support for annotation processors in **Eclipse**,
 
  ![IntelliJ Step 3](https://raw.github.com/wiki/doanduyhai/Achilles/assets/IDE/IntelliJ/IntelliJ_3.png)
 
+
+ Next, right-click on your project and select "Open Module Settings". In the "Module" section, remove the exclusion for **`target`** folder:
+ 
+ ![IntelliJ Step 4](https://raw.github.com/wiki/doanduyhai/Achilles/assets/IDE/IntelliJ/IntelliJ_4.png)
+ 
+ Then, select **`target/generated-sources/annotations`** and mark it as source folder. Do not forget to exclude the other sub-folders in the **`target`** directory
+  
+ ![IntelliJ Step 5](https://raw.github.com/wiki/doanduyhai/Achilles/assets/IDE/IntelliJ/IntelliJ_5.png)
+ 
 > It's done. Now, every time you modify your entity mapping (add a new column, update an annotation, change some types ...), 
 you must trigger a manual rebuild of the project so that **Achilles** can re-generate the updated meta classes.
   

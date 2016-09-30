@@ -214,6 +214,132 @@ Let's consider the following entity for all the below examples:
 		.getList();
 ```
 
+### Indexed query using native secondary index
+
+```java
+
+@Table
+    public class User {
+   
+        @PartitionKey
+        private UUID user_id;
+        
+        ...
+        
+        @Index
+        @Column
+        private int age;
+        
+        ... 
+    }
+    
+    manager.
+        .indexed()
+        .select()
+        .allColumns_FromBaseTable()
+        .where()
+        .age().Eq(32)
+        ....
+```
+
+### Indexed query using SASI
+
+```java
+
+@Table
+    public class User {
+   
+        @PartitionKey
+        private UUID user_id;
+        
+        ...
+
+        @SASI(indexMode = IndexMode.CONTAINS, analyzed = true, analyzerClass = Analyzer.NON_TOKENIZING_ANALYZER, normalization = Normalization.LOWERCASE)
+        @Column
+        private String name;
+
+        @SASI(indexMode = IndexMode.PREFIX, analyzed = false)
+        @Column        
+        private String country:
+                
+        @SASI
+        @Column
+        private int age;
+        
+        ... 
+    }
+    
+    manager.
+        .indexed()
+        .select()
+        .allColumns_FromBaseTable()
+        .where()
+        .name().Contains("John")
+        .age().Gte_And_Lte(25, 35)
+        .country().Eq("USA")
+        ....
+        
+```
+
+### Indexed query using DSE Search
+
+```java
+
+@Table
+    public class User {
+   
+        @PartitionKey
+        private UUID user_id;
+        
+        ...
+
+        @DSE_Search(fullTextSearchEnabled = true)
+        @Column
+        private String name;
+
+        @DSE_Search
+        @Column        
+        private String country:
+                
+        @DSE_Search
+        @Column
+        private int age;
+        
+        ... 
+    }
+    
+    //Standard usage
+    manager.
+        .indexed()
+        .select()
+        .allColumns_FromBaseTable()
+        .where()
+        .name().Contains("John")
+        .age().Gte_And_Lte(25, 35)
+        .country().Eq("USA")
+        ....
+        
+    
+    //Raw Predicate    
+    manager.
+        .indexed()
+        .select()
+        .allColumns_FromBaseTable()
+        .where()
+        .name().RawPredicate("*Jo??y*")
+        ....
+
+    //Raw Solr query with OR predicate
+    manager.
+        .indexed()
+        .select()
+        .allColumns_FromBaseTable()
+        .where()
+        .rawSolrQuery("(name:*John* OR login:jdoe*) AND age:[25 TO 35]")
+        ....        
+        
+```
+
 ### Iterating through a large set of entities
 
  Fetch all timeline tweets by batch of 100 tweets

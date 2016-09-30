@@ -250,6 +250,35 @@ which represents the Java field name
     
 ```
 
+<br/>
+#### @DSE_Search
+
+ This annotation lets **Achilles** generates appropriates SELECT query DSL. Please note that this annotation is only valid for Cassandra versions:
+
+* **DSE_4_8**
+* **DSE_5_0_X**
+
+ 
+Important: <strong>Achilles</strong> will NOT attempt to create the index for DSE Search even if _doForceSchemaCreation()_ is set to <strong>true</strong>.
+
+You should create the index in DSE yourself using <em>dsetool create core ....</em> (please refer to DSE documentation)
+
+Nevertheless, <strong>Achilles</strong> will check the existence of DSE Search index at runtime and will complain if it cannot be found.
+
+Also, please note that currently OR clause is <strong>not yet supported</strong> by <strong>Achilles</strong>. Please use <em>...where().RawSolrQuery(String rawSolrQuery)</em> to search using OR clauses
+ 
+Additionally, you need not map the <strong>solr_query</strong> in your Java bean. Just put the @DSE_Search annotation on the fields you want to search and <strong>Achilles</strong> will generate the appropriate DSL source code.
+
+This annotation exposes the **`fullTextSearchEnabled`** attribute which is  only useful on a text/ascii field/column.
+
+If enabled, **Achilles** will generate:
+
+* `StartWith(String prefix)`
+* `EndWith(String suffix)`
+* `Contains(String substring)`
+
+
+methods in addition of the standard `Eq(String term)` and `RawPredicate(String rawSolrPredicate)` methods  
 
 <br/>
 #### @EmptyCollectionIfNull
@@ -583,6 +612,197 @@ at compile time so that **Achilles** can generate appropriate meta data
 2. **codecName** (OPTIONAL): useful to distinguish 2 different codecs having the same **sourceType** and **targetType** 
 
 <br/>
+#### @SASI
+
+ Define a **[SASI]** index on the column and generate appropriate DSL code for SELECT query.
+ 
+ The annotation exposes the following attributes:
+ 
+<div style="text-align:left"> 
+ <table>
+    <thead>
+        <tr>
+            <th>Attribute</th>
+            <th>Possible values</th>
+            <th>Description</th>
+            <th>Default value</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>indexMode</strong></td>
+            <td><strong>IndexMode.PREFIX</strong>, <strong>IndexMode.CONTAINS</strong> or <strong>IndexMode.SPARSE</strong></td>
+            <td>
+                <ul>
+                    <li><strong>PREFIX</strong> (DEFAULT): allows search on prefix for text/ascii data types.
+                    Default and only valid index mode for non-text data types</li>
+                    <li><strong>CONTAINS</strong>: allows search on prefix, suffix and substring for text/ascii data types.
+                    Invalid for non-text data types</li>
+                    <li><strong>SPARSE</strong>: only valid for non-text data types.
+                    SPARSE mode is optimized for low-cardinality e.g. for indexed values having
+                    <strong>5 or less</strong> corresponding rows. If there are more than 5 CQL rows having
+                    this index value, SASI will complain by throwing an exception</li>
+                </ul>            
+            </td>
+            <td><strong>IndexMode.PREFIX</strong></td>
+        </tr>
+        <tr>
+            <td><strong>analyzed</strong></td>
+            <td><strong>true</strong> or <strong>false</strong></td>
+            <td>
+                Indicates whether the data should be analyzed or not.
+                Setting 'analyzed' = true is only valid for text/ascii data types.
+                Setting 'analyzed' = true is <strong>mandatory</strong> if 'analyzerClass' is set to:
+                <ul>
+                    <li><strong>NON_TOKENIZING_ANALYZER</strong></li>
+                    <li><strong>STANDARD_ANALYZER</strong></li>
+                </ul>      
+            </td>
+            <td><strong>false</strong></td>
+        </tr>
+        <tr>
+            <td><strong>analyzerClass</strong></td>
+            <td><strong>Analyzer.NO_OP_ANALYZER</strong>, <strong>Analyzer.NON_TOKENIZING_ANALYZER</strong> or 
+                <strong>Analyzer.STANDARD_ANALYZER</strong></td>
+            <td>
+                 Defines the analyzer class. Available values are:
+                 <ul>
+                     <li><strong>NO_OP_ANALYSER</strong> (DEFAULT): do not analyze the input</li>
+                     <li><strong>NON_TOKENIZING_ANALYZER</strong>: only valid for text/ascii data types.
+                     Do not tokenize the input.
+                     Normalization by lowercase/uppercase is allowed</li>
+                     <li><strong>STANDARD_ANALYZER</strong>: only valid for text/ascii data types.
+                     Split the input text into tokens, using the locale defined by attribute 'locale'
+                     Normalization by lowercase/uppercase is allowed</li>
+                 </ul>
+                 <strong>
+                 Please note that setting 'analyzerClass' to NON_TOKENIZING_ANALYZER or STANDARD_ANALYZER
+                 also requires setting 'analyzed' to true
+                 </strong>       
+            </td>
+            <td><strong>Analyzer.NO_OP_ANALYZER</strong></td>
+        </tr>
+        <tr>
+            <td><strong>maxCompactionFlushMemoryInMb</strong></td>
+            <td>any integer</td>
+            <td>
+                 Maximum size of SASI data to keep in memory during compaction process. If there are more than 'maxCompactionFlushMemoryInMb' worth of index data, SASI
+                 will flush them on temporary files on disk before merging all the temp files into a single one. Of course it will add up to compaction duration. No free lunch, sorry
+            </td>
+            <td><strong>1024</strong> (e.g. 1Gb)</td>
+        </tr>
+        <tr>
+            <td><strong>normalization</strong></td>
+            <td><strong>Normalization.NONE</strong>, <strong>Normalization.LOWERCASE</strong> or 
+                <strong>Normalization.UPPERCASE</strong></td>
+            <td>
+                Defines the normalization to be applied to the input. Available values are:
+                <ul>
+                    <li><strong>NONE</strong> (DEFAULT): no normalization</li>
+                    <li><strong>LOWERCASE</strong>: normalize input text and search term to lower case</li>
+                    <li><strong>UPPERCASE</strong>: normalize input text and search term to upper case</li>
+                </ul>       
+            </td>
+            <td><strong>Normalization.NONE</strong></td>
+        </tr>
+        <tr>
+            <td><strong>locale</strong></td>
+            <td>any valid locale string</td>
+            <td>Defines the locale for tokenization. This attribute is only used when 'analyzerClass' == STANDARD_ANALYZER otherwise it is ignored</td>
+            <td><strong>"en"</strong></td>
+        </tr>
+        <tr>
+            <td><strong>enableStemming</strong></td>
+            <td><strong>true</strong> or <strong>false</strong></td>
+            <td>Enable stemming of input text. This attribute is only used when 'analyzerClass' == STANDARD_ANALYZER</td>
+            <td><strong>false</strong></td>
+        </tr>
+        <tr>
+            <td><strong>skipStopWords</strong></td>
+            <td><strong>true</strong> or <strong>false</strong></td>
+            <td>Enable stemming of input text. This attribute is only used when 'analyzerClass' == STANDARD_ANALYZER</td>
+            <td><strong>false</strong></td>
+        </tr>                                                                     
+    </tbody>
+ </table>
+</div> 
+
+The following combinations are allowed for index options:
+
+<table>
+    <thead>
+        <tr>
+            <th>Data type</th>
+            <th>Index Mode</th>
+            <th>Analyzer Class</th>
+            <th>Possible option values</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Text or Ascii</td>
+            <td>PREFIX or CONTAINS</td>
+            <td>NoOpAnalyzer</td>
+            <td>
+                <ul>
+                    <li>analyzed = <strong>false</strong> (DEFAULT)</li>
+                    <li>normalization = <strong>NONE</strong> (DEFAULT)</li>
+                    <li>locale is <strong>ignored</strong></li>
+                    <li>maxCompactionFlushMemoryInMb (OPTIONAL)</li>
+                    <li>enableStemming = <strong>false</strong> (DEFAULT)</li>
+                    <li>skipStopWords = <strong>false</strong> (DEFAULT)</li>
+                </ul>
+            </td>
+        </tr>
+        <tr>
+            <td>Text or Ascii</td>
+            <td>PREFIX or CONTAINS</td>
+            <td>NonTokenizingAnalyzer</td>
+            <td>
+                <ul>
+                    <li>analyzed = <strong>true</strong> (MANDATORY)</li>
+                    <li>normalization (OPTIONAL)</li>
+                    <li>locale (OPTIONAL)</li>
+                    <li>maxCompactionFlushMemoryInMb (OPTIONAL)</li>
+                    <li>enableStemming = <strong>false</strong> (DEFAULT)</li>
+                    <li>skipStopWords = <strong>false</strong> (DEFAULT)</li>
+                </ul>
+            </td>
+        </tr>
+        <tr>
+            <td>Text or Ascii</td>
+            <td>PREFIX or CONTAINS</td>
+            <td>StandardAnalyzer</td>
+            <td>
+                <ul>
+                    <li>analyzed = <strong>true</strong> (MANDATORY)</li>
+                    <li>normalization (OPTIONAL)</li>
+                    <li>locale (OPTIONAL)</li>
+                    <li>maxCompactionFlushMemoryInMb (OPTIONAL)</li>
+                    <li>enableStemming (OPTIONAL)</li>
+                    <li>skipStopWords (OPTIONAL)</li>
+                </ul>
+            </td>
+        </tr>
+        <tr>
+            <td>Non Text</td>
+            <td>PREFIX OR SPARSE</td>
+            <td>NoOpAnalyzer</td>
+            <td>
+                <ul>
+                    <li>analyzed = <strong>false</strong> (DEFAULT)</li>
+                    <li>normalization = <strong>NONE</strong> (DEFAULT)</li>
+                    <li>locale is <strong>ignored</strong></li>
+                    <li>maxCompactionFlushMemoryInMb (OPTIONAL)</li>
+                    <li>enableStemming = <strong>false</strong> (DEFAULT)</li>
+                    <li>skipStopWords = <strong>false</strong> (DEFAULT)</li>
+                </ul>
+            </td>
+        </tr>
+    </tbody>
+</table> 
+
+<br/>
 #### @Static
 
 Defines a static column
@@ -789,3 +1009,4 @@ It is necessary to use the **`@Frozen`** annotation on the UDT field
 [Functions Mapping]: https://github.com/doanduyhai/Achilles/wiki/Functions-Mapping
 [column mapping strategy]: https://github.com/doanduyhai/Achilles/wiki/Table-Mapping#column-mapping-strategy
 [Configuring Achilles at compile time]: https://github.com/doanduyhai/Achilles/wiki/Compile-Time-Config
+[SASI]: http://www.doanduyhai.com/blog/?p=2058

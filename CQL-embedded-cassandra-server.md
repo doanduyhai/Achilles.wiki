@@ -17,32 +17,47 @@
 
 ```java
 
-	CassandraEmbeddedServerBuilder
-		.builder()
-		.withClusterName("Test Cluster")
-		.withCommitLogFolder("/home/user/cassandra/commitlog")
-		.withConcurrentReads(16)
-		.withConcurrentWrites(16)
-		.withCQLPort(9042)
-		.withDataFolder("/home/user/cassandra/data")
-		.withDurableWrite(true)
-		.withHintsFolder("/home/user/cassandra/hints")
-		.withKeyspaceName("achilles_test")
-		.withParams(new TypedMap(...))
-		.withSavedCachesFolder("/home/user/cassandra/saved_caches")
-		.withScript("src/test/resources/startup_script.cql")
-		.withScriptTemplate("src/test/resources/startup_script_template.cql", values)
-		.withStoragePort(7990)
-		.withStorageSSLPort(7999)
-		.withThriftPort(9160)
-		.cleanDataFilesAtStartup(true)
-		.buildNativeSession() || buildNativeCluster() || buildServer();
+    CassandraShutdownHook shutdownHook = new CassandraShutdownHook();
+    
+    CassandraEmbeddedServerBuilder
+        .builder()
+        .withClusterName("Test Cluster")
+        .withListenAdress("127.0.0.1")
+        .withRpcAdress("127.0.0.1")
+        .withBroadcastAdress("127.0.0.1")
+        .withBroadcastRPCAdress("127.0.0.1")		
+        .withCommitLogFolder("/home/user/cassandra/commitlog")
+        .withConcurrentReads(16)
+        .withConcurrentWrites(16)
+        .withCQLPort(9042)
+        .withDataFolder("/home/user/cassandra/data")
+        .withDurableWrite(true)
+        .withHintsFolder("/home/user/cassandra/hints")
+        .withKeyspaceName("achilles_test")
+        .withParams(new TypedMap(...))
+        .withSavedCachesFolder("/home/user/cassandra/saved_caches")
+        .withScript("src/test/resources/startup_script.cql")
+        .withScriptTemplate("src/test/resources/startup_script_template.cql", values)
+        .withStoragePort(7990)
+        .withStorageSSLPort(7999)
+        .withThriftPort(9160)
+        .withShutdownHook(shutdownHook)
+        .cleanDataFilesAtStartup(true)
+        .buildNativeSession() || buildNativeCluster() || buildServer();
 	
+	...
+	
+    // Control the shutdown of the embedded Cassandra instance
+    shutdownHook.shutdownNow();
 ```
 
 Most of the parameters are optional, below are the default values:
 
 
+* listenAddress: localhost
+* rpcAddress: localhost
+* broadcastAddress: localhost
+* broadcastRpcAddress: localhost
 * clusterName: Achilles Embedded Cassandra Cluster
 * keyspaceName: achilles_embedded
 * dataFolder: target/cassandra_embedded/data
@@ -72,5 +87,30 @@ There will be **at most one embedded Cassandra server** started per JVM (more pr
 event if many `CassandraEmbeddedServer` are built. But because the **keyspace name** is provided each time, 
 the builder will create **as many keyspaces as specified**.
 
+### The shutdown hook
+
+You can inject a shutdown hook to control when to shutdown the embedded Cassandra process.
+
+```java
+
+    CassandraShutDownHook shutdownHook = new CassandraShutDownHook();
+
+    Session session = CassandraEmbeddedServerBuilder.builder()
+        .withShutdownHook(shutdownHook)
+        ...
+        .buildNativeSession();
+
+    ...
+
+    shutdownHook.shutdownNow();
+```
+
+**Please note that upon call on `shutdownNow()`, Achilles will trigger the shutdown of:**
+
+<ul>
+    <li><strong>the embedded Cassandra server</strong></li>
+    <li><strong>the associated Cluster object</strong></li>
+    <li><strong>the associated Session object</strong></li>
+</ul>
 
 [AchillesTestResourceBuilder]: https://github.com/doanduyhai/Achilles/wiki/Unit-testing#usage

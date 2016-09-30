@@ -1,5 +1,5 @@
 
-When using **Achilles** you should be aware of the fact that the framework invoked at **compile time** and at **runtime**.
+When using **Achilles** you should be aware of the fact that the framework is invoked at **compile time** and at **runtime**.
  
 At **compile time** **Achilles** will parse your source code to generate additional source code. To configure **Achilles** at compile time, you can use the **`@CompileTimeConfig`** annotation on a class or an interface
 
@@ -74,8 +74,8 @@ Below is the Cassandra version feature matrix:
                          as well as support for EQ and IN multicolumn restrictions has been added to
                          UPDATE and DELETE statement
                     </li>
-                    <li>Support for single-column and multi-column slice restrictions (>, >=, <= and <)
-                         has been added to DELETE statements
+                    <li>Support for single-column and multi-column slice restrictions 
+                    (>, >=, <= and <) has been added to DELETE statements
                     </li>
                 </ul>
             </td>
@@ -95,6 +95,58 @@ Below is the Cassandra version feature matrix:
             <td>Add support for type casting in selection clause</td>
             <td>CASSANDRA-10310</td>
         </tr>
+        <tr>
+            <td>3.6</td>
+            <td>
+                <ul>
+                    <li>Allow per-partition LIMIT clause in CQL</li>
+                    <li>Support for non-frozen user-defined types, updating individual fields of user-defined types</li>
+                </ul>
+            </td>
+            <td>
+                <ul>
+                    <li>CASSANDRA-7017</li>
+                    <li>CASSANDRA-7423</li>
+                </ul>
+            </td>
+        </tr>
+        <tr>
+            <td>3.7</td>
+            <td>
+                <ul>
+                    <li>Full support for <strong>stable</strong> SASI index</li>
+                </ul>
+            </td>
+            <td>
+                <ul>
+                    <li>CASSANDRA-10661</li>
+                    <li>CASSANDRA-11130</li>
+                    <li>CASSANDRA-11136</li>
+                    <li>CASSANDRA-11159</li>
+                    <li>CASSANDRA-11169</li>
+                    <li>CASSANDRA-11183</li>
+                    <li>CASSANDRA-11434</li>
+                </ul>
+            </td>
+        </tr>
+        <tr>
+            <td>DSE 4.8.X</td>
+            <td>
+                <ul>
+                    <li>Full support for <strong>DSE Search</strong></li>
+                </ul>
+            </td>
+            <td>N/A</td>
+        </tr>
+        <tr>
+            <td>DSE 5.0.X</td>
+            <td>
+                <ul>
+                    <li>Full support for <strong>DSE Search</strong></li>
+                </ul>
+            </td>
+            <td>N/A</td>
+        </tr>                
     </tbody>
 </table>
 
@@ -163,7 +215,51 @@ And below is the impact of each new feature on **Achilles**-generated code:
                     <li>manager.dsl().select().function(SystemFunctions.castAsxxx()...)</li>
                 </ul>
             </td>
-        </tr>        
+        </tr>
+        <tr>
+            <td>Support for PER PARTITION LIMIT</td>
+            <td>
+                <ul>
+                    <li>manager.dsl().select()....perPartitionLimit(xxx)</li>
+                </ul>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                Support for non-frozen user-defined types, updating individual fields of user-defined types
+                <br/>
+                <strong>Remark: collections inside non-frozen UDT MUST be set as frozen</strong>
+            </td>
+            <td>
+                <ul>
+                    <li>manager.dsl().update().fromBaseTable().userUDT().firstname.Set(...)</li>
+                    <li>manager.dsl().update().fromBaseTable().userUDT().lastname.Set(...)</li>
+                </ul>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                Support for SASI index/DSE Search (on text/ascii columns):
+            </td>
+            <td>
+                SASI:
+                <br/>
+                <ul>
+                    <li>manager.indexed().select()..where().firstname().StartWith(String prefix)</li>
+                    <li>manager.indexed().select()..where().firstname().EndWith(String suffix)</li>
+                    <li>manager.indexed().select()..where().firstname().Contain(String substring)</li>
+                </ul>
+                DSE Search:
+                <br/>
+                <ul>
+                    <li>manager.indexed().select()..where().firstname().StartWith(String prefix)</li>
+                    <li>manager.indexed().select()..where().firstname().EndWith(String suffix)</li>
+                    <li>manager.indexed().select()..where().firstname().Contain(String substring)</li>
+                    <li>manager.indexed().select()..where().firstname().rawPredicate(String rawSolrPredicate)</li>
+                    <li>manager.indexed().select()..where().rawSolrQuery(String rawSolrQueryString)</li>
+                </ul>
+            </td>
+        </tr>                        
     </tbody>
 </table>
 

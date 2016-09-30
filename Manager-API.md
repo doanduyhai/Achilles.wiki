@@ -143,6 +143,379 @@ The DSL exposes the following final methods:
 
 Similar to the **[CRUD API]**, you can define runtime values for consistency levels, retry policy, ...
 
+### Indexed Queries
+
+**Achilles** does support Cassandra native secondary index, **[SASI]** or **[DSE Search]**.
+
+Please annotate your fields with **`@Index`**, **`@SASI`** or **`@DSE_Search`**
+
+#### Native secondary index
+
+ For native secondary index, only equality ( **=** ) predicates are allowed. The API is quite simple:
+ 
+```java
+
+@Table
+    public class User {
+   
+        @PartitionKey
+        private UUID user_id;
+        
+        ...
+        
+        @Index
+        @Column
+        private int age;
+        
+        ... 
+    }
+    
+    manager.
+        .indexed()
+        .select()
+        .allColumns_FromBaseTable()
+        .where()
+        .age().Eq(32)
+        ....
+``` 
+
+ You can restrict the search further by providing **partition keys** or **clustering columns**.
+ 
+```java
+
+    manager.
+        .indexed()
+        .select()
+        .allColumns_FromBaseTable()
+        .where()
+        .age().Eq(32)
+        .user_id().Eq(...)
+ 
+``` 
+
+#### SASI 
+
+ For **[SASI]** , equality and range queries (<, <=, >=, >) are possible for all data types other than text/ascci. For text/ascii types, you can 
+also perform prefix/suffix/substring or full text search, provided you created the index with the appropriate options.
+
+ Example:
+
+```java
+
+@Table
+    public class User {
+   
+        @PartitionKey
+        private UUID user_id;
+        
+        ...
+
+        @SASI(indexMode = IndexMode.CONTAINS, analyzed = true, analyzerClass = Analyzer.NON_TOKENIZING_ANALYZER, normalization = Normalization.LOWERCASE)
+        @Column
+        private String name;
+
+        @SASI(indexMode = IndexMode.PREFIX, analyzed = false)
+        @Column        
+        private String country:
+                
+        @SASI
+        @Column
+        private int age;
+        
+        ... 
+    }
+    
+    manager.
+        .indexed()
+        .select()
+        .allColumns_FromBaseTable()
+        .where()
+        .name().Contains("John")
+        .age().Gte_And_Lte(25, 35)
+        .country().Eq("USA")
+        ....
+        
+``` 
+
+Again, similar to native secondary index, you can restrict the search by providing **partition keys** or/and **clustering columns**
+
+The **`@SASI`** annotation exposes the following attributes:
+ 
+<div style="text-align:left"> 
+ <table>
+    <thead>
+        <tr>
+            <th>Attribute</th>
+            <th>Possible values</th>
+            <th>Description</th>
+            <th>Default value</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>indexMode</strong></td>
+            <td><strong>IndexMode.PREFIX</strong>, <strong>IndexMode.CONTAINS</strong> or <strong>IndexMode.SPARSE</strong></td>
+            <td>
+                <ul>
+                    <li><strong>PREFIX</strong> (DEFAULT): allows search on prefix for text/ascii data types.
+                    Default and only valid index mode for non-text data types</li>
+                    <li><strong>CONTAINS</strong>: allows search on prefix, suffix and substring for text/ascii data types.
+                    Invalid for non-text data types</li>
+                    <li><strong>SPARSE</strong>: only valid for non-text data types.
+                    SPARSE mode is optimized for low-cardinality e.g. for indexed values having
+                    <strong>5 or less</strong> corresponding rows. If there are more than 5 CQL rows having
+                    this index value, SASI will complain by throwing an exception</li>
+                </ul>            
+            </td>
+            <td><strong>IndexMode.PREFIX</strong></td>
+        </tr>
+        <tr>
+            <td><strong>analyzed</strong></td>
+            <td><strong>true</strong> or <strong>false</strong></td>
+            <td>
+                Indicates whether the data should be analyzed or not.
+                Setting 'analyzed' = true is only valid for text/ascii data types.
+                Setting 'analyzed' = true is <strong>mandatory</strong> if 'analyzerClass' is set to:
+                <ul>
+                    <li><strong>NON_TOKENIZING_ANALYZER</strong></li>
+                    <li><strong>STANDARD_ANALYZER</strong></li>
+                </ul>      
+            </td>
+            <td><strong>false</strong></td>
+        </tr>
+        <tr>
+            <td><strong>analyzerClass</strong></td>
+            <td><strong>Analyzer.NO_OP_ANALYZER</strong>, <strong>Analyzer.NON_TOKENIZING_ANALYZER</strong> or 
+                <strong>Analyzer.STANDARD_ANALYZER</strong></td>
+            <td>
+                 Defines the analyzer class. Available values are:
+                 <ul>
+                     <li><strong>NO_OP_ANALYSER</strong> (DEFAULT): do not analyze the input</li>
+                     <li><strong>NON_TOKENIZING_ANALYZER</strong>: only valid for text/ascii data types.
+                     Do not tokenize the input.
+                     Normalization by lowercase/uppercase is allowed</li>
+                     <li><strong>STANDARD_ANALYZER</strong>: only valid for text/ascii data types.
+                     Split the input text into tokens, using the locale defined by attribute 'locale'
+                     Normalization by lowercase/uppercase is allowed</li>
+                 </ul>
+                 <strong>
+                 Please note that setting 'analyzerClass' to NON_TOKENIZING_ANALYZER or STANDARD_ANALYZER
+                 also requires setting 'analyzed' to true
+                 </strong>       
+            </td>
+            <td><strong>Analyzer.NO_OP_ANALYZER</strong></td>
+        </tr>
+        <tr>
+            <td><strong>maxCompactionFlushMemoryInMb</strong></td>
+            <td>any integer</td>
+            <td>
+                 Maximum size of SASI data to keep in memory during compaction process. If there are more than 'maxCompactionFlushMemoryInMb' worth of index data, SASI
+                 will flush them on temporary files on disk before merging all the temp files into a single one. Of course it will add up to compaction duration. No free lunch, sorry
+            </td>
+            <td><strong>1024</strong> (e.g. 1Gb)</td>
+        </tr>
+        <tr>
+            <td><strong>normalization</strong></td>
+            <td><strong>Normalization.NONE</strong>, <strong>Normalization.LOWERCASE</strong> or 
+                <strong>Normalization.UPPERCASE</strong></td>
+            <td>
+                Defines the normalization to be applied to the input. Available values are:
+                <ul>
+                    <li><strong>NONE</strong> (DEFAULT): no normalization</li>
+                    <li><strong>LOWERCASE</strong>: normalize input text and search term to lower case</li>
+                    <li><strong>UPPERCASE</strong>: normalize input text and search term to upper case</li>
+                </ul>       
+            </td>
+            <td><strong>Normalization.NONE</strong></td>
+        </tr>
+        <tr>
+            <td><strong>locale</strong></td>
+            <td>any valid locale string</td>
+            <td>Defines the locale for tokenization. This attribute is only used when 'analyzerClass' == STANDARD_ANALYZER otherwise it is ignored</td>
+            <td><strong>"en"</strong></td>
+        </tr>
+        <tr>
+            <td><strong>enableStemming</strong></td>
+            <td><strong>true</strong> or <strong>false</strong></td>
+            <td>Enable stemming of input text. This attribute is only used when 'analyzerClass' == STANDARD_ANALYZER</td>
+            <td><strong>false</strong></td>
+        </tr>
+        <tr>
+            <td><strong>skipStopWords</strong></td>
+            <td><strong>true</strong> or <strong>false</strong></td>
+            <td>Enable stemming of input text. This attribute is only used when 'analyzerClass' == STANDARD_ANALYZER</td>
+            <td><strong>false</strong></td>
+        </tr>                                                                     
+    </tbody>
+ </table>
+</div> 
+
+The following combinations are allowed for index options:
+
+<div style="text-align:left"> 
+<table>
+    <thead>
+        <tr>
+            <th>Data type</th>
+            <th>Index Mode</th>
+            <th>Analyzer Class</th>
+            <th>Possible option values</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Text or Ascii</td>
+            <td>PREFIX or CONTAINS</td>
+            <td>NoOpAnalyzer</td>
+            <td>
+                <ul>
+                    <li>analyzed = <strong>false</strong> (DEFAULT)</li>
+                    <li>normalization = <strong>NONE</strong> (DEFAULT)</li>
+                    <li>locale is <strong>ignored</strong></li>
+                    <li>maxCompactionFlushMemoryInMb (OPTIONAL)</li>
+                    <li>enableStemming = <strong>false</strong> (DEFAULT)</li>
+                    <li>skipStopWords = <strong>false</strong> (DEFAULT)</li>
+                </ul>
+            </td>
+        </tr>
+        <tr>
+            <td>Text or Ascii</td>
+            <td>PREFIX or CONTAINS</td>
+            <td>NonTokenizingAnalyzer</td>
+            <td>
+                <ul>
+                    <li>analyzed = <strong>true</strong> (MANDATORY)</li>
+                    <li>normalization (OPTIONAL)</li>
+                    <li>locale (OPTIONAL)</li>
+                    <li>maxCompactionFlushMemoryInMb (OPTIONAL)</li>
+                    <li>enableStemming = <strong>false</strong> (DEFAULT)</li>
+                    <li>skipStopWords = <strong>false</strong> (DEFAULT)</li>
+                </ul>
+            </td>
+        </tr>
+        <tr>
+            <td>Text or Ascii</td>
+            <td>PREFIX or CONTAINS</td>
+            <td>StandardAnalyzer</td>
+            <td>
+                <ul>
+                    <li>analyzed = <strong>true</strong> (MANDATORY)</li>
+                    <li>normalization (OPTIONAL)</li>
+                    <li>locale (OPTIONAL)</li>
+                    <li>maxCompactionFlushMemoryInMb (OPTIONAL)</li>
+                    <li>enableStemming (OPTIONAL)</li>
+                    <li>skipStopWords (OPTIONAL)</li>
+                </ul>
+            </td>
+        </tr>
+        <tr>
+            <td>Non Text</td>
+            <td>PREFIX OR SPARSE</td>
+            <td>NoOpAnalyzer</td>
+            <td>
+                <ul>
+                    <li>analyzed = <strong>false</strong> (DEFAULT)</li>
+                    <li>normalization = <strong>NONE</strong> (DEFAULT)</li>
+                    <li>locale is <strong>ignored</strong></li>
+                    <li>maxCompactionFlushMemoryInMb (OPTIONAL)</li>
+                    <li>enableStemming = <strong>false</strong> (DEFAULT)</li>
+                    <li>skipStopWords = <strong>false</strong> (DEFAULT)</li>
+                </ul>
+            </td>
+        </tr>
+    </tbody>
+</table> 
+</div> 
+ 
+#### DSE Search
+
+**[DSE Search]** is only available for users having Datastax Enterprise edition. Please use the **`@DSE_Search`**
+on the fields of your entity to let **Achilles** generate appropriate search methods.
+
+Please note that this annotation is only valid for Cassandra versions:
+
+* **DSE_4_8**
+* **DSE_5_0_X**
+
+Important: <strong>Achilles</strong> will NOT attempt to create the index for DSE Search even if `doForceSchemaCreation()` is set to **true**.
+
+You should create the index in DSE yourself using `dsetool create core ....` (please refer to DSE documentation)
+
+Nevertheless, **Achilles** will check the existence of DSE Search index at runtime and will complain if it cannot be found.
+
+Also, please note that currently OR clause is **not yet supported** by **Achilles**. Please use `...where().rawSolrQuery(String rawSolrQuery)` to search using OR clauses
+
+Additionally, you need not map the `solr_query` in your Java bean. Just put the **`@DSE_Search`** annotation on the fields you want to search and <strong>Achilles</strong> will generate the appropriate DSL source code.
+
+This annotation exposes the **`fullTextSearchEnabled`** attribute which is  only useful on a text/ascii field/column.
+
+If enabled, **Achilles** will generate:
+
+* `StartWith(String prefix)`
+* `EndWith(String suffix)`
+* `Contains(String substring)`
+
+methods in addition of the standard `Eq(String term)` and `RawPredicate(String rawSolrPredicate)` methods.  
+
+Example:
+ 
+```java
+
+@Table
+    public class User {
+   
+        @PartitionKey
+        private UUID user_id;
+        
+        ...
+
+        @DSE_Search(fullTextSearchEnabled = true)
+        @Column
+        private String name;
+
+        @DSE_Search
+        @Column        
+        private String country:
+                
+        @DSE_Search
+        @Column
+        private int age;
+        
+        ... 
+    }
+    
+    //Standard usage
+    manager.
+        .indexed()
+        .select()
+        .allColumns_FromBaseTable()
+        .where()
+        .name().Contains("John")
+        .age().Gte_And_Lte(25, 35)
+        .country().Eq("USA")
+        ....
+        
+    
+    //Raw Predicate    
+    manager.
+        .indexed()
+        .select()
+        .allColumns_FromBaseTable()
+        .where()
+        .name().RawPredicate("*Jo??y*")
+        ....
+
+    //Raw Solr query with OR predicate
+    manager.
+        .indexed()
+        .select()
+        .allColumns_FromBaseTable()
+        .where()
+        .rawSolrQuery("(name:*John* OR login:jdoe*) AND age:[25 TO 35]")
+        ....        
+        
+```  
+
 ### Raw Queries
    
 The RAW queries API lets you inject any instance of:
@@ -297,4 +670,6 @@ to an instance of entity
 [Codec System]: https://github.com/doanduyhai/Achilles/wiki/Codec-System
 [LWTResultListener]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#lwtresultlistener
 [TypedMap]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#typedmap
-[SchemaNameProvider]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#schemanameprovider 
+[SchemaNameProvider]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#schemanameprovider
+[SASI]: http://www.doanduyhai.com/blog/?p=2058
+[DSE Search]: http://docs.datastax.com/en/latest-dse/datastax_enterprise/srch/searchAbout.html

@@ -1,4 +1,21 @@
 ## Branch 5.x
+* **5.1.0**
+    * Bump version to 5.1.0-SNAPSHOT
+    * Fix #262 Add parameter for listen/rpc address as well as shutdown hook for Achilles Embedded
+    * Fix ERROR message because JMX port not specified
+    * Add support for DSE Search
+    * Create missing Cassandra versions
+    * Fix indentation for DML log
+    * Remove @DriverCodec annotation
+    * Forbid index on UDT column
+    * Add support for SASI
+    * Internal refactoring for CassandraVersioning
+    * Fix #224 Support for secondary index in DSL API
+    * Fix bug in index validation on collections
+    * Support for non-frozen user-defined types, updating individual fields of user-defined types
+    * Add PER PARTITION LIMIT for Cassandra 3.6
+    * Add readTimeoutInMillis as runtime SELECT option
+
 * **5.0.0**
     * Bump version to 5.0.0-SNAPSHOT
     * Update FunctionCall interface because JAVA-1086 is solved

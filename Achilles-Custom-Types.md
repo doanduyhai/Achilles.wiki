@@ -1,3 +1,45 @@
+#### AnalyzerClass
+
+Analyzer class to be used for **[SASI]** support. Possible values are:
+
+<ul>
+    <li><strong>NO_OP_ANALYSER</strong> (DEFAULT): do not analyze the input</li>
+    <li><strong>NON_TOKENIZING_ANALYZER</strong>: only valid for text/ascii data types.
+    Do not tokenize the input.
+    Normalization by lowercase/uppercase is allowed</li>
+    <li><strong>STANDARD_ANALYZER</strong>: only valid for text/ascii data types.
+    Split the input text into tokens, using the locale defined by attribute 'locale'
+    Normalization by lowercase/uppercase is allowed</li>
+</ul>
+
+<br/>
+#### CassandraShutdownHook
+
+Shutdown hook to control when to shutdown the embedded Cassandra process.
+
+```java
+
+    CassandraShutDownHook shutdownHook = new CassandraShutDownHook();
+
+    Session session = CassandraEmbeddedServerBuilder.builder()
+        .withShutdownHook(shutdownHook)
+        ...
+        .buildNativeSession();
+
+    ...
+
+    shutdownHook.shutdownNow();
+```
+
+**Please note that upon call on `shutdownNow()`, Achilles will trigger the shutdown of:**
+
+<ul>
+    <li><strong>the embedded Cassandra server</strong></li>
+    <li><strong>the associated Cluster object</strong></li>
+    <li><strong>the associated Session object</strong></li>
+</ul>
+
+<br/>
 #### CassandraVersion
 
 This is an enum used to declare the **Cassandra** version you're using for compile to [configure Achilles at compile time].
@@ -113,6 +155,22 @@ If the execution has been successful, the singleton **`Empty`** is returned, oth
 For more details, please check **[Asynchronous Operations]** 
 
 <br/>
+#### IndexMode
+
+Indexing mode for **[SASI]**. Possible values are:
+
+<ul>
+    <li><strong>PREFIX</strong> (DEFAULT): allows search on prefix for text/ascii data types.
+    Default and only valid index mode for non-text data types</li>
+    <li><strong>CONTAINS</strong>: allows search on prefix, suffix and substring for text/ascii data types.
+    Invalid for non-text data types</li>
+    <li><strong>SPARSE</strong>: only valid for non-text data types.
+    SPARSE mode is optimized for low-cardinality e.g. for indexed values having
+    <strong>5 or less</strong> corresponding rows. If there are more than 5 CQL rows having
+    this index value, SASI will complain by throwing an exception</li>
+</ul>
+
+<br/>
 #### InsertStrategy
 
 Define the insert strategy on an entity. Right now only 2 values are possible:
@@ -201,6 +259,18 @@ Define the naming strategy for the keyspace, table and column name. There are 3 
   
 Check here for more details on the **[Naming strategy]**
 
+
+<br/>
+#### Normalization
+
+Text normalization mode for **[SASI]**. Possible values are:
+
+<ul>
+    <li><strong>NONE</strong> (DEFAULT): no normalization</li>
+    <li><strong>LOWERCASE</strong>: normalize input text and search term to lower case</li>
+    <li><strong>UPPERCASE</strong>: normalize input text and search term to upper case</li>
+</ul>
+     
 <br/>
 #### SchemaNameProvider
 
@@ -331,3 +401,4 @@ because all tuples are frozen by default.
 [Naming strategy]: https://github.com/doanduyhai/Achilles/wiki/Table-Mapping#naming-strategy
 [Asynchronous Operations]: https://github.com/doanduyhai/Achilles/wiki/Asynchronous-Operations
 [Runtime Codec]: https://github.com/doanduyhai/Achilles/wiki/Codec-System#runtime-codec
+[SASI]: http://www.doanduyhai.com/blog/?p=2058

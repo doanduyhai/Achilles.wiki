@@ -82,6 +82,7 @@
     * [Manager API]
         * [CRUD API]    
         * [DSL API]    
+        * [Indexed API]    
         * [RAW API]    
         * [Dynamic Schema Name]    
         * [Raw Statement Generation]    
@@ -223,6 +224,7 @@
 [Manager API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API
 [CRUD API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#crud
 [DSL API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#dsl
+[Indexed API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#indexed-queries
 [RAW API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#raw-queries
 [Dynamic Schema Name]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#dynamic-schema-name
 [Raw Statement Generation]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#raw-statement-generation
