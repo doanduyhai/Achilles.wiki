@@ -1,4 +1,11 @@
 ## Branch 5.x
+* **5.1.1**
+    * Update Java driver to version 3.1.1
+    * Update README.markdown
+    * Force projectName pattern to be Java class-name compatible
+    * Fix #269 indexed() method not generated on Manager class
+    * Fix NPE when index not present in live schema
+
 * **5.1.0**
     * Bump version to 5.1.0-SNAPSHOT
     * Fix #262 Add parameter for listen/rpc address as well as shutdown hook for Achilles Embedded

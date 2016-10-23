@@ -26,8 +26,8 @@
 - Runtime **Schema Name Provider** for multi-tenant environments
 - Full compatibility with Java 8 **CompletableFuture**
 
-> **Warning: Achilles versions 3.x are no longer maintained, only bug-fixes are supported, please migrate to
-version 4.x and follow the [Migration From 3.x Guide]**
+> **Warning: Achilles versions 4.x are no longer maintained, only bug-fixes are supported, please migrate to
+version 5.x and follow the [Migration From 4.x Guide]**
 
 ## Installation #
 
@@ -44,8 +44,8 @@ Below is the compatibility matrix between **Achilles**, **Java Driver** and **Ca
         </thead>
         <tbody>
             <tr>
-                <td>5.1.0</td>
-                <td>3.1.0</td>
+                <td>5.1.1</td>
+                <td>3.1.1</td>
                 <td>3.7</td>
             </tr>                
             <tr>
