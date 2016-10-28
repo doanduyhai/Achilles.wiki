@@ -1141,8 +1141,8 @@ during runtime. For this, **Achilles** defines an interface **`SchemaNameProvide
  	
 	userManager
 		.crud()
-		...
 		.withSchemaNameProvider(dynamicProvider)
+		...
 		.execute();
  		
 	userManager

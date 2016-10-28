@@ -609,8 +609,8 @@ dynamically at runtime.
  	
 	userManager
 		.crud()
-		...
 		.withSchemaNameProvider(dynamicProvider)
+		...
 		.execute();
  		
 	userManager

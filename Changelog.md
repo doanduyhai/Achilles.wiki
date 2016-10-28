@@ -1,4 +1,12 @@
 ## Branch 5.x
+* **5.1.2**
+    * Avoid registering multiple times codecs
+    * Add DSE 5.0.3 version
+    * **Minor breaking change** Fix #267 Codec not found for requested operation
+        * `manager.crud().xxx().withSchemaNameProvider()...` becomes `manager.crud().withSchemaNameProvider().xxx()...`   
+    * Fix pom version for DSE IT modules
+    * Fix buggy code generation for UDT
+    
 * **5.1.1**
     * Update Java driver to version 3.1.1
     * Update README.markdown
