@@ -1,5 +1,27 @@
-Below is a list of all **Achilles** annotations. 
+Below is a list of all **Achilles** annotations
 
+<br/>
+#### @ASCII
+
+This annotation tells **Achilles** to map a Java `String` field to **Cassandra** `ascii` type.
+
+ Example:
+
+```java
+
+    @Table
+    public class Entity 
+    {
+        @PartitionKey
+        private Long id;
+        
+        @ASCII
+        @Column 
+        private String ascii;
+        ...
+        
+    }    
+```
 
 <br/>
 #### @ClusteringColumn

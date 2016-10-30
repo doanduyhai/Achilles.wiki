@@ -1,4 +1,9 @@
 ## Branch 5.x
+* **5.1.3**
+    * Add DSE profile in release instructions
+    * Fix #272 Support for ASCII type
+    * Fix #271 Should not pre-generate JSON queries if C* version not compatible
+    
 * **5.1.2**
     * Avoid registering multiple times codecs
     * Add DSE 5.0.3 version
