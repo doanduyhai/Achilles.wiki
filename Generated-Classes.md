@@ -59,7 +59,7 @@ The **`User_AchillesMeta`** class will expose the following static property meta
     
 Each property meta class will expose:
     
-1. `public VALUETO encodeFromJava(VALUEFROM javaValue)`: encode the given Java value into CQL-compatible value using the **[Codec System]**
+1. `public VALUETO encodeFromJava(VALUEFROM javaValue, Optional<CassandraOptions> options)`: encode the given Java value into CQL-compatible value using the **[Codec System]**. You can pass a `CassandraOptions` instance containing a `SchemaNameProvider` for dynamic schema. Use the method `CassandraOptions.withSchemaNameProvider(SchemaNameProvider provider)` to create an instance of this class 
 2. `public VALUEFROM decodeFromGettable(GettableData gettableData)`: decode the value of the current property from the **`GettableData`** object.
 The **`GettableData`** is the common interface for `com.datastax.driver.core.Row`, `com.datastax.driver.core.UDTValue` 
 and `com.datastax.driver.core.TupleValue`
@@ -75,6 +75,7 @@ In addition to meta classes, **Achilles** also generates for each entity a
  
 1. `crud()`: exposes the **[CRUD API]** 
 2. `dsl()`: exposes the **[DSL API]** 
+3. `index()`: exposes the **[Indexed API]** 
 3. `raw()`: exposes the **[RAW API]**  
 
 ### Manager Factory class
@@ -96,7 +97,9 @@ Read **[multi-project support]** if you need this feature
 
 [Annotation Processor]: http://hannesdorfmann.com/annotation-processing/annotationprocessing101/
 [CRUD API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#crud
+[Indexed API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#indexed-queries
 [DSL API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#dsl
 [Raw API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#raw-queries
 [multi-project support]: https://github.com/doanduyhai/Achilles/wiki/Multi-Project-Support
 [Functions Mapping]: https://github.com/doanduyhai/Achilles/wiki/Functions-Mapping
+[Codec System]: https://github.com/doanduyhai/Achilles/wiki/Codec-System

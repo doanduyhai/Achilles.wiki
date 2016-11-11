@@ -1,4 +1,11 @@
 ## Branch 5.x
+* **5.1.4**
+    * Internal renaming of Options to CassandraOptions
+    * Add primary key & static column schema validation at runtime
+    * Fix compilation error msg
+    * Remove dead code
+    * Fix generated IndexSelect classes
+    
 * **5.1.3**
     * Add DSE profile in release instructions
     * Fix #272 Support for ASCII type
