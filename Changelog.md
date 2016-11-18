@@ -1,4 +1,13 @@
 ## Branch 5.x
+* **5.1.5**
+    * Fixes #277 IllegalArgumentException: Argument not in an array
+    * Upgrade maven-bundle-plugin to 3.2.0 and add plugin repository to main pom
+    * Fix bug with JdkOptionalProperty
+    * Add javadoc on meta property classes
+    * Compute TupleType at runtime using optional schema name
+    * Inject SchemaNameProvider into meta properties
+    * Fixes #276 Keyspace not injected in all meta properties
+    
 * **5.1.4**
     * Internal renaming of Options to CassandraOptions
     * Add primary key & static column schema validation at runtime

@@ -6,6 +6,8 @@ Using compile-time code generation through **[Annotation Processor]**, **Achille
 4. generate meta classes at compile time
 5. generate type-safe DSL builder at compile time
 
+> Warning: the generated DSL classes are **stateful**. You should not re-use them between different requests
+
 ### Meta classes
 
 For each entity class annotated with **`@Table`**, **Achilles** will generate a corresponding
@@ -59,8 +61,9 @@ The **`User_AchillesMeta`** class will expose the following static property meta
     
 Each property meta class will expose:
     
-1. `public VALUETO encodeFromJava(VALUEFROM javaValue, Optional<CassandraOptions> options)`: encode the given Java value into CQL-compatible value using the **[Codec System]**. You can pass a `CassandraOptions` instance containing a `SchemaNameProvider` for dynamic schema. Use the method `CassandraOptions.withSchemaNameProvider(SchemaNameProvider provider)` to create an instance of this class 
-2. `public VALUEFROM decodeFromGettable(GettableData gettableData)`: decode the value of the current property from the **`GettableData`** object.
+1. `public VALUETO encodeFromJava(VALUEFROM javaValue)`: encode the given Java value into CQL-compatible value using the **[Codec System]** 
+2. `public VALUETO encodeFromJava(VALUEFROM javaValue, Optional<CassandraOptions> options)`: encode the given Java value into CQL-compatible value using the **[Codec System]**. You can pass a `CassandraOptions` instance containing a `SchemaNameProvider` for dynamic schema. Use the method `CassandraOptions.withSchemaNameProvider(SchemaNameProvider provider)` to create an instance of this class 
+3. `public VALUEFROM decodeFromGettable(GettableData gettableData)`: decode the value of the current property from the **`GettableData`** object.
 The **`GettableData`** is the common interface for `com.datastax.driver.core.Row`, `com.datastax.driver.core.UDTValue` 
 and `com.datastax.driver.core.TupleValue`
 
