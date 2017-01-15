@@ -1,4 +1,12 @@
 ## Branch 5.x
+
+* **5.2.0**
+    * Upgrade driver to version 3.1.3
+    * Bump version to 5.2.0
+    * Add update() method for CRUD API
+    * Fixes #282 java.lang.IllegalArgumentException: Argument is not an array
+    * Fix buggy DEBUG log message
+    
 * **5.1.5**
     * Fixes #277 IllegalArgumentException: Argument not in an array
     * Upgrade maven-bundle-plugin to 3.2.0 and add plugin repository to main pom

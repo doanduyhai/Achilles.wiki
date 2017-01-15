@@ -45,6 +45,19 @@ Let's consider the following entity for all the below examples:
 		
 ```
 
+
+<br/>
+## Updating all non-null fields for an entity
+
+```java
+	
+	manager
+		.crud()
+		.update(entity)
+		.execute();
+
+```
+
 <br/>
 ## Updating a property for an entity
 

@@ -6,6 +6,9 @@ This API performs simple INSERT/DELETE operations on the entity. It exposes the 
 
 * `findById(...)`: find an entity providing the complete primary key
 * `insert(ENTITY instance)`: insert an instance of the entity
+* `insertStatic(ENTITY instance)`: insert only static columns from the entity
+* `update(ENTITY instance)`: update Cassandra table with **non null** fields extracted from the entity
+* `updateStatic(ENTITY instance)`: update Cassandra table with **non null** static fields extracted from the entity
 * `delete(ENTITY instance)`: delete the entity
 * `deleteById(...)`: delete the entity with the provided complete primary key
 * `deleteByPartitionKeys(...)`: delete the entity with the provided complete partition key component(s)
