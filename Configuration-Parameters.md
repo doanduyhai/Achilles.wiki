@@ -11,10 +11,17 @@
 
 #### DDL
 
-* **FORCE_TABLE_CREATION** (OPTIONAL): create missing column families for entities if they are not found. **Default = 'false'**.
+* **FORCE_SCHEMA_GENERATION** (OPTIONAL): create missing column families for entities if they are not found. **Default = 'false'**.
 
   If set to **false** and no table is found for any entity, **Achilles** will raise an **AchillesInvalidTableException**
 
+* **VALIDATE_SCHEMA** (OPTIONAL): enable or disable schema validation at start-up. **Default = 'true'**.
+
+#### DML
+
+* **DML_RESULTS_DISPLAY_SIZE** (OPTIONAL): set the max number of returned rows to be displayed if ACHILLES_DML_STATEMENT logger or entity logger is debug-enabled
+
+  There is a <strong>hard-coded</strong> limit of 100 rows so if you provide a greater value it will be capped to 100 and floor to 0 (e.g. disable returned results display)  
 
 #### Native Session
 

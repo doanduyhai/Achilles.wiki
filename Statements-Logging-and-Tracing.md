@@ -48,6 +48,18 @@ those entities to **DEBUG**
 The **DML statements display** is dynamic at runtime so if your logging framework allow dynamic update of log level (**Logback** does it) then
 it is possible to activate statement logging at runtime for a short period of time for debugging purposes.
 
+## Limiting the number of displayed returned rows for DML statement
+
+By default **Achilles** will display the first 10 returned rows in the log if `ACHILLES_DML_STATEMENT` logger or your entity logger is debug-enabled.
+To configure the max returned rows, you can either:
+
+* use `ManagerFactoryBuilder.withMaxDMLResultsDisplayed()` when configuring **Achilles**
+* use `manager.dsl().select()....withDMLResultsDisplaySize()` at runtime 
+* use `manager.raw().typedQueryForSelect()....withDMLResultsDisplaySize()` at runtime 
+* use `manager.raw().nativeQuery()....withDMLResultsDisplaySize()` at runtime 
+
+> Please note that there is a **hard-coded** limit of 100 rows so if you provide a greater value it will be capped to 100 and floor to 0 (e.g. disable returned results display)
+
 ## Dynamic queries tracing  
 
 Sometime, showing statements is not enough to diagnose performance issue. We then need to activate request tracing. But how to do without changing the code ?

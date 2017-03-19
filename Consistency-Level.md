@@ -4,6 +4,7 @@ Consistency levels can be defined statically with entity mapping using the **`@C
 Please refer to **[Achilles Annotations]** for more details.
 
 <br/>
+
 ## Runtime setting
 
 For all the **[CRUD API]** and **[DSL API]**, **Achilles** allow you to inject Consistency level:
@@ -19,6 +20,7 @@ For all the **[CRUD API]** and **[DSL API]**, **Achilles** allow you to inject C
 ```
 
 <br/>
+
 ## Settings priority
 
  Consistency levels can be defined at different places. Below is a summary of all type of consistency levels and 
@@ -38,11 +40,11 @@ For all the **[CRUD API]** and **[DSL API]**, **Achilles** allow you to inject C
 		</tr>	
 		<tr>
 			<td>1</td>
-			<td>Default consistency level defined in <strong>Achilles</strong> configuration (if any)</td>
+			<td>Default consistency level defined on the <em>com.datastax.driver.core.Cluster</em> object</td>
 		</tr>
 		<tr>
 			<td>2</td>
-			<td>Default consistency level defined on the <em>com.datastax.driver.core.Cluster</em> object</td>
+			<td>Default consistency level defined in <strong>Achilles</strong> configuration (if any)</td>
 		</tr>
 		<tr>
 			<td>3</td>

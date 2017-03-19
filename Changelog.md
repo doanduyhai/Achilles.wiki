@@ -1,5 +1,15 @@
 ## Branch 5.x
 
+* **5.2.1**
+    * Fixes #293 Shorten generated class names
+    * Fixes #292 Make consistency level ordering more sensible
+    * Fixes #294 Primary key columns with case-sensitive generates invalid code
+    * Fixes #287 Configurable results/rows displayed with DML Logger
+    * Fixes #295 Add slice delete support
+    * Fixes #291 make ManagerFactoryBuilder.build(Cluster, Map) static
+    * PR Fixes #297 Provide an option to enable/disable schema validation by @cparker92
+    * Fixes #285 ensures optional don't always compute the orElse clause when not a trivial accessor
+    
 * **5.2.0**
     * Upgrade driver to version 3.1.3
     * Bump version to 5.2.0

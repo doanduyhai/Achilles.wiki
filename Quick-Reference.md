@@ -1,3 +1,66 @@
+Table of content
+
+* [Inserting an entity]
+* [Inserting an entity as JSON]
+* [Updating all non-null fields for an entity]
+* [Updating a property for an entity using JSON]
+* [Deleting an entity]
+    * [Deleting an entity instance]
+    * [Deleting an entity by its id]
+    * [Deleting a whole partition]
+* [Deleting a property for an entity]
+    * [Using the delete DSL]
+    * [Using the delete DSL with JSON]
+    * [Using the update DSL]
+* [Finding entities with clustering columns]
+    * [Find by partition key and clustering columns]
+* [Indexed queries]
+    * [Indexed query using native secondary index]
+    * [Indexed query using SASI]
+    * [Indexed query using DSE Search]
+* [Raw queries]
+    * [Native query using the RAW API]
+    * [Typed query using the RAW API]
+* [Iterating through a large set of entities]    
+* [Deleting entities with clustering columns]
+    * [Deleting all timeline tweets]
+    * [Deleting the whole partition using the CRUD API]
+* [Mapping UDT]
+* [Accessing Meta Classes for Encoding/Decoding functions]
+* [Asynchronous execution]
+    * [Asynchronous for the CRUD API]
+    * [Asynchronous for the DSL API]
+    * [Asynchronous for the RAW API]
+* [Getting the ExecutionInfo back]
+    * [For the CRUD API]
+    * [For the DSL API]
+    * [For the RAW API]
+* [Working with consistency level]
+    * [Defining consistency level statically]
+    * [Setting consistency level at configuration]
+    * [Setting consistency level at runtime]
+* [Working with TTL]
+    * [Defining TTL statically]
+    * [Setting TTL at runtime]
+* [Working with Timestamp]
+* [Working with Lightweight Transaction]
+    * [LWT API]
+    * [LWT Result Listener]
+* [Using counter type]
+* [Using materialized views]
+* [Mapping functions]
+* [Achilles as a simple object mapper]
+    * [Simple object mapping]
+    * [Getting native Session and Cluster object]
+    * [Generating bound statements/query string from the APIs]
+    * [Extract bound values from the APIs]
+* [Injecting schema name at runtime]
+* [Showing DDL logs]
+* [Showing DML statements]
+* [Using the SchemaGenerator]
+
+<br/>
+
 Let's consider the following entity for all the below examples:
 
 ```java
@@ -23,6 +86,7 @@ Let's consider the following entity for all the below examples:
 ```
 
 <br/>
+
 ## Inserting an entity
 
 ```java
@@ -34,7 +98,9 @@ Let's consider the following entity for all the below examples:
 		
 ```
 
-## Inserting an entity as JSON (from Cassandra 2.2.x and after)
+## Inserting an entity as JSON 
+
+> **feature available only from Cassandra 2.2.x and after**
 
 ```java
 	
@@ -47,6 +113,7 @@ Let's consider the following entity for all the below examples:
 
 
 <br/>
+
 ## Updating all non-null fields for an entity
 
 ```java
@@ -75,7 +142,10 @@ Let's consider the following entity for all the below examples:
 ```
 
 <br/>
-## Updating a property for an entity using JSON (from Cassandra 2.2.x and after)
+
+## Updating a property for an entity using JSON
+
+> **feature available only from Cassandra 2.2.x and after**
 
 ```java
 	
@@ -91,6 +161,7 @@ Let's consider the following entity for all the below examples:
 ```
  
 <br/>
+
 ## Deleting an entity
 ### Deleting an entity instance
 
@@ -127,6 +198,7 @@ Let's consider the following entity for all the below examples:
 ```
 
 <br/>
+
 ## Deleting a property for an entity
 ### Using the delete DSL
 
@@ -143,7 +215,9 @@ Let's consider the following entity for all the below examples:
     
 ```
 
-### Using the delete DSL with JSON (from Cassandra 2.2.x and after)
+### Using the delete DSL with JSON
+
+> **feature available only from Cassandra 2.2.x and after**
 
 ```java
 
@@ -227,6 +301,7 @@ Let's consider the following entity for all the below examples:
 		.getList();
 ```
 
+## Indexed queries
 ### Indexed query using native secondary index
 
 ```java
@@ -353,7 +428,49 @@ Let's consider the following entity for all the below examples:
         
 ```
 
-### Iterating through a large set of entities
+
+## Raw queries
+### Native query using the **[RAW API]**
+
+```java
+
+	final Statement statement = session.newSimpleStatement("SELECT firstname,lastname FROM user LIMIT :lim");
+	List<TypedMap> rows = userManager
+		.raw()
+		.nativeQuery(statement, 100)
+		.getList();
+	
+	for(TypedMap row : rows)
+	{
+		String firstname = row.getTyped("firstname");
+		String lastname = row.getTyped("lastname");
+		...
+	}
+	
+```
+
+
+### Typed query using the **[RAW API]**
+
+```java
+	
+	final Statement statement = session.newSimpleStatement("SELECT firstname,lastname FROM user LIMIT :lim");
+
+	List<User> users = userManager
+		.raw()
+		.typedQueryForSelect(statement, 100)
+		.getList();
+	
+	for(User user : user)
+	{
+		...
+	}
+	
+```
+
+<br/>
+
+## Iterating through a large set of entities
 
  Fetch all timeline tweets by batch of 100 tweets
  
@@ -376,9 +493,9 @@ Let's consider the following entity for all the below examples:
 	}		
 ```
 
-### Deleting entities with clustering columns  
+## Deleting entities with clustering columns  
 
-#### Deleting all timeline tweets
+### Deleting all timeline tweets
 
 ```java
 	
@@ -394,7 +511,7 @@ Let's consider the following entity for all the below examples:
 		
 ```
 
-#### Deleting the whole partition using the **[CRUD API]**
+### Deleting the whole partition using the **[CRUD API]**
 
 ```java
 	
@@ -407,6 +524,7 @@ Let's consider the following entity for all the below examples:
 ```
 
 <br/>
+
 ## Mapping UDT
 
 To declare a JavaBean as UDT
@@ -455,6 +573,7 @@ To declare a JavaBean as UDT
 > Please notice that the **`@Frozen`** annotation is mandatory for UDT. Unfrozen UDT is only available for Cassandra 3.6 and after
 
 <br/>
+
 ## Accessing Meta Classes for Encoding/Decoding functions
 
 **Achilles** annotation processor will generate, for each entity:
@@ -515,48 +634,7 @@ The **`GettableData`** is the common interface for `com.datastax.driver.core.Row
 and `com.datastax.driver.core.TupleValue`
       
 <br/>
-## Querying Cassandra
-### Native query using the **[RAW API]**
 
-```java
-
-	final Statement statement = session.newSimpleStatement("SELECT firstname,lastname FROM user LIMIT :lim");
-	List<TypedMap> rows = userManager
-		.raw()
-		.nativeQuery(statement, 100)
-		.getList();
-	
-	for(TypedMap row : rows)
-	{
-		String firstname = row.getTyped("firstname");
-		String lastname = row.getTyped("lastname");
-		...
-	}
-	
-```
-
-
-### Typed query using the **[RAW API]**
-
-```java
-	
-	final Statement statement = session.newSimpleStatement("SELECT firstname,lastname FROM user LIMIT :lim");
-
-	List<User> users = userManager
-		.raw()
-		.typedQueryForSelect(statement, 100)
-		.getList();
-	
-	for(User user : user)
-	{
-		...
-	}
-	
-```
- 
-
-
-<br/>
 ## Asynchronous execution
 ### Asynchronous for the **[CRUD API]**
 
@@ -636,6 +714,7 @@ and `com.datastax.driver.core.TupleValue`
 ```
 
 <br/>
+
 ## Getting the ExecutionInfo back
 ### For the **[CRUD API]**
 
@@ -657,7 +736,7 @@ and `com.datastax.driver.core.TupleValue`
 		.findById(10L)
 		.getWithStats();
 			
-```		
+```
 
 ### For the **[DSL API]**
 
@@ -713,8 +792,9 @@ and `com.datastax.driver.core.TupleValue`
 ```
 
 <br/>
+
 ## Working with consistency level
-### Defining consistency statically
+### Defining consistency level statically
 
 ```java
 	
@@ -725,6 +805,22 @@ and `com.datastax.driver.core.TupleValue`
 		...
 	}
 ```
+
+### Setting consistency level at configuration
+
+```java
+
+    managerFactory
+        .builder(cluster)
+        .withDefaultWriteConsistency(ConsistencyLevel.LOCAL_QUORUM)
+        .withDefaultReadConsistency(ConsistencyLevel.LOCAL_QUORUM)
+        .withDefaultSerialConsistency(ConsistencyLevel.LOCAL_SERIAL)
+        .withDefaultWriteConsistencyMap(ImmutableMap.of("simple", ConsistencyLevel.LOCAL_ONE,"entity_static_annotations", ConsistencyLevel.TWO))
+        ...
+```
+
+For more details, see [Consistency settings priority] (https://github.com/doanduyhai/Achilles/wiki/Consistency-Level#settings-priority)
+
 ### Setting consistency level at runtime
 
 ```java
@@ -744,6 +840,7 @@ and `com.datastax.driver.core.TupleValue`
 ```
 
 <br/>
+
 ## Working with TTL
 ### Defining TTL statically
 ```java
@@ -777,6 +874,7 @@ and `com.datastax.driver.core.TupleValue`
 ```
 
 <br/>
+
 ## Working with Timestamp
 
 ```java
@@ -813,8 +911,9 @@ and `com.datastax.driver.core.TupleValue`
 
 
 <br/>
+
 ## Working with Lightweight Transaction
-### API
+### LWT API
 
 ```java
 
@@ -910,6 +1009,7 @@ To have tighter control on LWT updates, inserts or deletes, **Achilles** lets yo
 ```
 
 <br/>
+
 ## Using counter type
 
 ```java
@@ -947,9 +1047,12 @@ Once the entity mapping is defined the **[CRUD API]** for counter tables
 is restricted to **`deleteById()`** and  **`deleteByPartitionKeys()`** methods (no **`insert()`**).
 
 <br/>
-## Using materialized views (from Cassandra 3.0.X and after)
 
- To declare a materialized view, use the **@MaterializedView** annotation:
+## Using materialized views
+
+> **feature only available from Cassandra 3.0.X and after**
+
+To declare a materialized view, use the **@MaterializedView** annotation:
  
 ```java
 
@@ -1002,7 +1105,11 @@ columns that belong to the base table primary key, possibly in a different order
  See **[Materialized View Mapping]** for more details
 
 <br/>
-## Function mapping (from Cassandra 2.2.X and after)
+
+## Mapping Functions
+
+> **feature only available from Cassandra 2.2.X and after**
+
 
 You can declare the **signature** of your functions in a class/interface so that **Achilles** can generate type-safe
 API for you to be able to invoke them in the Select DSL API.
@@ -1025,7 +1132,9 @@ takes care of the function signature for the code generation, not the function d
 
 
 <br/>
-## Simple object mapping
+
+## Achilles as a simple object mapper
+### Simple object mapping
 
  You can use the **Manager** object for simple object mapping
 ```java
@@ -1038,7 +1147,8 @@ takes care of the function signature for the code generation, not the function d
 ```
 
 <br/>
-## Getting native Session and Cluster object
+
+### Getting native Session and Cluster object
 
  You can retrieve the native **Session** and **Cluster** object from the **Manager** 
 
@@ -1052,7 +1162,8 @@ takes care of the function signature for the code generation, not the function d
 ```
 
 <br/>
-## Generating bound statements/query string from the APIs
+
+### Generating bound statements/query string from the APIs
 
 Generating **`com.datastax.driver.core.BoundStatement`**
 
@@ -1087,7 +1198,8 @@ Generating **query string**
 ```
 
 <br/>
-## Extract bound values from the APIs
+
+### Extract bound values from the APIs
 
 Extract **raw bound values**
 
@@ -1122,6 +1234,7 @@ Extract **encoded** bound values. The encoding relies on **Achilles** **[Codec S
 ```
 
 <br/>
+
 ## Injecting schema name at runtime
 
 Normally you define the keyspace/table name statically using the **`@Table`** annotation.
@@ -1187,9 +1300,8 @@ during runtime. For this, **Achilles** defines an interface **`SchemaNameProvide
 
 
 <br/>
-## Generating DDL scripts
 
-### Using DML logs
+## Showing DDL logs
 Sometime it is nice to let **Achilles** generate for you the `CREATE TABLE` script. To do that:
 
 * Set up unit test using **[Achilles JUnit test resource]** 
@@ -1201,22 +1313,39 @@ Sometime it is nice to let **Achilles** generate for you the `CREATE TABLE` scri
     </logger>
 ```
 
-### Using the **SchemaGenerator**
+## Showing DML statements
+It is possible to display DML statements at runtime. You can:
+ 
+* either set the logger `ACHILLES_DML_STATEMENT` level to **DEBUG**. It will display DML statements for **all** managed entities
+    .Example:
+    ```xml
+      <logger name="ACHILLES_DML_STATEMENT">
+          <level value="DEBUG" />
+      </logger>
+    ```     
+* or set your own entity logger level to **DEBUG**. In this case only DML queries executed against your entity will be displayde 
+    .Example:
+    ```xml
+      <logger name="com.project.test.MyEntity">
+          <level value="DEBUG" />
+      </logger>
+    ```
+
+By default **Achilles** will display the first 10 returned rows in the log if `ACHILLES_DML_STATEMENT` logger or your entity logger is debug-enabled.
+To configure the max returned rows, you can either:
+
+* use `ManagerFactoryBuilder.withMaxDMLResultsDisplayed()` when configuring **Achilles**
+* use `manager.dsl().select()....withDMLResultsDisplaySize()` at runtime 
+* use `manager.raw().typedQueryForSelect()....withDMLResultsDisplaySize()` at runtime 
+* use `manager.raw().nativeQuery()....withDMLResultsDisplaySize()` at runtime 
+
+> Please note that there is a **hard-coded** limit of 100 rows so if you provide a greater value it will be capped to 100 and floor to 0 (e.g. disable returned results display)
+
+## Using the **SchemaGenerator**
 
 **Achilles** provides a module **`achilles-schema-generator`** to help you generate
 CQL schema scripts for your entities. More details **[here]**
 
-<br/>
-## Generating DML statements
-
-To debug **Achilles** behavior, you can enable DML statements logging by setting **DEBUG** level on the logger `ACHILLES_DML_STATEMENT`
- 
-```xml
-    <logger name="ACHILLES_DML_STATEMENT">
-        <level value="DEBUG" />
-    </logger>
-```
- 
 
 [CRUD API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#crud
 [DSL API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#dsl
@@ -1228,3 +1357,62 @@ To debug **Achilles** behavior, you can enable DML statements logging by setting
 [here]: https://github.com/doanduyhai/Achilles/wiki/Schema-Generator
 [Materialized View Mapping]: https://github.com/doanduyhai/Achilles/wiki/Materialized-View-Mapping
 [Functions Mapping]: https://github.com/doanduyhai/Achilles/wiki/Functions-Mapping
+
+[Inserting an entity]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#inserting-an-entity
+[Inserting an entity as JSON]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#inserting-an-entity-as-json
+[Updating all non-null fields for an entity]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#updating-all-non-null-fields-for-an-entity
+[Updating a property for an entity using JSON]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#updating-a-property-for-an-entity-using-json
+[Deleting an entity]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#deleting-an-entity
+[Deleting an entity instance]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#deleting-an-entity-instance
+[Deleting an entity by its id]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#deleting-an-entity-by-its-id
+[Deleting a whole partition]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#deleting-a-whole-partition
+[Deleting a property for an entity]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#deleting-a-property-for-an-entity
+[Using the delete DSL]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#using-the-delete-dsl
+[Using the delete DSL with JSON]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#using-the-delete-dsl-with-json
+[Using the update DSL]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#using-the-update-dsl
+[Finding entities with clustering columns]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#finding-entities-with-clustering-columns
+[Find by partition key and clustering columns]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#find-by-partition-key-and-clustering-columns
+[Indexed queries]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#indexed-queries
+[Indexed query using native secondary index]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#indexed-query-using-native-secondary-index
+[Indexed query using SASI]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#indexed-query-using-sasi
+[Indexed query using DSE Search]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#indexed-query-using-dse-search
+[Raw queries]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#raw-queries
+[Native query using the RAW API]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#native-query-using-the-raw-api
+[Typed query using the RAW API]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#typed-query-using-the-raw-api
+[Iterating through a large set of entities]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#iterating-through-a-large-set-of-entities    
+[Deleting entities with clustering columns]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#deleting-entities-with-clustering-columns
+[Deleting all timeline tweets]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#deleting-all-timeline-tweets
+[Deleting the whole partition using the CRUD API]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#deleting-the-whole-partition-using-the-crud-api
+[Mapping UDT]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#mapping-udt
+[Accessing Meta Classes for Encoding/Decoding functions]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#accessing-meta-classes-for-encodingdecoding-functions
+[Asynchronous execution]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#asynchronous-execution
+[Asynchronous for the CRUD API]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#asynchronous-for-the-crud-api
+[Asynchronous for the DSL API]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#asynchronous-for-the-dsl-api
+[Asynchronous for the RAW API]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#asynchronous-for-the-raw-api
+[Getting the ExecutionInfo back]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#getting-the-executioninfo-back
+[For the CRUD API]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#for-the-crud-api
+[For the DSL API]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#for-the-dsl-api
+[For the RAW API]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#for-the-raw-api
+[Working with consistency level]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#working-with-consistency-level
+[Defining consistency level statically]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#defining-consistency-level-statically
+[Setting consistency level at configuration]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#setting-consistency-level-at-configuration
+[Setting consistency level at runtime]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#setting-consistency-level-at-runtime
+[Working with TTL]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#working-with-ttl
+[Defining TTL statically]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#defining-ttl-statically
+[Setting TTL at runtime]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#setting-ttl-at-runtime
+[Working with Timestamp]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#working-with-timestamp
+[Working with Lightweight Transaction]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#working-with-lightweight-transaction
+[LWT API]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#lwt-api
+[LWT Result Listener]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#lwt-result-listener
+[Using counter type]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#using-counter-type
+[Using materialized views]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#using-materialized-views
+[Mapping functions]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#mapping-functions
+[Achilles as a simple object mapper]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#achilles-as-a-simple-object-mapper
+[Simple object mapping]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#simple-object-mapping
+[Getting native Session and Cluster object]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#getting-native-session-and-cluster-object
+[Generating bound statements/query string from the APIs]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#generating-bound-statementsquery-string-from-the-apis
+[Extract bound values from the APIs]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#extract-bound-values-from-the-apis
+[Injecting schema name at runtime]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#injecting-schema-name-at-runtime
+[Showing DDL logs]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#showing-ddl-logs
+[Showing DML statements]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#showing-dml-statements
+[Using the SchemaGenerator]: https://github.com/doanduyhai/Achilles/wiki/Quick-Reference#using-the-schemagenerator
