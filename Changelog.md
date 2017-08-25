@@ -1,5 +1,32 @@
 ## Branch 5.x
 
+* **5.3.0**
+    * Fixes #314 Put debug level to dependency injection log message
+    * Add Cassandra 3.11.0, DSE versions up to 5.1.2
+    * Add support for GROUP BY and Cassandra v3.10
+    * Fix ScriptExecutor issue with BATCH statement
+    * Add support for Duration type
+    * Add support for CASSANDRA-10783 and Cassandra v3.8
+    * Fixes #304 Missing cdc_raw directory. Bump Cassandra version to 3.11.0
+    * Update SASI annotation javadoc
+    * Bump logback version to 1.1.3
+    * Bump Java driver version to 3.3.0
+    * Fixes #284 Support TOKEN function for partition keys
+    * Fix Maven config
+    * Organize imports
+    * Update copyright
+    * Code cleaning
+    * Fixes #264 Support immutable entities
+    * Fixes #312 DSL Generation - where-in clause for boolean (primitive) type field generation fails
+    * Fixes #309 #310 Flaky integration tests
+    * Fixes #306 Absuse of MockitoJUnitRunner
+    * Fixes #305 Build requires en locale
+    * Fixes #300 Stop including test dependencies as real dependencies
+    * Merge pull request #308 from doanduyhai/Custom_Constructor
+    * Implement custom constructor for entity
+    * Merge pull request #302 from lmammino/patch-1
+    * fixed status badge
+    
 * **5.2.1**
     * Fixes #293 Shorten generated class names
     * Fixes #292 Make consistency level ordering more sensible

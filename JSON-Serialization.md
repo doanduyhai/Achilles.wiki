@@ -37,7 +37,8 @@
 **Jackson** will serialize all your entities even if they do not have any **Jackson**  annotations. You can also 
  use **JAXB** annotations.
 
-<br/> 
+<br/>
+
 ## Custom Object Mapper
 
 It is possible to inject a pre-configured **Jackson Object Mapper** as configuration parameter to 
@@ -53,7 +54,8 @@ bootstrap the `ManagerFactory` class using the **OBJECT_MAPPER** parameter.
 
 ```
 
-<br/> 
+<br/>
+
 ## Custom Jackson Mapper Factory
  
 Last but not least, it is possible to further custom JSON serialization using the `ObjectMapperFactory` interface 

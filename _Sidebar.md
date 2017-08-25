@@ -58,6 +58,8 @@
     * [Inheritance Mapping]
     * [Naming Strategy]     
     * [Insert Strategy]
+    * [Custom Constructor]
+    * [Immutable Entity]
 <br/><br/>
 * [Materialized View Mapping]           
 <br/><br/>
@@ -84,6 +86,10 @@
         * [DSL API]    
         * [Indexed API]    
         * [RAW API]    
+        * [Indexed Queries]    
+        * [SASI]    
+        * [DSE Search]    
+        * [GROUP BY]    
         * [Dynamic Schema Name]    
         * [Raw Statement Generation]    
         * [Other Methods]    	
@@ -199,6 +205,8 @@
 [Secondary Index]: https://github.com/doanduyhai/Achilles/wiki/Table-Mapping#secondary-index
 [Inheritance Mapping]: https://github.com/doanduyhai/Achilles/wiki/Table-Mapping#inheritance-strategy
 [Naming Strategy]: https://github.com/doanduyhai/Achilles/wiki/Table-Mapping#naming-strategy
+[Custom Constructor]: https://github.com/doanduyhai/Achilles/wiki/Table-Mapping#custom-constructor
+[Immutable Entity]: https://github.com/doanduyhai/Achilles/wiki/Table-Mapping#immutable-entity
 
 [Materialized View Mapping]: https://github.com/doanduyhai/Achilles/wiki/Materialized-View-Mapping
 [Functions Mapping]: https://github.com/doanduyhai/Achilles/wiki/Functions-Mapping
@@ -226,10 +234,13 @@
 [DSL API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#dsl
 [Indexed API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#indexed-queries
 [RAW API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#raw-queries
+[Indexed Queries]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#indexed-queries    
+[SASI]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#sasi    
+[DSE Search]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#dse-search
+[GROUP BY]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#group-by
 [Dynamic Schema Name]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#dynamic-schema-name
 [Raw Statement Generation]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#raw-statement-generation
 [Other Methods]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#other-methods
-
 
 [Insert Strategy]: https://github.com/doanduyhai/Achilles/wiki/Insert-Strategy
 

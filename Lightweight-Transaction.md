@@ -44,7 +44,6 @@ On the **[DSL API]**
 
 
 ### LWT for conditional updates or deletions
- 
 
 ```java
 	

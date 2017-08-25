@@ -1,4 +1,39 @@
-#### AnalyzerClass
+Below is a list of all **Achilles** annotations
+
+<ul>
+  <li><a href="#analyzerclass"><strong>AnalyzerClass</strong></a></li>
+  <li><a href="#cassandrashutdownhook"><strong>CassandraShutdownHook</strong></a></li>
+  <li><a href="#cassandraversion"><strong>CassandraVersion</strong></a></li>
+  <li><a href="#codec"><strong>Codec</strong></a></li>
+  <li><a href="#codecsignature"><strong>CodecSignature</strong></a></li>
+  <li><a href="#columnmappingstrategy"><strong>ColumnMappingStrategy</strong></a></li>
+  <li><a href="#encoding"><strong>Encoding</strong></a></li>
+  <li><a href="#empty"><strong>Empty</strong></a></li>
+  <li><a href="#indexmode"><strong>IndexMode</strong></a></li>
+  <li><a href="#insertstrategy"><strong>InsertStrategy</strong></a></li>
+  <li><a href="#interceptor"><strong>Interceptor</strong></a></li>
+  <li><a href="#lwtresultlistener"><strong>LWTResultListener</strong></a></li>
+  <li><a href="#namingstrategy"><strong>NamingStrategy</strong></a></li>
+  <li><a href="#normalization"><strong>Normalization</strong></a></li>
+  <li><a href="#schemanameprovider"><strong>SchemaNameProvider</strong></a></li>
+  <li><a href="#tuple"><strong>Tuplexxx</strong></a></li>
+  <li><a href="#typedmap"><strong>TypedMap</strong></a></li>
+  <li><a href="#json"><strong>JSON</strong></a></li>
+  <li><a href="#materializedview"><strong>MaterializedView</strong></a></li>
+  <li><a href="#partitionkey"><strong>PartitionKey</strong></a></li>
+  <li><a href="#runtimecodec"><strong>RuntimeCodec</strong></a></li>
+  <li><a href="#sasi"><strong>SASI</strong></a></li>
+  <li><a href="#static"><strong>Static</strong></a></li>
+  <li><a href="#strategy"><strong>Strategy</strong></a></li>
+  <li><a href="#ttl"><strong>TTL</strong></a></li>
+  <li><a href="#table"><strong>Table</strong></a></li>
+  <li><a href="#timeuuid"><strong>TimeUUID</strong></a></li>
+  <li><a href="#transient"><strong>Transient</strong></a></li>
+  <li><a href="#udt"><strong>UDT</strong></a></li>    
+</ul>
+
+
+<h4 id="analyzerclass">AnalyzerClass</h4>
 
 Analyzer class to be used for **[SASI]** support. Possible values are:
 
@@ -13,7 +48,8 @@ Analyzer class to be used for **[SASI]** support. Possible values are:
 </ul>
 
 <br/>
-#### CassandraShutdownHook
+
+<h4 id="cassandrashutdownhook">CassandraShutdownHook</h4>
 
 Shutdown hook to control when to shutdown the embedded Cassandra process.
 
@@ -40,7 +76,8 @@ Shutdown hook to control when to shutdown the embedded Cassandra process.
 </ul>
 
 <br/>
-#### CassandraVersion
+
+<h4 id="cassandraversion">CassandraVersion</h4>
 
 This is an enum used to declare the **Cassandra** version you're using for compile to [configure Achilles at compile time].
 
@@ -56,7 +93,8 @@ This is an enum used to declare the **Cassandra** version you're using for compi
 Depending on the chosen version, **Achilles** will generate appropriate DSL code.
 
 <br/>
-#### Codec
+
+<h4 id="codec">Codec</h4>
 
 Define a codec to transform a source type into a target type. <br/>
 The source type can be any Java type. The target type should be a Java type supported by Cassandra <br/>
@@ -106,7 +144,8 @@ Example of <strong>LongToString</strong> codec:
 ```
 
 <br/>
-#### CodecSignature
+
+<h4 id="codecsignature">CodecSignature</h4>
 
 Utility class to identify uniquely a codec. A codec signature is composed of:
 
@@ -117,7 +156,8 @@ Utility class to identify uniquely a codec. A codec signature is composed of:
 See **[Runtime Codec]** for more details
 
 <br/>
-#### Column Mapping Strategy
+
+<h4 id="columnmappingstrategy">ColumnMappingStrategy</h4>
 
 You can specify the column mapping strategy at compile time using the **`@CompileTimeConfig`** annotation:
 
@@ -135,7 +175,8 @@ The default behavior is **`ColumnMappingStrategy.EXPLICIT`**
 See **[Column Mapping Strategy]** for more details
 
 <br/>
-#### Encoding
+
+<h4 id="encoding">Encoding</h4>
 
 Define the encoding type for enum values. 2 choices are available:
 
@@ -145,7 +186,8 @@ Define the encoding type for enum values. 2 choices are available:
  More details on **[Enum type]**
 
 <br/>
-#### Empty
+
+<h4 id="empty">Empty</h4>
 
 It is just a marker enum for asynchronous operations. Sometimes an operation does not return any meaningful result 
 (like `deleteById(...)` or `insert(...)`). 
@@ -155,7 +197,8 @@ If the execution has been successful, the singleton **`Empty`** is returned, oth
 For more details, please check **[Asynchronous Operations]** 
 
 <br/>
-#### IndexMode
+
+<h4 id="indexmode">IndexMode</h4>
 
 Indexing mode for **[SASI]**. Possible values are:
 
@@ -171,7 +214,8 @@ Indexing mode for **[SASI]**. Possible values are:
 </ul>
 
 <br/>
-#### InsertStrategy
+
+<h4 id="insertstrategy">InsertStrategy</h4>
 
 Define the insert strategy on an entity. Right now only 2 values are possible:
  
@@ -186,7 +230,8 @@ Define the insert strategy on an entity. Right now only 2 values are possible:
 Check here for more details on the **[Insert strategy]**
 
 <br/>
-#### Interceptor
+
+<h4 id="interceptor">Interceptor</h4>
 
  This is an interface defining the contract for a lifecycle interceptor. For more details, please check **[Interceptors]**
 
@@ -203,7 +248,8 @@ Check here for more details on the **[Insert strategy]**
 
 ```
 <br/>
-#### LWTResultListener
+
+<h4 id="lwtresultlistener">LWTResultListener</h4>
 
 For all LWT operations, **Cassandra** returns an `[applied]` boolean column telling whether the operation has been successful or not. If a LWT update operation failed, **Cassandra** also returns the current values that differ from the ones used by the LWT update.
 
@@ -247,7 +293,8 @@ The **`LWTResult`** type is defined as:
 For more details on LWT operations, please refer to **[Lightweight Transaction]**
 
 <br/>
-#### NamingStrategy
+
+<h4 id="namingstrategy">NamingStrategy</h4>
 
 Define the naming strategy for the keyspace, table and column name. There are 3 possible strategies:
  
@@ -261,7 +308,8 @@ Check here for more details on the **[Naming strategy]**
 
 
 <br/>
-#### Normalization
+
+<h4 id="normalization">Normalization</h4>
 
 Text normalization mode for **[SASI]**. Possible values are:
 
@@ -272,7 +320,8 @@ Text normalization mode for **[SASI]**. Possible values are:
 </ul>
      
 <br/>
-#### SchemaNameProvider
+
+<h4 id="schemanameprovider">SchemaNameProvider</h4>
 
 This is an interface to be implemented to provide dynamic binding of keyspace/table name at runtime.
 The interface is
@@ -296,7 +345,8 @@ The interface is
 The provider can be used with **[CRUD API]** and **[DSL API]** 
 
 <br/>
-#### Tuples
+
+<h4 id="tuple">Tuples</h4>
 
  Since **Cassandra** supports tuple type and the **Java driver** only exposes a `com.datastax.driver.core.TupleValue`, 
 **Achilles** introduces **`Tuple1`**, **`Tuple2`**, ..., **`Tuple10`** types. They all extends the **`Tuple`** interface
@@ -340,7 +390,8 @@ and exposes the following methods:
 because all tuples are frozen by default.
 
 <br/>
-#### TypedMap
+
+<h4 id="typedmap">TypedMap</h4>
 
  The native query API used to return a `Map<String,Object>` as result. It is not very user-friendly because it forces you do manual type casting. Example:
  

@@ -33,6 +33,7 @@
         .withDataFolder("/home/user/cassandra/data")
         .withDurableWrite(true)
         .withHintsFolder("/home/user/cassandra/hints")
+        .withCdcRawFolder("/home/user/cassandra/cdc_raw")
         .withKeyspaceName("achilles_test")
         .withParams(new TypedMap(...))
         .withSavedCachesFolder("/home/user/cassandra/saved_caches")

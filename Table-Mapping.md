@@ -3,6 +3,7 @@
  All fields that are not annotated by either annotations is considered transient by **Achilles**
  
 <br/>
+
 ## Common rules
 
  **Achilles** maps an entity into a **Cassandra** table. Each row represents an instance of the entity and each column represents a field.
@@ -16,6 +17,7 @@
 * All entities must have a public constructor so that initialization block will be invoked when instantiated by **Achilles**
 
 <br/>
+
 ### Table name
 
 * If the attribute _table_ is provided by the **`@Table`** annotation, it will be used as table name in **Cassandra** for the entity
@@ -53,6 +55,7 @@ Inferred table name = **myentity**
 Inferred table name = **another_entity**
 
 <br/>
+
 ### Field mapping
 
 A field is managed by **Achilles** if it is annotated with **`@Column`** / **`@PartitionKey`** / **`@ClusteringColumn`** / **`@Computed`**. 
@@ -61,6 +64,7 @@ This is the **explicit** column mapping default behavior. You also can opt-in fo
 
 
 <br/>
+
 ##### Column name
 
 * By default, the column name in **Cassandra** is the same as the entity field name.
@@ -102,6 +106,7 @@ Column name in **Cassandra** = **age_in_year**
  It is possible to have values stored in **Cassandra** that is not mapped to any field/property of the entity. In this case **Achilles** will simply ignore them
 
 <br/><br/>
+
 ## Column Mapping Strategy
 
 The default strategy for field/column mapping is to use the **`@PartitionKey`**, **`@ClusteringColumn`** and **`@Column`** annotations. This is the **explicit** mapping strategy. However, you can choose an **implicit** mapping strategy so that **Achilless** will pick all fields of your Java bean as **Cassandra** columns, except those annotated by **`@Transient`**.
@@ -123,6 +128,7 @@ The default behavior is **`ColumnMappingStrategy.EXPLICIT`**
 See **[Configuring Achilles at compile time]** for more details
 
 <br/><br/>
+
 ## Static columns
 
 Since **Cassandra** 2.0.6 it is possible to define **static columns**. A static column is a column which is related to the partition key(s).
@@ -145,6 +151,7 @@ To define a static column, use the **`@Static`** annotation
 
 
 <br/><br/>
+
 ## Collection and Map support
 
  With **CQL**, collection and maps are supported natively so there is nothing special to do for **Achilles**
@@ -165,6 +172,7 @@ Example:
  To avoid null check in client code, you can add the **`@EmptyCollectionIfNull`** annotation on the collection/map. This way when deserializing values from **Cassandra**, **Achilles** will instantiate an empty collection/map instead of **`null`**   
   
 <br/>
+
 ## Enum type
  
  Let's consider the following enums
@@ -223,6 +231,7 @@ it will encode it using the name. This is the **default behavior**
 
  
 <br/>
+
 ## Counter type
 
 Use the **`@Counter`** annotation on a column of type **`Long`** to indicate it is a counter column. Please note that if an entity contains a counter type, all other columns (normal and static) should also
@@ -240,6 +249,7 @@ Example:
 ```
 
 <br/>
+
 ## UDT support
 
 **Achilles** supports **Cassandra** UDT ( **User Defined Type** ) mapping. To mark a JavaBean as an UDT, just use the **`@UDT`** annotation:
@@ -282,6 +292,7 @@ Then you can re-use the UDT class in another entity
 It is necessary to use the **`@Frozen`** annotation on the UDT field
 
 <br/>
+
 ## Tuple types
 
 **Achilles** also supports **CQL** tuples using the custom **`Tuple`** types.
@@ -305,6 +316,7 @@ It is necessary to use the **`@Frozen`** annotation on the UDT field
 Nested collections, UDT or tuples do not need the **`@Frozen`** annotation either 
 
 <br/>
+
 ## Computed columns
 
  It is possible to map the result of a function application to a column. For this, uses **`@Computed`**:
@@ -330,6 +342,7 @@ Please note that field mapped to computed values are only retrieve for SELECT qu
 For more details, see **[@Computed]** 
 
 <br/>
+
 ## Consistency Level
 
 * Consistency levels can be defined on the entity using the **`@Consistency`** annotation. This applies to all fields
@@ -360,21 +373,25 @@ Example:
 
 
 <br/>
+
 ## Value-less Entity
 
  **Achilles** does support entity with only **`@PartitionKey`** / **`@ClusteringColumn`** fields. They are called **value-less** entities. A common use case for value-less entities is indexing data.
 
 <br/>
+
 ## Time UUID
 
 To map a Java `UUID` type to **Cassandra** `timeuuid` type, you need to add the **`@TimeUUID`** annotation on the target field.
 
 <br/>
+
 ## Secondary Index
 
 To add a secondary index on a column, use the **`@Index`** annotation. For more information on the usage, check **[@Index]**
 
 <br/>
+
 ## Inheritance strategy
 
 **Achilles** does support mapping inheritance. The strategy is **one table per class**. This is the most natural and straightforward strategy for inheritance.
@@ -462,6 +479,7 @@ Examples:
 > Please note that all fields in parent classes should have `protected` or `package protected` visibility otherwise **Achilles** cannot access them and parse their annotations
 
 <br/>
+
 ## Naming Strategy
 
 You can define a strategy to transform the keyspace name, table name and column name defined on your entities. Available strategies are:
@@ -553,6 +571,194 @@ CREATE TABLE ...
 ```
 
 Similarly, all generated CQL statements will enquote the column name.
+
+<br/>
+
+## Custom constructor
+
+Sometime instead of the default no-arg constructor you want to define a custom constructor to be used by **Achilles** to create a new instance of your entity.
+
+For this use case, please use the **`@EntityCreator`** annotation and put it on your custom constructor.
+
+There should be maximum **one non-default constructor annotated with `@EntityCreator`**.
+
+All the parameters of this custom constructor should:
+
+
+1. have the same name as an existing mapped field
+2. have the same Java type as an existing mapped field (for primitive types, we rely on autoboxing so you can use **`java.lang.Long`** or **`long`** for example, it does not matter)
+
+
+<em>Please note that it is not mandatory to inject all mapped-fields in your custom constructor, some fields can be set using setter or just let be null</em>
+
+If you wish to use different parameter name rather than sticking to the field name, you can declare manually all the field names matching the parameters using the <em>value</em> attribute
+
+Example:
+
+```java
+@Table
+public class MyEntity {
+
+    @PartitionKey
+    private Long sensorId;
+
+    @ClusteringColumn
+    private Date date;
+
+    @Column
+    private Double value;
+
+    //Correct custom constructor with matching field name and type
+    @EntityCreator
+    public MyEntity(Long sensorId, Date date, Double value) {
+        this.sensorId = sensorId;
+        this.date = date;
+        this.value = value;
+    }
+
+    //Correct custom constructor with matching field name and type even if fewer parameters than existing field name
+    @EntityCreator
+    public MyEntity(Long sensorId, Date date) {
+        this.sensorId = sensorId;
+        this.date = date;
+    }
+
+    //Correct custom constructor with matching field name and autoboxed type (long)
+    @EntityCreator
+    public MyEntity(long sensorId, Date date, Double value) {
+        this.sensorId = sensorId;
+        this.date = date;
+        this.value = value;
+    }
+    //Correct custom constructor with declared field name and type
+     @EntityCreator({"sensorId", "date", "value"})
+     public MyEntity(Long id, Date date, Double value) {
+         this.sensorId = id;
+         this.date = date;
+         this.value = value;
+     }
+
+     //Incorrect custom constructor because non matching field name (myId)
+     @EntityCreator
+     public MyEntity(Long myId, Date date, Double value) {
+         this.sensorId = myId;
+         this.date = date;
+         this.value = value;
+     }
+
+     //Incorrect custom constructor because field name not found (sensor_id)
+     @EntityCreator({"sensor_id", "date", "value"})
+     public MyEntity(Long sensor_id, Date date, Double value) {
+         this.sensorId = sensor_id;
+         this.date = date;
+         this.value = value;
+     }
+
+     //Incorrect custom constructor because all field names are not declared (missing declaration of "value" in annotation)
+     @EntityCreator({"sensorId", "date"})
+     public MyEntity(Long sensor_id, Date date, Double value) {
+         this.sensorId = sensor_id;
+         this.date = date;
+         this.value = value;
+     }
+}
+```
+
+## Immutable Entity
+
+**Achilles** does support immutability with the **`@Immutable`** annotation. Put it on any of your entity.
+
+The immutable entity should comply to the following rules
+
+1. **all fields** should have **`public final`** modifiers
+2. have **neither getter nor setter**
+3. have **exactly one non-default constructor** that:
+    * has as many argument as there are fields
+    * each argument should have the same type as its corresponding field (for primitive types, we rely on autoboxing so you can use **`java.lang.Long`** or **`long`** for example, it does not matter)
+    * each argument name should match an existing mapped field name
+ 
+Example of **correct mapping**:
+
+```java
+
+ @Table
+ @Immutable
+ public class MyImmutableEntity {
+ 
+     @PartitionKey
+     public final Long sensorId;
+ 
+     @ClusteringColumn
+     public final Date date;
+ 
+     @Column
+     public final Double value;
+ 
+     //Correct non-default constructor with matching field name and type
+     public MyImmutableEntity(long sensorId, Date date, Double value) {
+         this.sensorId = sensorId;
+         this.date = date;
+         this.value = value;
+     }
+ 
+     // NO GETTER NOR SETTER !!!!!!!!!!!!!!!
+ }
+```
+
+Example of **wrong mapping** because _constructor argument name does not match field name_:
+
+```java
+
+@Table
+@Immutable
+public class MyImmutableEntity {
+
+    @PartitionKey
+    public final Long sensorId;
+
+    @ClusteringColumn
+    public final Date date;
+
+    @Column
+    public final Double value;
+
+    //Incorrect, there is no field name "sensor_id" !!
+    public MyImmutableEntity(long sensor_id, Date date, Double value) {
+        this.sensorId = sensorId;
+        this.date = date;
+        this.value = value;
+    }
+
+    // NO GETTER NOR SETTER !!!!!!!!!!!!!!!
+}
+```
+   
+Example of **wrong mapping** because _constructor argument type does not match field type_:
+
+```java
+ 
+@Table
+@Immutable
+public class MyImmutableEntity {
+
+    @PartitionKey
+    public final Long sensorId;
+
+    @ClusteringColumn
+    public final Date date;
+
+    @Column
+    public final Double value;
+
+    //Incorrect, field sensorId is of type Long, not String !!
+    public MyImmutableEntity(String sensor_id, Date date, Double value) {
+        this.date = date;
+        this.value = value;
+    }
+
+    // NO GETTER NOR SETTER !!!!!!!!!!!!!!!
+}
+```
 
 [Column Mapping Strategy]: https://github.com/doanduyhai/Achilles/wiki/Table-Mapping#column-mapping-strategy
 [Configuring Achilles at compile time]: https://github.com/doanduyhai/Achilles/wiki/Compile-Time-Config

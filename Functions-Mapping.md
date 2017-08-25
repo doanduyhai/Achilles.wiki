@@ -161,7 +161,38 @@ Example:
     
 ```
 
+### Function call with literal values
+
+Since **[CASSANDRA-10783]** it is possible to call functions or aggregate passing literal values.
+
+Suppose you have defined a function call **`maxOf(param1 int, param2 int)`** and you want to use it to compare the value of some random columns against a literal.
+ 
+From **Cassandra 3.10**, you will be able to do:
+ 
+```sql
+
+cqlsh> SELECT maxOf(my_int, 3) FROM keyspace.table WHERE id=xxx;
+```
+
+To support this feature in **Achilles** with the type safe function calls, now any generated _type class_ (**`BigDecimal_Type`**, **`Long_Type`**, ...) 
+exposes a **`wrap(TYPE literal)`** method to build an instance of this type wrapping a provided literal value.
+
+With the given **`maxOf(param1 int, param2 int)`** function above:
+  
+```java
+
+manager
+    .dsl()
+    .select()
+    .function(FunctionRegistry.maxOf(COLUMNS.MY_INT, Integer_Type.wrap(10)), "maxOf")
+    ...
+```  
+
+Pretty cool eh ?
+
+The most amazing thing is this also works for aggregates, opening the door for custom aggregation functions with literal values provided at realtime for filtering.
 
 [Supported Java Types]: https://github.com/doanduyhai/Achilles/wiki/Supported-Java-Types
 [Codec System]: https://github.com/doanduyhai/Achilles/wiki/Codec-System
 [DSL API]: https://github.com/doanduyhai/Achilles/wiki/Manager-API#dsl
+[CASSANDRA-10783]: https://issues.apache.org/jira/browse/CASSANDRA-10783

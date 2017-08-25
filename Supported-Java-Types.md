@@ -127,7 +127,11 @@ and their corresponding **CQL** type
             <tr>
                 <td>java.time.ZonedDateTime</td>
                 <td>tuple&lt;timstamp, varchar&gt;</td>
-            </tr>            
+            </tr>
+            <tr>
+                <td>com.datastax.driver.core.Duration</td>
+                <td>duration</td>
+            </tr>                          
             <tr>
                 <td>java.net.InetAddress</td>
                 <td>inet</td>

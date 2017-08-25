@@ -45,6 +45,7 @@ The `StatementsCache` is provided to avoid re-creating a new instance of `Statem
 re-preparing the same statements.
 
 <br/>
+
 ### Usage 
 
  Below is a sample code to demonstrate how to use **Achilles** rules

@@ -439,6 +439,7 @@ Please note that this annotation is only valid for Cassandra versions:
 
 * **DSE_4_8**
 * **DSE_5_0_X**
+* **DSE_5_1_X**
 
 Important: <strong>Achilles</strong> will NOT attempt to create the index for DSE Search even if `doForceSchemaCreation()` is set to **true**.
 
@@ -518,6 +519,57 @@ Example:
         ....        
         
 ```  
+
+### GROUP BY
+
+This shiny new feature is only available from **Cassandra 3.10** and **DSE 5.1.x**. To adhere to **Cassandra** philosophy you can only
+perform group by on the partition key columns and clustering colums, and only in their declaration order in the table schema.
+
+For example, let's say we have the following table:
+
+```sql
+CREATE TABLE multi_partition(
+  id bigint,
+  uuid uuid, 
+  clust1 int, 
+  clust2 int, 
+  clust3 int, 
+  val int,
+  PRIMARY KEY((id, uuid),clust1, clust2, clust3)
+);
+```
+
+The only allowed queries using **`GROUP BY`** clause are:
+
+* **`SELECT ... FROM multi_partition GROUP BY id,uuid`**: please note that grouping by both **`id`** and **`uuid`** is mandatory 
+because those columns define the partition key
+* **`SELECT ... FROM multi_partition GROUP BY id,uuid,clust1`** 
+* **`SELECT ... FROM multi_partition GROUP BY id,uuid,clust1,clust2`** 
+* **`SELECT ... FROM multi_partition GROUP BY id,uuid,clust1,clust2,clust3`**
+* **`SELECT ... FROM multi_partition WHERE id=aaa AND uuid=bbb GROUP BY clust1`**
+* **`SELECT ... FROM multi_partition WHERE id=aaa AND uuid=bbb GROUP BY clust1,clust2`**
+* **`SELECT ... FROM multi_partition WHERE id=aaa AND uuid=bbb GROUP BY clust1,clust2,clust3`**
+* **`SELECT ... FROM multi_partition WHERE id=aaa AND uuid=bbb AND clust1=ccc GROUP BY clust2`**
+* **`SELECT ... FROM multi_partition WHERE id=aaa AND uuid=bbb AND clust1=ccc GROUP BY clust2,clust3`**
+* **`SELECT ... FROM multi_partition WHERE id=aaa AND uuid=bbb AND clust1=ccc AND clust2=ddd GROUP BY clust3`**
+
+
+Any other combination is forbidden for obvious performance reason.
+
+How do those queries translate into **Achilles** DSL ?
+ 
+* **`manager.dsl().select()....groupBy().id_uuid()...`** 
+* **`manager.dsl().select()....groupBy().id_uuid_clust1()`** 
+* **`manager.dsl().select()... groupBy().id_uuid_clust1_clust2()`** 
+* **`manager.dsl().select()... groupBy().id_uuid_clust1_clust2_clust3()`**
+* **`manager.dsl().select()... where().id().Eq(...).uuid().Eq(...).groupBy().clust1()`**
+* **`manager.dsl().select()... where().id().Eq(...).uuid().Eq(...).groupBy().clust1_clust2()`**
+* **`manager.dsl().select()... where().id().Eq(...).uuid().Eq(...).groupBy().clust1_clust2_clust3()`**
+* **`manager.dsl().select()... where().id().Eq(...).uuid().Eq(...).clust1().Eq(...).groupBy().clust2()`**
+* **`manager.dsl().select()... where().id().Eq(...).uuid().Eq(...).clust1().Eq(...).groupBy().clust2_clust3()`**
+* **`manager.dsl().select()... where().id().Eq(...).uuid().Eq(...).clust1().Eq(...).clust2().Eq(...).groupBy().clust3()`**
+ 
+And that's it! Simple isn't it ?
 
 ### Raw Queries
    

@@ -1,4 +1,4 @@
- By design, **Achilles**  `ManagerFactory` and `Manager` are stateless. 
+By design, **Achilles**  `ManagerFactory` and `Manager` are stateless. 
 They only contain references to meta data and pre-built prepared statements. 
 For common operations the `Manager` delegates the job to underlying implementation classes.
 

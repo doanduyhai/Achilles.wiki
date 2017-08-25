@@ -30,7 +30,8 @@ you must set the **POST_LOAD_BEAN_VALIDATION_ENABLE** parameter to true. In this
 to be true otherwise it has no effect
   
 
-<br/> 
+<br/>
+ 
 ## Validation group 
 
  The default bean validation interceptor will not be invoked for grouped constraints. If you want to use them, you can provide a custom bean validation interceptor.
@@ -74,7 +75,8 @@ Below is an example of such interceptor:
 	}
 ```
 
-<br/> 
+<br/>
+
 ## Extending validation to others lifecycle events
 
  It is possible to extend bean validation to other lifecycle events than `PRE_INSERT` and `PRE_UPDATE`. You just need to provide custom bean validation interceptors. Follow the same approach as above
