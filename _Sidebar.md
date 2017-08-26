@@ -55,11 +55,11 @@
     * [Value-less Entity]
     * [TimeUUID]
     * [Secondary Index]
+    * [Custom Constructor]
+    * [Immutable Entity]
     * [Inheritance Mapping]
     * [Naming Strategy]     
     * [Insert Strategy]
-    * [Custom Constructor]
-    * [Immutable Entity]
 <br/><br/>
 * [Materialized View Mapping]           
 <br/><br/>

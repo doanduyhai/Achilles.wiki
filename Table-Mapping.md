@@ -390,190 +390,6 @@ To map a Java `UUID` type to **Cassandra** `timeuuid` type, you need to add the 
 
 To add a secondary index on a column, use the **`@Index`** annotation. For more information on the usage, check **[@Index]**
 
-<br/>
-
-## Inheritance strategy
-
-**Achilles** does support mapping inheritance. The strategy is **one table per class**. This is the most natural and straightforward strategy for inheritance.
-
-
-Examples:
-
-**Case 1**: 
-
-```java
-
-    @Table(table = "parent")
-    public class ParentEntity {
-      @PartitionKey 
-      protected Long id;
-    
-      @Column
-      protected String name;
-    }
-
-    @Table(table = "child")
-    public class ChildEntity extends ParentEntity {
-      @Column
-      private String type;
-    }
-	
-```
-
- With the above example, **Achilles** will create the following tables:
-
-```sql
-
-    CREATE TABLE parent(
-      id bigint PRIMARY KEY,
-      name text
-    );
-    
-    CREATE TABLE child(
-      id bigint PRIMARY KEY,
-      name text,
-      type text
-    );
-```
-
-**Case 2**:
-
-```java
-	
-    public class ParentEntity {
-      @PartitionKey 
-      private Long id;
-    }
-    
-    @Table(table = "child1")
-    public class Child1Entity extends ParentEntity {
-      @Column
-      private String name;
-    }
-
-
-    @Table(table = "child2")
-    public class Child2Entity extends ParentEntity {
-      @Column
-      private String type;
-    }
-	
-```
-
- For this case, **Achilles** will create the following tables:
-
-```sql
-
-    CREATE TABLE child1(
-      id bigint PRIMARY KEY,
-      name text
-    );
-    
-    CREATE TABLE child2(
-      id bigint PRIMARY KEY,
-      type text
-    );
-```
-
-
-> Please note that all fields in parent classes should have `protected` or `package protected` visibility otherwise **Achilles** cannot access them and parse their annotations
-
-<br/>
-
-## Naming Strategy
-
-You can define a strategy to transform the keyspace name, table name and column name defined on your entities. Available strategies are:
-
-<ul>
-    <li><strong>SNAKE_CASE</strong>: transform all schema name using <a href="http://en.wikipedia.org/wiki/Snake_case" target="blank_">snake case</a></li>
-    <li><strong>CASE_SENSITIVE</strong>: enclose the name between double quotes (") for escaping the case</li>
-    <li><strong>LOWER_CASE</strong>: transform the name to lower case</li>
-</ul>
-
-The naming strategy can be defined at 2 places, by their ascending order of priority:
-
-<ol>
-    <li>globally using the attribute <strong>namingStrategy()</strong> on the **`@CompileTimeConfig`** annotation: this strategy will apply to all entities</li>
-    <li>locally on each class using the <strong>@Strategy</strong> annotation</li>
-</ol>
-
-However, all those strategies are overriden if you set the name on the column manually using the `name` attribute of the **`@Column`** annotation
-
-<strong><u>Naming Strategy priority</u></strong>
-
-<table border="1">
-	<thead>
-		<tr>
-			<th>Priority (ascending order)</th>
-			<th>Description</th>
-		</tr>
-	</thead>
-	<tbody>
-		<tr>
-			<td>1 (lowest priority)</td>
-			<td>Global naming strategy defined at compile time on <strong>@CompileTimeConfig</strong></td>
-		</tr>
-		<tr>
-			<td>2</td>
-			<td>Locally on each entity using the <strong>@Strategy</strong> annotation</td>
-		</tr>
-		<tr>
-			<td>3 (highest priority)</td>
-			<td>Defined using the <em>value</em> attribute on the <strong>@Column</strong> annotation</td>
-		</tr>
-	</body>
-</table>
-
-Example:
-
-```java
-
-    @Table(keyspace="myKeyspace", table="myTable)
-    @Strategy(naming = NamingStrategy.SNAKE_CASE)
-    // final keyspace name will be  'myKeyspace' and table name to 'myTable' because defined statically
-    public class MyBean 
-    {
-        @PartitionKey
-        private Long id;	
-        
-        @Column
-        private String firstName;  //column name transformed to 'first_name'
-        
-        @Column(name = "misc")
-        private String customInfo; //column name will be 'misc' because name defined on @Column will override any NamingStrategy
-        ...
-    }	
-```
-
-The case of the column name defined with **`@Column`** will be respected by **Achilles** and if the column name has mixed upper & lower cases, **Achilles** will enclose it between double quotes when creating the table.  
-
- Example:
-
-```java
-
-    @Column("itemsCount")
-    private Long itemsCount;
-     
-```
-
- The generated DDL script would be:
-
-```sql
-
-CREATE TABLE ...
-(
-    ...
-    
-    "itemsCount" bigint,
-    
-    ...
-)
-```
-
-Similarly, all generated CQL statements will enquote the column name.
-
-<br/>
-
 ## Custom constructor
 
 Sometime instead of the default no-arg constructor you want to define a custom constructor to be used by **Achilles** to create a new instance of your entity.
@@ -760,8 +576,186 @@ public class MyImmutableEntity {
 }
 ```
 
+## Inheritance strategy
+
+**Achilles** does support mapping inheritance. The strategy is **one table per class**. This is the most natural and straightforward strategy for inheritance.
+
+
+Examples:
+
+**Case 1**: 
+
+```java
+
+    @Table(table = "parent")
+    public class ParentEntity {
+      @PartitionKey 
+      protected Long id;
+    
+      @Column
+      protected String name;
+    }
+
+    @Table(table = "child")
+    public class ChildEntity extends ParentEntity {
+      @Column
+      private String type;
+    }
+	
+```
+
+ With the above example, **Achilles** will create the following tables:
+
+```sql
+
+    CREATE TABLE parent(
+      id bigint PRIMARY KEY,
+      name text
+    );
+    
+    CREATE TABLE child(
+      id bigint PRIMARY KEY,
+      name text,
+      type text
+    );
+```
+
+**Case 2**:
+
+```java
+	
+    public class ParentEntity {
+      @PartitionKey 
+      private Long id;
+    }
+    
+    @Table(table = "child1")
+    public class Child1Entity extends ParentEntity {
+      @Column
+      private String name;
+    }
+
+
+    @Table(table = "child2")
+    public class Child2Entity extends ParentEntity {
+      @Column
+      private String type;
+    }
+	
+```
+
+ For this case, **Achilles** will create the following tables:
+
+```sql
+
+    CREATE TABLE child1(
+      id bigint PRIMARY KEY,
+      name text
+    );
+    
+    CREATE TABLE child2(
+      id bigint PRIMARY KEY,
+      type text
+    );
+```
+
+
+> Please note that all fields in parent classes should have `protected` or `package protected` visibility otherwise **Achilles** cannot access them and parse their annotations
+
+<br/>
+
+## Naming Strategy
+
+You can define a strategy to transform the keyspace name, table name and column name defined on your entities. Available strategies are:
+
+<ul>
+    <li><strong>SNAKE_CASE</strong>: transform all schema name using <a href="http://en.wikipedia.org/wiki/Snake_case" target="blank_">snake case</a></li>
+    <li><strong>CASE_SENSITIVE</strong>: enclose the name between double quotes for escaping the case</li>
+    <li><strong>LOWER_CASE</strong>: transform the name to lower case</li>
+</ul>
+
+The naming strategy can be defined at 2 places, by their ascending order of priority:
+
+1. globally using the attribute **`namingStrategy()`** on the **`@CompileTimeConfig`** annotation: this strategy will apply to all entities
+2. locally on each class using the **`@Strategy`** annotation
+
+However, all those strategies are overriden if you set the name on the column manually using the `name` attribute of the **`@Column`** annotation
+
+**_Naming Strategy priority_**
+
+<table border="1">
+	<thead>
+		<tr>
+			<th>Priority (ascending order)</th>
+			<th>Description</th>
+		</tr>
+	</thead>
+	<tbody>
+		<tr>
+			<td>1 (lowest priority)</td>
+			<td>Global naming strategy defined at compile time on <strong>@CompileTimeConfig</strong></td>
+		</tr>
+		<tr>
+			<td>2</td>
+			<td>Locally on each entity using the <strong>@Strategy</strong> annotation</td>
+		</tr>
+		<tr>
+			<td>3 (highest priority)</td>
+			<td>Defined using the <em>value</em> attribute on the <strong>@Column</strong> annotation</td>
+		</tr>
+	</body>
+</table>
+
+Example:
+
+```java
+
+    @Table(keyspace="myKeyspace", table="myTable")
+    @Strategy(naming = NamingStrategy.SNAKE_CASE)
+    // final keyspace name will be  'myKeyspace' and table name to 'myTable' because defined statically
+    public class MyBean 
+    {
+        @PartitionKey
+        private Long id;	
+        
+        @Column
+        private String firstName;  //column name transformed to 'first_name'
+        
+        @Column(name = "misc")
+        private String customInfo; //column name will be 'misc' because name defined on @Column will override any NamingStrategy
+        ...
+    }	
+```
+
+The case of the column name defined with **`@Column`** will be respected by **Achilles** and if the column name has mixed upper & lower cases, **Achilles** will enclose it between double quotes when creating the table.  
+
+ Example:
+
+```java
+
+    @Column("itemsCount")
+    private Long itemsCount;
+     
+```
+
+ The generated DDL script would be:
+
+```sql
+
+CREATE TABLE ...
+(
+    ...
+    
+    "itemsCount" bigint,
+    
+    ...
+)
+```
+
+Similarly, all generated CQL statements will enquote the column name.
+
 [Column Mapping Strategy]: https://github.com/doanduyhai/Achilles/wiki/Table-Mapping#column-mapping-strategy
 [Configuring Achilles at compile time]: https://github.com/doanduyhai/Achilles/wiki/Compile-Time-Config
 [@Index]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Annotations#index
-[Tuples]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#tuples
+[Tuples]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Custom-Types#tuple
 [@Computed]: https://github.com/doanduyhai/Achilles/wiki/Achilles-Annotations#computed
