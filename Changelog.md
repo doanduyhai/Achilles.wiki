@@ -1,5 +1,9 @@
 ## Branch 5.x
 
+* **5.3.1**
+    * Remove dependency to CGLIB
+    * Fix regression, annotation processor not found
+
 * **5.3.0**
     * Fixes #314 Put debug level to dependency injection log message
     * Add Cassandra 3.11.0, DSE versions up to 5.1.2
