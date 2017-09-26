@@ -50,9 +50,9 @@ CREATE TABLE UserEntity(
 	name text,
 	label text,
 	id bigint,
-	friends list<text>,
-	followers set<text>,
-	preferences map<int,text>,
+	friends list&lt;text&gt;,
+	followers set&lt;text&gt;,
+	preferences map&lt;int,text&gt;,
 	PRIMARY KEY(id)
 );  
 </pre>
