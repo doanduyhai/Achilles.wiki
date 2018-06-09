@@ -141,6 +141,7 @@
 <br/><br/>
 * [Multi-Project support]
 <br/><br/>
+* [Migration From 5.x to 6.x Guide]
 * [Migration From 4.x to 5.x Guide]
 * [Migration From 3.x to 4.x Guide]
 <br/><br/>    
@@ -285,6 +286,7 @@
 [Extending Validation]: https://github.com/doanduyhai/Achilles/wiki/Bean-Validation#extending-validation-to-others-lifecycle-events
 
 [Multi-Project support]: https://github.com/doanduyhai/Achilles/wiki/Multi-Project-Support
+[Migration From 5.x to 6.x Guide]: https://github.com/doanduyhai/Achilles/wiki/Migration-Guide-5-to-6
 [Migration From 4.x to 5.x Guide]: https://github.com/doanduyhai/Achilles/wiki/Migration-Guide-4-to-5
 [Migration From 3.x to 4.x Guide]: https://github.com/doanduyhai/Achilles/wiki/Migration-Guide-3-to-4
 

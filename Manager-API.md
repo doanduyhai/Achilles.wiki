@@ -178,7 +178,7 @@ Please annotate your fields with **`@Index`**, **`@SASI`** or **`@DSE_Search`**
         .select()
         .allColumns_FromBaseTable()
         .where()
-        .age().Eq(32)
+        .indexed_age().Eq(32)
         ....
 ``` 
 
@@ -191,7 +191,7 @@ Please annotate your fields with **`@Index`**, **`@SASI`** or **`@DSE_Search`**
         .select()
         .allColumns_FromBaseTable()
         .where()
-        .age().Eq(32)
+        .indexed_age().Eq(32)
         .user_id().Eq(...)
  
 ``` 
@@ -233,9 +233,9 @@ also perform prefix/suffix/substring or full text search, provided you created t
         .select()
         .allColumns_FromBaseTable()
         .where()
-        .name().Contains("John")
-        .age().Gte_And_Lte(25, 35)
-        .country().Eq("USA")
+        .indexed_name().Contains("John")
+        .indexed_age().Gte_And_Lte(25, 35)
+        .indexed_country().Eq("USA")
         ....
         
 ``` 
@@ -494,9 +494,9 @@ Example:
         .select()
         .allColumns_FromBaseTable()
         .where()
-        .name().Contains("John")
-        .age().Gte_And_Lte(25, 35)
-        .country().Eq("USA")
+        .search_on_name().Contains("John")
+        .search_on_age().Gte_And_Lte(25, 35)
+        .search_on_country().Eq("USA")
         ....
         
     
@@ -506,7 +506,7 @@ Example:
         .select()
         .allColumns_FromBaseTable()
         .where()
-        .name().RawPredicate("*Jo??y*")
+        .search_on_name().RawPredicate("*Jo??y*")
         ....
 
     //Raw Solr query with OR predicate
