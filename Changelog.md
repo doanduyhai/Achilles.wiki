@@ -1,6 +1,7 @@
 ## Branch 6.x
 
 * **6.0.0**
+    * Bump Achilles version to 6.0.0
     * Update copyright for 2018
     * **BREAKING CHANGE** Fix #333 Provide support for having same column as clustering key and secondary index in cassandra
     * Upgrade Driver version to 3.5.0
