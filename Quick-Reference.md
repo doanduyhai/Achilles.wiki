@@ -326,7 +326,7 @@ Let's consider the following entity for all the below examples:
         .select()
         .allColumns_FromBaseTable()
         .where()
-        .age().Eq(32)
+        .indexed_age().Eq(32)
         ....
 ```
 
@@ -362,9 +362,9 @@ Let's consider the following entity for all the below examples:
         .select()
         .allColumns_FromBaseTable()
         .where()
-        .name().Contains("John")
-        .age().Gte_And_Lte(25, 35)
-        .country().Eq("USA")
+        .indexed_name().Contains("John")
+        .indexed_age().Gte_And_Lte(25, 35)
+        .indexed_country().Eq("USA")
         ....
         
 ```
@@ -402,9 +402,9 @@ Let's consider the following entity for all the below examples:
         .select()
         .allColumns_FromBaseTable()
         .where()
-        .name().Contains("John")
-        .age().Gte_And_Lte(25, 35)
-        .country().Eq("USA")
+        .search_on_name().Contains("John")
+        .search_on_age().Gte_And_Lte(25, 35)
+        .search_on_country().Eq("USA")
         ....
         
     
@@ -414,7 +414,7 @@ Let's consider the following entity for all the below examples:
         .select()
         .allColumns_FromBaseTable()
         .where()
-        .name().RawPredicate("*Jo??y*")
+        .search_on_name().RawPredicate("*Jo??y*")
         ....
 
     //Raw Solr query with OR predicate

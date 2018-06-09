@@ -1,3 +1,18 @@
+## Branch 6.x
+
+* **6.0.0**
+    * Update copyright for 2018
+    * **BREAKING CHANGE** Fix #333 Provide support for having same column as clustering key and secondary index in cassandra
+    * Upgrade Driver version to 3.5.0
+    * Fix #331 Unable to start on new Java version (1.8.0_162-b12)
+    * Fix #323 Achilles ignoring fetchSize set in raw Statement
+    * Support OSS Cassandra up to 3.12. Support DSE up to 5.1.10
+    * Add /docs folder for github pages
+    * **BREAKING CHANGE** Add prefix on DSE Search methods
+    * Add support for DSE Search for DSE 5.1.x
+    * Set theme jekyll-theme-dinky
+
+
 ## Branch 5.x
 
 * **5.3.1**

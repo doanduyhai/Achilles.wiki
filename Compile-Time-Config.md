@@ -245,17 +245,17 @@ And below is the impact of each new feature on **Achilles**-generated code:
                 SASI:
                 <br/>
                 <ul>
-                    <li>manager.indexed().select()..where().firstname().StartWith(String prefix)</li>
-                    <li>manager.indexed().select()..where().firstname().EndWith(String suffix)</li>
-                    <li>manager.indexed().select()..where().firstname().Contain(String substring)</li>
+                    <li>manager.indexed().select()..where().indexed_firstname().StartWith(String prefix)</li>
+                    <li>manager.indexed().select()..where().indexed_firstname().EndWith(String suffix)</li>
+                    <li>manager.indexed().select()..where().indexed_firstname().Contain(String substring)</li>
                 </ul>
                 DSE Search:
                 <br/>
                 <ul>
-                    <li>manager.indexed().select()..where().firstname().StartWith(String prefix)</li>
-                    <li>manager.indexed().select()..where().firstname().EndWith(String suffix)</li>
-                    <li>manager.indexed().select()..where().firstname().Contain(String substring)</li>
-                    <li>manager.indexed().select()..where().firstname().rawPredicate(String rawSolrPredicate)</li>
+                    <li>manager.indexed().select()..where().search_on_firstname().StartWith(String prefix)</li>
+                    <li>manager.indexed().select()..where().search_on_firstname().EndWith(String suffix)</li>
+                    <li>manager.indexed().select()..where().search_on_firstname().Contain(String substring)</li>
+                    <li>manager.indexed().select()..where().search_on_firstname().rawPredicate(String rawSolrPredicate)</li>
                     <li>manager.indexed().select()..where().rawSolrQuery(String rawSolrQueryString)</li>
                 </ul>
             </td>
