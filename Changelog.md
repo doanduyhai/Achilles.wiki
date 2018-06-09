@@ -8,6 +8,9 @@
     * Fix #331 Unable to start on new Java version (1.8.0_162-b12)
     * Fix #323 Achilles ignoring fetchSize set in raw Statement
     * Support OSS Cassandra up to 3.12. Support DSE up to 5.1.10
+    * Merge pull request #329 from pgbhagat/master -> Fixing String.format arguments 
+    * Merge pull request #328 from hubpan/postpone-random-port-scanning -> Port-scanning are only being run when their corresponding settings are null 
+    * Merge pull request #325 from tveronezi/CVE-2017-5929 -> Fix serialisation vulnerability
     * Add /docs folder for github pages
     * **BREAKING CHANGE** Add prefix on DSE Search methods
     * Add support for DSE Search for DSE 5.1.x
