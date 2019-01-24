@@ -1,5 +1,17 @@
 ## Branch 6.x
 
+* **6.0.1**
+    * Increase timeout for Driver connection in Achilles JUnit to avoid timeout on Travis
+    * Update copyright for 2019
+    * Upgrade Cassandra version to 3.11.3
+    * Force the bean validation error message to avoid locale dependent build issue
+    * Upgrade Java driver core to 3.6.0
+    * Fix #355 initSession should use supplier instead
+    * Fix #354 Schema validation fails for UDT when keyspace name is in Uppercase
+    * Merge pull request #349 from jared-wallace/master -> Disable JMX reporter on java driver when using Achilles JUnit
+    * Merge pull request #345 from AndreasMager/embedded-port-finder-trys-to-get-default-ports -> PortFinder#findFirstAvailableBetween method added.
+    * Merge pull request #344 from AndreasMager/cassandra-properties-for-juint -> allow changing Cassandra startup parameters  
+
 * **6.0.0**
     * Bump Achilles version to 6.0.0
     * Update copyright for 2018
