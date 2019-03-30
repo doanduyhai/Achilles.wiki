@@ -1,4 +1,6 @@
 ## Branch 6.x
+* **6.0.2**
+    * Merge pull request #361 from echauchot/360-set-jmx-port -> Add withJMXPort() to CassandraEmbeddedServerBuilder
 
 * **6.0.1**
     * Increase timeout for Driver connection in Achilles JUnit to avoid timeout on Travis
