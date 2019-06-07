@@ -1,4 +1,8 @@
 ## Branch 6.x
+* **6.0.3**
+    * Upgrade Jackson version to 2.9.9 to fix security vulnerabilities
+    * Upgrade Jackson version to 2.9.8 to fix security vulnerabilities
+    
 * **6.0.2**
     * Merge pull request #361 from echauchot/360-set-jmx-port -> Add withJMXPort() to CassandraEmbeddedServerBuilder
 

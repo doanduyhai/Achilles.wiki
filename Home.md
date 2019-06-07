@@ -27,7 +27,7 @@
 - Runtime **Schema Name Provider** for multi-tenant environments
 - Full compatibility with Java 8 **CompletableFuture**
 
-> **warning: Achilles version 6.0.0 is the newest release, for migrating from version 5.x please read the 
+> **warning: Achilles version 6.0.3 is the newest release, for migrating from version 5.x please read the 
 [Migration From 5.X Guide]**
 
 > **Warning: Achilles versions 4.x are no longer maintained, only bug-fixes are supported, please migrate to
@@ -48,7 +48,7 @@ Below is the compatibility matrix between **Achilles**, **Java Driver** and **Ca
         </thead>
         <tbody>
             <tr>
-                <td>6.0.2 (all Cassandra versions up to 3.11.3, all DSE up to 5.1.10)</td>
+                <td>6.0.3 (all Cassandra versions up to 3.11.3, all DSE up to 5.1.10)</td>
                 <td>3.6.0</td>
                 <td>3.11.3</td>
             </tr>        
@@ -144,7 +144,7 @@ For unit-testing with embedded Cassandra, add this dependency with **test** scop
  
  1. cassandra (see matrix version above)
  2. cassandra-driver-core (see matrix version above)
- 3. Jackson core, annotations, databind & module jaxb annotations 2.3.3
+ 3. Jackson core, annotations, databind & module jaxb annotations 2.9.9
  4. Google Auto Common 0.4
  5. Google Auto Service 1.0-rc2
  6. Java Poet 1.5.1 
