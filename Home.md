@@ -1,8 +1,5 @@
 ![Achilles](https://raw.github.com/wiki/doanduyhai/Achilles/assets/Achilles_New_Logo.png)
 
-<br/>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[![Build Status](https://travis-ci.org/doanduyhai/Achilles.png?branch=master)](https://travis-ci.org/doanduyhai/Achilles)
-
 ## Presentation #
 
   Achilles is an **open source**  advanced object mapper for **Apache Cassandra**. Among all the features:
@@ -27,11 +24,11 @@
 - Runtime **Schema Name Provider** for multi-tenant environments
 - Full compatibility with Java 8 **CompletableFuture**
 
-> **warning: Achilles version 6.0.3 is the newest release, for migrating from version 5.x please read the 
+> **warning: Achilles version 6.0.4 is the newest release, for migrating from version 5.x please read the 
 [Migration From 5.X Guide]**
 
-> **Warning: Achilles versions 4.x are no longer maintained, only bug-fixes are supported, please migrate to
-version 5.x or 6.x and follow the [Migration From 4.x Guide]**
+> **Warning: Achilles versions 5.x are no longer maintained, only bug-fixes are supported, please migrate to
+version 6.x and follow the [Migration From 5.x Guide]**
 
 ## Installation #
 
@@ -48,9 +45,9 @@ Below is the compatibility matrix between **Achilles**, **Java Driver** and **Ca
         </thead>
         <tbody>
             <tr>
-                <td>6.0.3 (all Cassandra versions up to 3.11.3, all DSE up to 5.1.10)</td>
+                <td>6.0.4 (all Cassandra versions up to 3.11.3, all DSE up to 5.1.10)</td>
                 <td>3.6.0</td>
-                <td>3.11.3</td>
+                <td>3.11.4</td>
             </tr>        
             <tr>
                 <td>5.3.1 (all Cassandra versions up to 3.11.0, all DSE up to 5.1.2)</td>
@@ -184,7 +181,7 @@ For unit-testing with embedded Cassandra, add this dependency with **test** scop
  For any question, bug encountered, you can use the **[mailing list]**
 
 ## License
-Copyright 2012-2018 DuyHai DOAN
+Copyright 2012-2019 DuyHai DOAN
 
 Licensed under the Apache License, Version 2.0 (the "License"); you may not use this application except in compliance with the License. You may obtain a copy of the License at
 

@@ -1,4 +1,7 @@
 ## Branch 6.x
+* **6.0.4**
+    * Support Cassandra up to version 3.11.4
+    * Fixes #363 Allow token() function call will all partition keys
 * **6.0.3**
     * Upgrade Jackson version to 2.9.9 to fix security vulnerabilities
     * Upgrade Jackson version to 2.9.8 to fix security vulnerabilities
