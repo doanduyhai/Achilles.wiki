@@ -30,6 +30,7 @@
         .withConcurrentReads(16)
         .withConcurrentWrites(16)
         .withCQLPort(9042)
+        .withConnectionProtocol(ProtocolVersion.V4)    
         .withDataFolder("/home/user/cassandra/data")
         .withDurableWrite(true)
         .withHintsFolder("/home/user/cassandra/hints")
@@ -73,6 +74,7 @@ Most of the parameters are optional, below are the default values:
 * storageSSLPort: randomized at runtime
 * durableWrite: true 
 * script: startup CQL script to be executed. 
+* connection protocol: the connection protocol to be used by the Java driver. Be default it is set to **`ProtocolVersion.V4`** 
 You can specify many scripts by calling the method `withScript()` multiple times
 * script template: startup CQL script template to be executed given provided values.
 You can specify many script templates by calling the method `withScriptTemplate()` multiple times 

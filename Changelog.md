@@ -1,4 +1,13 @@
 ## Branch 6.x
+* **6.1.0**
+  * Bump JUnit version to 4.13.1
+  * Bump Guava version to 24.1.1-jre
+  * Support Cassandra up to version to 3.11.10
+  * Bump Java driver version to 3.11.0
+  * Update Copyright to 2021
+  * Upgrade Hibernate Validator to 5.3.6.Final
+  * Merge pull request #375 from hjizettle/master -> embedded: server builder now supports setting protocol version
+  * Bump fasterxml.jackson.version from 2.9.9 to 2.10.0
 * **6.0.4**
     * Support Cassandra up to version 3.11.4
     * Fixes #363 Allow token() function call will all partition keys

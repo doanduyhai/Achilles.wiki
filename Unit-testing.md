@@ -41,6 +41,8 @@ To obtain a resource, you should use the `AchillesTestResourceBuilder` which exp
 bi-lambda function to build the manager factory given the `com.datastax.driver.core.Cluster` object
 and **Achilles** shared `StatementsCache`
 
+9. `withProtocolVersion(ProtocolVersion.V4)`: set the protocol version for the Java driver. By default the protocol version is set to **`ProtocolVersion.V4`**
+
 The `StatementsCache` is provided to avoid re-creating a new instance of `StatementsCache` for each test class and
 re-preparing the same statements.
 
